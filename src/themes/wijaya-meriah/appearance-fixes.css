@@ -112,7 +112,7 @@
 
 .website-shell.website-template-wijaya-meriah .wijaya-meriah-category {
   min-width: 0;
-  min-height: 104px;
+  min-height: var(--category-card-height, 104px);
 }
 
 .website-shell.website-template-wijaya-meriah .wijaya-meriah-featured-promo {
@@ -157,6 +157,6 @@
   }
 
   .website-shell.website-template-wijaya-meriah .wijaya-meriah-category {
-    min-height: 100px;
+    min-height: var(--category-card-height, 100px);
   }
 }

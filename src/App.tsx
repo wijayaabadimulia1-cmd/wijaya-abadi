@@ -16,7 +16,7 @@ import { ArticleSection } from './components/ArticleSection';
 import { FooterSection } from './components/FooterSection';
 import { InterestModal } from './components/InterestModal';
 import { DEFAULT_CATALOG_ANIMATION, DEFAULT_CATALOG_ANIMATION_SPEED } from './catalogAnimation';
-import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_ENERJIK_COLOR_PALETTES } from './constants';
+import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_ENERJIK_COLOR_PALETTES } from './constants';
 import { createWhatsAppUrl, trackWhatsAppClick } from './utils/whatsapp';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './utils/seoPosts';
 
@@ -124,6 +124,15 @@ export default function App() {
     ? hostname.slice(0, -(seoRootDomain.length + 1))
     : '';
   const currentSeoOrigin = seoRootDomain ? `https://${hostname}` : window.location.origin;
+  const rootSeoProfile = getSeoDomainHomeProfile(hostname);
+  const homepageHeroSettings = currentPath === '/' && rootSeoProfile
+    ? {
+        ...settings,
+        heroMainTitle: rootSeoProfile.heroMainTitle,
+        heroTitleHighlight: rootSeoProfile.heroTitleHighlight,
+        heroSubtitle: rootSeoProfile.heroSubtitle,
+      }
+    : settings;
   const hostSeoPage: SeoLandingPage | undefined = subdomain && !['www', 'wijaya'].includes(subdomain)
     ? settings.seoPages?.find((page) => page.subdomain === subdomain && (page.domainSuffix || 'kreditmotorhonda.tech') === seoRootDomain)
     : undefined;
@@ -498,24 +507,45 @@ export default function App() {
           'Cari Honda ADV di Bandung? Tanyakan ketersediaan unit, harga terbaru, promo, dan pilihan simulasi kredit kepada sales kami.',
         keywords: 'Honda ADV Bandung, harga Honda ADV, kredit Honda ADV Bandung, cicilan Honda ADV',
       },
+      '/honda-stylo-bandung': {
+        title: 'Honda Stylo Bandung | Harga & Simulasi Kredit',
+        description:
+          'Cari Honda Stylo di Bandung? Cek harga, pilihan varian, promo, DP, dan simulasi kredit bersama dealer Honda Wijaya Abadi.',
+        keywords: 'Honda Stylo Bandung, harga Honda Stylo, kredit Honda Stylo Bandung, cicilan Honda Stylo',
+      },
     } as const;
 
     const activeLandingSeo = landingSeo[currentPath as keyof typeof landingSeo];
     const articleSlug = currentPath.match(/^\/artikel\/([^/]+)$/)?.[1];
     const activeArticle = articles.find((article) => article.slug === articleSlug && article.published);
+    const configuredSeoTitle = settings.seoTitle?.trim();
+    const configuredSeoDescription = settings.seoDescription?.trim();
+    const configuredSeoKeywords = settings.seoKeywords?.trim();
+    const homepageSeoTitle = currentPath === '/' && rootSeoProfile && configuredSeoTitle === DEFAULT_SEO_TITLE
+      ? undefined
+      : configuredSeoTitle;
+    const homepageSeoDescription = currentPath === '/' && rootSeoProfile && configuredSeoDescription === DEFAULT_SEO_DESCRIPTION
+      ? undefined
+      : configuredSeoDescription;
+    const homepageSeoKeywords = currentPath === '/' && rootSeoProfile && configuredSeoKeywords === DEFAULT_SEO_KEYWORDS
+      ? undefined
+      : configuredSeoKeywords;
     const title = hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
       ? hostSeoPost.title
       : activeArticle
         ? `${activeArticle.title} | ${settings.name || 'Honda Wijaya Abadi'}`
-        : hostSeoPage?.seoTitle?.trim() || activeLandingSeo?.title || settings.seoTitle?.trim() || DEFAULT_SEO_TITLE;
+        : hostSeoPage?.seoTitle?.trim() || activeLandingSeo?.title || homepageSeoTitle
+          || (currentPath === '/' ? rootSeoProfile?.title : undefined) || DEFAULT_SEO_TITLE;
     const description = hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
       ? hostSeoPost.content.trim().slice(0, 160)
       : activeArticle
         ? activeArticle.excerpt || activeArticle.content.trim().slice(0, 160)
-        : hostSeoPage?.seoDescription?.trim() || activeLandingSeo?.description || settings.seoDescription?.trim() || DEFAULT_SEO_DESCRIPTION;
+        : hostSeoPage?.seoDescription?.trim() || activeLandingSeo?.description || homepageSeoDescription
+          || (currentPath === '/' ? rootSeoProfile?.description : undefined) || DEFAULT_SEO_DESCRIPTION;
     const keywords = activeArticle
       ? [activeArticle.title, activeArticle.category, settings.seoKeywords].filter(Boolean).join(', ')
-      : hostSeoPage?.seoKeywords?.trim() || activeLandingSeo?.keywords || settings.seoKeywords?.trim() || DEFAULT_SEO_KEYWORDS;
+      : hostSeoPage?.seoKeywords?.trim() || activeLandingSeo?.keywords || homepageSeoKeywords
+        || (currentPath === '/' ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS;
     const canonicalPath = currentPath === '/' ? '/' : `${currentPath}/`;
     const canonicalUrl = hostSeoPage
       ? `${currentSeoOrigin}${hostSeoPost ? getSeoLandingPostPath(hostSeoPage, hostSeoPost) : '/'}`
@@ -855,6 +885,7 @@ export default function App() {
       ? `${Math.max(0, Math.min(100, customization.themeBackgroundPosition.x))}% ${Math.max(0, Math.min(100, customization.themeBackgroundPosition.y))}%`
       : undefined,
     '--theme-background-size': themeBackgroundZoom === 100 ? 'cover' : `${themeBackgroundZoom}% auto`,
+    '--category-card-height': `${Math.max(80, Math.min(180, Number(settings.motorCategorySize) || 112))}px`,
   } as React.CSSProperties;
   const customizationClass = `site-font-${activePalette.font || 'jakarta'} hero-align-${customization.heroAlignment || 'left'} card-radius-${customization.cardRadius || 'round'} site-mode-${colorMode}`;
   const gradientMotionClass = settings.websiteTemplate === 'mulia-cerah' && customization.themeBackgroundAnimation !== false
@@ -863,11 +894,32 @@ export default function App() {
   const floatingWaUrl = createWhatsAppUrl(settings.phone,
     'Halo Sales Honda Wijaya Abadi, saya ingin bertanya tentang stok motor dan promo terbaru.'
   );
-  const meriahCategoryPreviews = Array.from(new Map(
+  const configuredCategories = Array.isArray(settings.motorCategories)
+    ? settings.motorCategories
+    : [
+        { id: 'matic', name: 'Matic' },
+        { id: 'matic-premium', name: 'Matic Premium' },
+        { id: 'sport', name: 'Sport' },
+        { id: 'adventure', name: 'Adventure' },
+        { id: 'cub-bebek', name: 'Cub/Bebek' },
+        { id: 'ev', name: 'EV (Listrik)' },
+      ];
+  const motorByCategory = new Map(
     motors
       .filter((motor) => motor.category && motor.image)
-      .map((motor) => [motor.category, motor]),
-  ).values()).slice(0, 5);
+      .map((motor) => [motor.category.trim().toLocaleLowerCase('id-ID'), motor]),
+  );
+  const meriahCategoryPreviews = configuredCategories
+    .filter((category) => category.name.trim())
+    .map((category) => {
+      const motor = motorByCategory.get(category.name.trim().toLocaleLowerCase('id-ID'));
+      return {
+        id: category.id,
+        name: category.name,
+        image: category.image || motor?.image || '',
+      };
+    })
+    .slice(0, 10);
 
   // If Admin panel is open, show full CMS interface
   if (isAdminOpen) {
@@ -910,7 +962,7 @@ export default function App() {
         <main className="flex-1">
           {usesAstraHondaHero ? (
             <AstraHondaHero
-              settings={{ ...settings, customization: activePalette }}
+              settings={{ ...homepageHeroSettings, customization: activePalette }}
               motors={motors}
               promos={promos}
               priceList={fifPriceList}
@@ -924,7 +976,7 @@ export default function App() {
             />
           ) : (
             <Hero
-              settings={{ ...settings, customization: activePalette }}
+              settings={{ ...homepageHeroSettings, customization: activePalette }}
               contentOverride={{
                 badge: activeLandingPage.eyeBrow,
                 headline: activeLandingPage.headline,
@@ -1129,7 +1181,7 @@ export default function App() {
         {/* Hero Section */}
         {usesAstraHondaHero ? (
           <AstraHondaHero
-            settings={{ ...settings, customization: activePalette }}
+            settings={{ ...homepageHeroSettings, customization: activePalette }}
             motors={motors}
             promos={promos}
             priceList={fifPriceList}
@@ -1139,10 +1191,26 @@ export default function App() {
           />
         ) : (
           <Hero
-            settings={{ ...settings, customization: activePalette }}
+            settings={{ ...homepageHeroSettings, customization: activePalette }}
             onOpenSimulator={() => handleOpenSimulator()}
             onOpenInterest={() => handleOpenInterest()}
           />
+        )}
+
+        {currentPath === '/' && rootSeoProfile && (
+          <section className="px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="domain-focus-title">
+            <div className="mx-auto max-w-5xl rounded-2xl border border-white/10 bg-zinc-900/60 p-6 sm:p-8">
+              <h2 id="domain-focus-title" className="text-2xl font-black text-white">
+                {rootSeoProfile.focusTitle}
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-300">
+                {rootSeoProfile.focusDescription}
+              </p>
+              <a className="mt-5 inline-flex font-bold text-red-400 hover:text-red-300" href={rootSeoProfile.focusLinkHref}>
+                {rootSeoProfile.focusLinkLabel}
+              </a>
+            </div>
+          </section>
         )}
 
         {settings.websiteTemplate === 'wijaya-enerjik' && (
@@ -1185,7 +1253,7 @@ export default function App() {
 
             <nav className="wijaya-enerjik-quick-links" aria-label="Layanan Honda Wijaya Abadi">
               <a href="#simulasi"><Calculator aria-hidden="true" /><span><strong>Simulasi Kredit Honda</strong><small>Hitung angsuran sesuai kebutuhan</small><em>Coba Sekarang <ArrowRight aria-hidden="true" /></em></span></a>
-              <a href="#artikel"><Sparkles aria-hidden="true" /><span><strong>Artikel & Tips</strong><small>Tips perawatan dan promo terbaru</small><em>Baca Artikel <ArrowRight aria-hidden="true" /></em></span></a>
+              <a href="#artikel"><Sparkles aria-hidden="true" /><span><strong>Artikel</strong><small>Tips perawatan dan promo terbaru</small><em>Baca Artikel <ArrowRight aria-hidden="true" /></em></span></a>
               <a href="#kontak"><MapPin aria-hidden="true" /><span><strong>Lokasi Dealer</strong><small>Temukan dealer terdekat di Bandung</small><em>Lihat Lokasi <ArrowRight aria-hidden="true" /></em></span></a>
               <a className="wijaya-enerjik-quick-links__contact" href={floatingWaUrl} target="_blank" rel="noopener noreferrer"><Phone aria-hidden="true" /><span><strong>Butuh Bantuan?</strong><small>Chat Sales Kami Sekarang</small><em>{settings.phone} <ArrowRight aria-hidden="true" /></em></span></a>
             </nav>
@@ -1225,17 +1293,17 @@ export default function App() {
                     <a href="#katalog" className="wijaya-meriah-all-motors">Lihat semua motor <ArrowRight className="h-4 w-4" /></a>
                   </div>
                   <div className="wijaya-meriah-category-grid">
-                    {meriahCategoryPreviews.map((motor) => (
-                      <a key={motor.category} href="#katalog" className="wijaya-meriah-category">
-                        <img src={motor.image} alt="" loading="lazy" />
-                        <span>{motor.category}</span>
+                    {meriahCategoryPreviews.map((category) => (
+                      <a key={category.id} href="#katalog" className="wijaya-meriah-category">
+                        {category.image && <img src={category.image} alt={`Kategori Motor Honda ${category.name}`} loading="lazy" />}
+                        <span>{category.name}</span>
                       </a>
                     ))}
                   </div>
                 </div>
                 {promos[0] && (
                   <a href="#promo" className="wijaya-meriah-featured-promo">
-                    {promos[0].images?.[0] && <img src={promos[0].images[0]} alt="" loading="lazy" />}
+                    {promos[0].images?.[0] && <img src={promos[0].images[0]} alt={promos[0].title || 'Promo motor Honda'} loading="lazy" />}
                     <span>{promos[0].title}</span>
                   </a>
                 )}
@@ -1300,8 +1368,6 @@ export default function App() {
           onOpenInterest={handleOpenInterest}
         />
 
-        <ArticleSection articles={articles} whatsappNumber={settings.phone} />
-
         {/* Interactive Credit Simulator */}
         <CreditSimulator
           motors={motors}
@@ -1310,6 +1376,8 @@ export default function App() {
           settings={settings}
           onApplyCredit={handleApplyFromSimulator}
         />
+
+        <ArticleSection articles={articles} whatsappNumber={settings.phone} />
 
         {/* Promo Campaigns */}
         {promos.length > 0 && (

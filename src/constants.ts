@@ -16,6 +16,69 @@ export function normalizeFeaturedMotorRotationInterval(value: unknown): number {
 
 export const DEFAULT_SEO_TITLE = 'Dealer Motor Honda Bandung | Promo, Harga & Kredit';
 export const DEFAULT_SEO_DESCRIPTION = 'Dealer Honda Bandung menyediakan informasi harga motor Honda terbaru, promo menarik, DP ringan, cicilan terjangkau, simulasi kredit, dan konsultasi cepat melalui WhatsApp.';
+export interface SeoDomainHomeProfile {
+	title: string;
+	description: string;
+	keywords: string;
+	heading: string;
+	heroMainTitle: string;
+	heroTitleHighlight: string;
+	heroSubtitle: string;
+	focusTitle: string;
+	focusDescription: string;
+	focusLinkLabel: string;
+	focusLinkHref: string;
+}
+
+export const SEO_DOMAIN_HOME_PROFILES: Record<string, SeoDomainHomeProfile> = {
+	'kreditmotorhonda.tech': {
+		title: DEFAULT_SEO_TITLE,
+		description: DEFAULT_SEO_DESCRIPTION,
+		keywords: 'dealer motor Honda Bandung, katalog motor Honda, harga motor Honda Bandung, promo Honda Bandung',
+		heading: 'Dealer Motor Honda Bandung',
+		heroMainTitle: 'Dealer Motor Honda',
+		heroTitleHighlight: 'Bandung',
+		heroSubtitle: 'Jelajahi katalog motor Honda, cek harga OTR dan promo yang tersedia, lalu konsultasikan pilihan unit dengan Honda Wijaya Abadi Mulia di Bandung.',
+		focusTitle: 'Temukan motor Honda sesuai kebutuhan Anda',
+		focusDescription: 'Lihat pilihan tipe dan kategori motor Honda, bandingkan informasi harga yang tersedia, lalu hubungi dealer untuk memastikan stok, warna, dan promo terbaru.',
+		focusLinkLabel: 'Jelajahi katalog motor',
+		focusLinkHref: '#katalog',
+	},
+	'kreditmotorhonda.id': {
+		title: 'Kredit Motor Honda Bandung | Dealer Resmi Honda',
+		description: 'Kredit motor Honda Bandung di dealer resmi Honda. Pilih motor, tanyakan promo, dan konsultasikan pilihan DP serta tenor sebelum mengajukan pembelian.',
+		keywords: 'kredit motor Honda Bandung, DP motor Honda, cicilan Honda Bandung, promo kredit motor Honda',
+		heading: 'Kredit Motor Honda Bandung',
+		heroMainTitle: 'Kredit Motor Honda',
+		heroTitleHighlight: 'Bandung',
+		heroSubtitle: 'Bandingkan motor Honda dan konsultasikan pilihan DP, tenor, serta angsuran. Nilai simulasi mengikuti tipe, program yang berlaku, dan persetujuan pembiayaan.',
+		focusTitle: 'Rencanakan pembelian motor dengan informasi kredit',
+		focusDescription: 'Pahami pilihan unit dan tanyakan skema DP maupun tenor yang sedang berlaku. Angka angsuran merupakan estimasi awal dan perlu dikonfirmasi berdasarkan program serta persetujuan pembiayaan.',
+		focusLinkLabel: 'Buka simulasi kredit',
+		focusLinkHref: '#simulasi',
+	},
+	'solusikreditmotor.cloud': {
+		title: 'Simulasi Kredit Motor Honda Bandung | DP & Cicilan',
+		description: 'Hitung estimasi DP dan cicilan motor Honda di Bandung. Bandingkan pilihan motor dan tenor, lalu konsultasikan simulasi terbaru dengan Honda Wijaya Abadi Mulia.',
+		keywords: 'simulasi kredit motor Honda Bandung, hitung cicilan motor, estimasi DP Honda, tenor kredit motor',
+		heading: 'Simulasi Kredit Motor Honda Bandung',
+		heroMainTitle: 'Simulasi Kredit Motor Honda',
+		heroTitleHighlight: 'Bandung',
+		heroSubtitle: 'Gunakan simulator untuk membandingkan estimasi DP dan angsuran berdasarkan tipe motor serta tenor. Hasil simulasi bukan persetujuan kredit.',
+		focusTitle: 'Bandingkan estimasi DP dan angsuran',
+		focusDescription: 'Pilih tipe motor dan tenor untuk melihat perkiraan biaya sebelum berkonsultasi. Hasil kalkulasi hanya simulasi, bukan penawaran final ataupun jaminan persetujuan kredit.',
+		focusLinkLabel: 'Hitung estimasi kredit',
+		focusLinkHref: '#simulasi',
+	},
+};
+
+export function getSeoDomainHomeProfile(hostname: string): SeoDomainHomeProfile | undefined {
+	const normalizedHostname = String(hostname || '')
+		.toLocaleLowerCase('en-US')
+		.replace(/:\d+$/, '')
+		.replace(/^www\./, '');
+	return SEO_DOMAIN_HOME_PROFILES[normalizedHostname];
+}
 export const DEFAULT_SEO_FOCUS_KEYWORD = 'Honda Bandung';
 export const DEFAULT_SEO_KEYWORDS = 'dealer motor Honda Bandung, harga motor Honda Bandung, kredit motor Honda Bandung, simulasi kredit Honda, promo motor Honda Bandung, DP motor Honda, tenor motor Honda, Honda Beat Bandung, Honda Scoopy Bandung, Honda Vario Bandung, Honda PCX Bandung, Honda ADV Bandung, dealer Honda Bandung, Honda Wijaya Abadi Mulia Motor';
 export const DEFAULT_SEO_CANONICAL_URL = 'https://kreditmotorhonda.tech/';

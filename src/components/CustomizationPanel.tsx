@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Upload, X, Eye, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
-import type { DealerSettings, ThemeBackgroundPosition, ThemeColorPalette, ThemeMode } from '../types';
+import type { DealerSettings, MotorCategory, SiteFont, ThemeBackgroundPosition, ThemeColorPalette, ThemeMode } from '../types';
 import { api } from '../services/api';
 import { MAX_HERO_IMAGES } from '../constants';
 import {
@@ -14,8 +14,8 @@ import {
 import { getHeroFontStack, HERO_FONT_OPTIONS, loadHeroFont, resolveHeroFont } from '../heroFonts';
 
 interface CustomizationPanelProps {
-  settings: any;
-  onSettingsChange: (settings: any) => void;
+  settings: DealerSettings;
+  onSettingsChange: (settings: DealerSettings) => void;
 }
 
 const clampBackgroundPosition = (value: number) => Math.round(Math.max(0, Math.min(100, value)));
@@ -36,6 +36,8 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const backgroundInputRef = useRef<HTMLInputElement>(null);
+  const categoryInputRef = useRef<HTMLInputElement>(null);
+  const [categoryUploadId, setCategoryUploadId] = useState('');
 
   const customization = settings.customization || {};
   const defaultBackgroundPosition = getDefaultThemeBackgroundPosition(settings.websiteTemplate);
@@ -208,6 +210,48 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
     }
   };
 
+  const defaultMotorCategories: MotorCategory[] = [
+    { id: 'matic', name: 'Matic' },
+    { id: 'matic-premium', name: 'Matic Premium' },
+    { id: 'sport', name: 'Sport' },
+    { id: 'adventure', name: 'Adventure' },
+    { id: 'cub-bebek', name: 'Cub/Bebek' },
+    { id: 'ev', name: 'EV (Listrik)' },
+  ];
+  const motorCategories: MotorCategory[] = Array.isArray(settings.motorCategories)
+    ? settings.motorCategories
+    : defaultMotorCategories;
+
+  const updateMotorCategories = (categories: MotorCategory[]) => {
+    onSettingsChange({ ...settings, motorCategories: categories });
+  };
+
+  const handleAddMotorCategory = () => {
+    const id = `category-${Date.now()}`;
+    updateMotorCategories([...motorCategories, { id, name: 'Kategori Baru' }]);
+  };
+
+  const handleMotorCategoryImageUpload = async (categoryId: string, file?: File) => {
+    if (!file) return;
+    setIsUploading(true);
+    setUploadStatus('Mengunggah gambar kategori...');
+    try {
+      const extension = file.name.split('.').pop() || 'jpg';
+      const uploadFile = new File([file], `category-${Date.now()}.${extension}`, { type: file.type });
+      const imageUrl = await api.uploadImage(uploadFile);
+      updateMotorCategories(motorCategories.map((category) =>
+        category.id === categoryId ? { ...category, image: imageUrl } : category
+      ));
+    } catch (error) {
+      console.error('Category image upload error:', error);
+      alert(error instanceof Error ? `Gagal upload gambar kategori: ${error.message}` : 'Gagal upload gambar kategori');
+    } finally {
+      setIsUploading(false);
+      setUploadStatus('');
+      setCategoryUploadId('');
+    }
+  };
+
   const updateThemeBackgroundPosition = (position: ThemeBackgroundPosition) => {
     const nextPosition = {
       x: clampBackgroundPosition(position.x),
@@ -293,7 +337,7 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
     });
   };
 
-  const handleFontChange = (fontName: string) => {
+  const handleFontChange = (fontName: SiteFont) => {
     onSettingsChange({
       ...settings,
       customization: {
@@ -303,7 +347,7 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
     });
   };
 
-  const fontOptions = [
+  const fontOptions: Array<{ name: SiteFont; label: string }> = [
     { name: 'jakarta', label: 'Plus Jakarta Sans' },
     { name: 'outfit', label: 'Outfit' },
     { name: 'inter', label: 'Inter' },
@@ -415,6 +459,87 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
             )}
           </div>
         </div>
+      </div>
+
+      <div className="space-y-4 rounded-lg border border-zinc-700 bg-zinc-950 p-4 text-zinc-100">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold">Kategori Motor Website</h3>
+            <p className="mt-1 text-xs text-zinc-400">Tambah, ubah nama, hapus, atau pasang gambar kategori yang tampil di halaman utama.</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleAddMotorCategory}
+            className="inline-flex items-center gap-2 rounded-md bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500"
+          >
+            Tambah kategori
+          </button>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {motorCategories.map((category) => (
+            <div key={category.id} className="rounded-lg border border-white/10 bg-zinc-900 p-3">
+              <div className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3">
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={() => {
+                    setCategoryUploadId(category.id);
+                    categoryInputRef.current?.click();
+                  }}
+                  className="h-16 w-[72px] overflow-hidden rounded-md border border-white/10 bg-black text-[10px] text-zinc-400 hover:border-red-500"
+                  title="Upload gambar kategori"
+                >
+                  {category.image
+                    ? <img src={category.image} alt={`Gambar kategori ${category.name}`} className="h-full w-full object-cover" />
+                    : 'Upload'}
+                </button>
+                <input
+                  value={category.name}
+                  onChange={(event) => updateMotorCategories(motorCategories.map((item) =>
+                    item.id === category.id ? { ...item, name: event.target.value } : item
+                  ))}
+                  className="min-w-0 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
+                  aria-label={`Nama kategori ${category.name}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => updateMotorCategories(motorCategories.filter((item) => item.id !== category.id))}
+                  className="rounded-md p-2 text-zinc-400 hover:bg-red-600/20 hover:text-red-400"
+                  aria-label={`Hapus kategori ${category.name}`}
+                  title="Hapus kategori"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+        <input
+          ref={categoryInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(event) => {
+            void handleMotorCategoryImageUpload(categoryUploadId, event.currentTarget.files?.[0]);
+            event.currentTarget.value = '';
+          }}
+        />
+        <label className="block space-y-2 text-xs text-zinc-300">
+          <span className="flex items-center justify-between">
+            <span>Ukuran kartu kategori</span>
+            <output className="font-mono tabular-nums text-white">{Math.max(80, Math.min(180, Number(settings.motorCategorySize) || 112))} px</output>
+          </span>
+          <input
+            type="range"
+            min="80"
+            max="180"
+            step="4"
+            value={Math.max(80, Math.min(180, Number(settings.motorCategorySize) || 112))}
+            onChange={(event) => onSettingsChange({ ...settings, motorCategorySize: Number(event.target.value) })}
+            className="w-full accent-red-500"
+          />
+        </label>
       </div>
 
       <div className="space-y-3 rounded-lg border border-zinc-700 bg-zinc-950 p-4 text-zinc-100">

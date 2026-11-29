@@ -5,6 +5,12 @@ export interface MotorSpec {
   name: string;
 }
 
+export interface MotorCategory {
+  id: string;
+  name: string;
+  image?: string;
+}
+
 export interface Motor {
   id: string;
   name: string;
@@ -296,6 +302,8 @@ export interface DealerSettings {
   catalogAnimation?: CatalogAnimation;
   catalogAnimationSpeed?: number;
   catalogMotorOrder?: string[];
+  motorCategories?: MotorCategory[];
+  motorCategorySize?: number;
   featuredMotorRotationInterval?: number;
   customization?: WebsiteCustomization;
   updated_at?: string;

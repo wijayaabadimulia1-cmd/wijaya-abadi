@@ -13,7 +13,7 @@ import { promisify } from 'node:util';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import * as XLSX from 'xlsx';
-import { DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_TITLE, MAX_IMAGE_UPLOAD_BYTES, MAX_MOTOR_IMAGES, MAX_PROMO_IMAGES } from './src/constants';
+import { DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, MAX_IMAGE_UPLOAD_BYTES, MAX_MOTOR_IMAGES, MAX_PROMO_IMAGES } from './src/constants';
 import { DEFAULT_CATALOG_ANIMATION, isCatalogAnimation, normalizeCatalogAnimationSpeed } from './src/catalogAnimation';
 import { getYouTubeVideoId, isHttpUrl } from './src/utils/articleVideo';
 import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
@@ -558,7 +558,6 @@ function updateSeoJsonLdForPage(
 
     const webPage = graph.find((item: any) => item["@type"] === "WebPage");
     const breadcrumb = graph.find((item: any) => item["@type"] === "BreadcrumbList");
-
     if (webPage) {
       webPage["@id"] = pageId;
       webPage.name = title;
@@ -666,6 +665,11 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
       description: 'Cari Honda ADV di Bandung? Tanyakan ketersediaan unit, harga terbaru, promo, dan pilihan simulasi kredit kepada sales kami.',
       keywords: 'Honda ADV Bandung, harga Honda ADV, kredit Honda ADV Bandung',
     },
+    '/honda-stylo-bandung': {
+      title: 'Honda Stylo Bandung | Harga & Simulasi Kredit',
+      description: 'Cari Honda Stylo di Bandung? Cek pilihan varian, harga terbaru, promo, DP, dan simulasi kredit bersama dealer Honda Wijaya Abadi.',
+      keywords: 'Honda Stylo Bandung, harga Honda Stylo, kredit Honda Stylo Bandung',
+    },
   };
   const hostPage = getSeoPageForHost(settings, hostname);
   const hostPost = hostPage ? findSeoLandingPost(hostPage, pathname) : undefined;
@@ -684,16 +688,32 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const page = landingSeo[pathname.replace(/\/+$/, '') || '/'];
   const pageSettings = getSettingsForSeoPage(settings, hostPage);
   const isHostPost = Boolean(hostPost && hostPage && hostPost.id !== hostPage.id);
+  const normalizedHostname = normalizeAnalyticsHost(hostname);
+  const rootSeoProfile = getSeoDomainHomeProfile(normalizedHostname);
+  const isHomepage = (pathname.replace(/\/+$/, '') || '/') === '/';
+  const fallbackTitle = isHomepage ? rootSeoProfile?.title || DEFAULT_SEO_TITLE : DEFAULT_SEO_TITLE;
+  const fallbackDescription = isHomepage ? rootSeoProfile?.description || DEFAULT_SEO_DESCRIPTION : DEFAULT_SEO_DESCRIPTION;
+  const configuredSeoTitle = String(pageSettings.seoTitle || '').trim();
+  const configuredSeoDescription = String(pageSettings.seoDescription || '').trim();
+  const configuredSeoKeywords = String(pageSettings.seoKeywords || '').trim();
+  const homepageTitle = isHomepage && rootSeoProfile && configuredSeoTitle === DEFAULT_SEO_TITLE
+    ? rootSeoProfile.title
+    : configuredSeoTitle || fallbackTitle;
+  const homepageDescription = isHomepage && rootSeoProfile && configuredSeoDescription === DEFAULT_SEO_DESCRIPTION
+    ? rootSeoProfile.description
+    : configuredSeoDescription || fallbackDescription;
+  const homepageKeywords = isHomepage && rootSeoProfile && configuredSeoKeywords === DEFAULT_SEO_KEYWORDS
+    ? rootSeoProfile.keywords
+    : configuredSeoKeywords || (isHomepage ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS;
   const title = String(article
     ? `${article.metaTitle || article.title} | ${pageSettings.name || 'Honda Wijaya Abadi Mulia'}`
-    : isHostPost ? hostPost?.title : hostPage?.seoTitle || hostPage?.title || page?.title || pageSettings.seoTitle || DEFAULT_SEO_TITLE).trim();
+    : isHostPost ? hostPost?.title : hostPage?.seoTitle || hostPage?.title || page?.title || homepageTitle).trim();
   const description = String(article
     ? article.metaDescription || article.excerpt || articleContentDescription
-    : isHostPost ? hostPostDescription : hostPage?.seoDescription || page?.description || pageSettings.seoDescription || DEFAULT_SEO_DESCRIPTION).trim();
+    : isHostPost ? hostPostDescription : hostPage?.seoDescription || page?.description || homepageDescription).trim();
   const keywords = String(article
     ? article.metaKeywords || [article.title, article.category, pageSettings.seoKeywords].filter(Boolean).join(', ')
-    : hostPage?.seoKeywords || page?.keywords || pageSettings.seoKeywords || 'dealer motor Honda Bandung, harga motor Honda Bandung, kredit motor Honda Bandung, simulasi kredit Honda, promo motor Honda Bandung, DP motor Honda, tenor motor Honda, Honda Beat Bandung, Honda Scoopy Bandung, Honda Vario Bandung, Honda PCX Bandung, Honda ADV Bandung, dealer Honda Bandung, Honda Wijaya Abadi Mulia Motor').trim();
-  const normalizedHostname = normalizeAnalyticsHost(hostname);
+    : hostPage?.seoKeywords || page?.keywords || homepageKeywords).trim();
   const isRootSiteHost = SALES_COUNTER_ROOT_DOMAINS.has(normalizedHostname)
     || normalizedHostname === 'wijaya.kreditmotorhonda.tech';
   const siteOrigin = hostPage
@@ -794,7 +814,7 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const normalizedSeoPath = pathname.replace(/\/+$/, '') || '/';
   const fallbackHeading = article?.title || hostPost?.title || hostPage?.seoTitle || hostPage?.title || (page
     ? page.title.split(/[|–—]/)[0].trim()
-    : [
+    : (isHomepage ? rootSeoProfile?.heading : undefined) || [
         String(pageSettings.heroMainTitle || '').trim(),
         String(pageSettings.heroTitleHighlight || '').trim(),
       ].filter(Boolean).join(' ') || DEFAULT_SEO_TITLE.split(/[|–—]/)[0].trim());
@@ -1697,21 +1717,22 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
         return [];
       }
     });
-  const image = images[0] || '';
+  const productImage = images[0] || '';
   const phone = String(settings.phone || '6282129358899').replace(/[^0-9]/g, '');
   const whatsappText = encodeURIComponent(
     `Halo, saya ingin bertanya tentang ${name} di ${settings.name || 'Honda Wijaya Abadi Mulia Motor'}.\n\nLink website: ${canonical}`
   );
   const whatsappUrl = `https://wa.me/${phone}?text=${whatsappText}`;
-  const productSchema = {
+  const productSchema = productImage ? {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name,
     description,
+    url: canonical,
     brand: { '@type': 'Brand', name: 'Honda' },
     category,
     sku: String(motor.id || slug),
-    ...(images.length ? { image: images } : {}),
+    image: images,
     ...(price > 0 ? {
       offers: {
         '@type': 'Offer',
@@ -1721,7 +1742,7 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
         itemCondition: 'https://schema.org/NewCondition',
       },
     } : {}),
-  };
+  } : null;
   const specificationList = specs.length
     ? `<ul>${specs.map((spec: string) => `<li>${escapeHtmlAttribute(spec)}</li>`).join('')}</ul>`
     : '<p>Hubungi dealer untuk informasi spesifikasi dan ketersediaan unit.</p>';
@@ -1739,10 +1760,14 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
   <link rel="icon" type="image/png" sizes="512x512" href="/favicon-honda.png?v=20261108">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261108">
   <link rel="canonical" href="${escapeHtmlAttribute(canonical)}">
-  <meta property="og:type" content="product"><meta property="og:title" content="${safeName} Bandung | Harga & Kredit Honda">
+  <meta property="og:type" content="${productImage ? 'product' : 'website'}"><meta property="og:title" content="${safeName} Bandung | Harga & Kredit Honda">
   <meta property="og:description" content="${safeDescription}"><meta property="og:url" content="${escapeHtmlAttribute(canonical)}">
-  ${image ? `<meta property="og:image" content="${escapeHtmlAttribute(image)}">` : ''}
-  <script type="application/ld+json">${JSON.stringify(productSchema).replace(/</g, '\\u003c')}</script>
+  ${productImage ? `<meta property="og:image" content="${escapeHtmlAttribute(productImage)}"><meta property="og:image:alt" content="${safeName} di Honda Wijaya Abadi Mulia Motor">` : ''}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${safeName} Bandung | Harga & Kredit Honda">
+  <meta name="twitter:description" content="${safeDescription}">
+  ${productImage ? `<meta name="twitter:image" content="${escapeHtmlAttribute(productImage)}">` : ''}
+  ${productSchema ? `<script type="application/ld+json">${JSON.stringify(productSchema).replace(/</g, '\\u003c')}</script>` : ''}
   <style>
     :root{font-family:Arial,Helvetica,sans-serif;color:#202b27;background:#f4f7f5}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dce4df;padding:18px max(24px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}header a{color:#b91c1c;font-weight:700;text-decoration:none}.wrap{max-width:1080px;margin:auto;padding:64px 24px 80px}.crumb{font-size:14px;color:#56645d}.crumb a{color:#48574f}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:48px;align-items:center}h1{font-size:clamp(34px,5vw,56px);line-height:1.08;margin:20px 0 16px;color:#17251f}.lead{font-size:18px;line-height:1.7;color:#46564d}.label{color:#b91c1c;text-transform:uppercase;font-size:13px;font-weight:700;letter-spacing:.08em}.price{font-size:28px;font-weight:800;color:#17251f;margin:28px 0 20px}.actions{display:flex;flex-wrap:wrap;gap:12px}.button{display:inline-flex;padding:14px 18px;border-radius:8px;font-weight:700;text-decoration:none}.primary{background:#c8102e;color:#fff}.secondary{border:1px solid #65736b;color:#26372e;background:#fff}.visual{border-radius:12px;background:#e3e9e5;overflow:hidden;min-height:280px;display:grid;place-items:center}.visual img{width:100%;height:100%;max-height:420px;object-fit:cover}.visual span{padding:36px;color:#526158}.details{margin-top:44px;border-top:1px solid #d5ded8;padding-top:28px}.details h2{font-size:24px}.details ul{padding-left:20px;line-height:1.9;color:#3f5047}.dealer{margin-top:32px;font-size:14px;color:#56645d}@media(max-width:720px){header{padding:16px 20px}.wrap{padding:36px 20px 56px}.layout{grid-template-columns:1fr;gap:28px}.visual{min-height:220px}.lead{font-size:16px}}
   </style>
@@ -1753,7 +1778,7 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
     <div class="crumb"><a href="/">Beranda</a> / <a href="/#katalog">Motor Honda</a> / ${safeName}</div>
     <section class="layout">
       <div><div class="label">${safeCategory} · Dealer Honda Bandung</div><h1>${safeName} Bandung</h1><p class="lead">${safeDescription}</p><p class="price">${priceText}</p><div class="actions"><a class="button primary" href="${escapeHtmlAttribute(whatsappUrl)}">Tanyakan harga & stok</a><a class="button secondary" href="/#simulasi">Lihat katalog dan simulasi</a></div></div>
-      <div class="visual">${image ? `<img src="${escapeHtmlAttribute(image)}" alt="${safeName} di Honda Wijaya Abadi Bandung" loading="eager">` : '<span>Foto unit tersedia melalui katalog dealer.</span>'}</div>
+      <div class="visual">${productImage ? `<img src="${escapeHtmlAttribute(productImage)}" alt="${safeName} di Honda Wijaya Abadi Bandung" loading="eager">` : '<span>Foto unit tersedia melalui katalog dealer.</span>'}</div>
     </section>
     <section class="details"><h2>Spesifikasi ${safeName}</h2>${specificationList}<p class="dealer">Harga dan ketersediaan dapat berubah. Konfirmasi unit, pilihan warna, serta simulasi kredit langsung dengan ${dealerName} di Bandung.</p></section>
   </main>
@@ -5131,6 +5156,7 @@ async function startServer() {
       '/honda-vario-bandung',
       '/honda-pcx-bandung',
       '/honda-adv-bandung',
+      '/honda-stylo-bandung',
     ], async (req, res, next) => {
       try {
         const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf-8');
@@ -5173,6 +5199,7 @@ async function startServer() {
       '/honda-vario-bandung',
       '/honda-pcx-bandung',
       '/honda-adv-bandung',
+      '/honda-stylo-bandung',
     ];
     const staticSeoRouteSet = new Set(seoLandingRoutes);
     const staticFiles = express.static(distPath, {

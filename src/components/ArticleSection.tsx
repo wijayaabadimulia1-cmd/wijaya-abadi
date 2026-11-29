@@ -139,7 +139,7 @@ export function ArticleSection({ articles, whatsappNumber = '' }: ArticleSection
                 <BookOpen className="h-4 w-4" />
                 Wawasan &amp; Panduan
               </div>
-              <h2 className="font-serif text-4xl font-semibold leading-tight tracking-tight text-stone-950 sm:text-5xl">Cerita, tips &amp; inspirasi Honda</h2>
+              <h2 className="font-serif text-4xl font-semibold leading-tight tracking-tight text-stone-950 sm:text-5xl">Artikel Honda</h2>
               <p className="mt-4 max-w-xl text-sm leading-7 text-stone-600 sm:text-base">Temukan panduan pilihan, wawasan berkendara, dan inspirasi perawatan untuk menemani setiap perjalanan Anda.</p>
             </div>
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">{visibleArticles.length} artikel pilihan</span>

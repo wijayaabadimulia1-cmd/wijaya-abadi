@@ -359,7 +359,7 @@
 .website-shell.website-template-wijaya-meriah .wijaya-meriah-category {
   position: relative;
   display: flex;
-  min-height: 112px;
+  min-height: var(--category-card-height, 112px);
   align-items: flex-end;
   overflow: hidden;
   border: 1px solid #e2e8ed;

@@ -29,7 +29,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ settings }) => {
       <footer id="kontak" className="wijaya-enerjik-footer">
         <div className="wijaya-enerjik-footer__inner">
           <a href="#home" className="wijaya-enerjik-footer__brand">
-            {settings.logo && <img src={settings.logo} alt="" />}
+            {settings.logo && <img src={settings.logo} alt={`Logo ${settings.name || 'Honda Wijaya Abadi Mulia Motor'}`} />}
             <span>
               <strong>{settings.name || 'Honda Wijaya Abadi Mulia Motor'}</strong>
               <small>Dealer Resmi Honda di Bandung</small>
@@ -44,7 +44,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ settings }) => {
           <div>
             <h2>Layanan</h2>
             <a href="#simulasi">Simulasi Kredit</a>
-            <a href="#artikel">Artikel & Tips</a>
+            <a href="#artikel">Artikel</a>
             <a href="#kontak">Kontak</a>
             <a href="/admin">Login Panel Admin</a>
           </div>

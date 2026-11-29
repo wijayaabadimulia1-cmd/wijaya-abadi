@@ -287,7 +287,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
   const [motorSearch, setMotorSearch] = useState('');
   const [motorCategoryFilter, setMotorCategoryFilter] = useState('all');
   const [motorBestsellerFilter, setMotorBestsellerFilter] = useState('all');
-  const motorCategories = Array.from(new Set(motors.map((motor) => String(motor.category || '').trim()).filter(Boolean)))
+  const motorCategories = Array.from(new Set([
+    ...(settings?.motorCategories || []).map((category) => String(category.name || '').trim()).filter(Boolean),
+    ...motors.map((motor) => String(motor.category || '').trim()).filter(Boolean),
+  ]))
     .sort((left, right) => left.localeCompare(right, 'id'));
   const normalizedMotorSearch = motorSearch.trim().toLocaleLowerCase('id-ID');
   const filteredMotors = motors.filter((motor) => {
@@ -4537,12 +4540,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
                     onChange={(e) => setEditingMotor({ ...editingMotor, category: e.target.value })}
                     className="w-full bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-white focus:border-red-500 focus:outline-none"
                   >
-                    <option value="Matic">Matic</option>
-                    <option value="Matic Premium">Matic Premium</option>
-                    <option value="Sport">Sport</option>
-                    <option value="Adventure">Adventure</option>
-                    <option value="Cub/Bebek">Cub/Bebek</option>
-                    <option value="EV">EV (Listrik)</option>
+                    {motorCategories.map((category) => (
+                      <option key={category} value={category}>{category}</option>
+                    ))}
                   </select>
                 </div>
 
