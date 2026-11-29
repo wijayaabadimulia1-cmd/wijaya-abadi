@@ -719,7 +719,7 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
                         </div>
                       )}
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <label className={labelClass}>Thumbnail video (URL)
+                        <label className={labelClass}>Thumbnail video (URL, opsional)
                             <input type="text" value={editingArticle.videoMedia?.thumbnailUrl || ''} onChange={(event) => updateVideoMedia({ thumbnailUrl: event.target.value })} className={inputClass} placeholder="URL gambar atau /uploads/nama-gambar.jpg" />
                         </label>
                         <label className={labelClass}>Durasi video (detik)
@@ -738,7 +738,7 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
 
                   <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div><h4 className="font-bold text-stone-950">Foto Artikel ({getArticleImages(editingArticle).length}/{MAX_MOTOR_IMAGES})</h4><p className="mt-1 text-xs text-stone-500">Galeri foto terpisah dari video. Foto pertama menjadi sampul.</p></div>
+                      <div><h4 className="font-bold text-stone-950">Foto Artikel (Opsional, {getArticleImages(editingArticle).length}/{MAX_MOTOR_IMAGES})</h4><p className="mt-1 text-xs text-stone-500">Galeri foto terpisah dari video. Foto pertama menjadi sampul jika tersedia.</p></div>
                       <button type="button" disabled={isUploadingImages || getArticleImages(editingArticle).length >= MAX_MOTOR_IMAGES} onClick={() => imagesInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl border border-stone-200 px-3 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-50">
                         <Upload className="h-4 w-4" /> {isUploadingImages ? 'Mengunggah...' : 'Unggah foto'}
                       </button>

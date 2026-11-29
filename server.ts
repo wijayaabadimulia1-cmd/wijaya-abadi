@@ -3609,10 +3609,6 @@ async function startServer() {
     if (images.length > MAX_MOTOR_IMAGES) return res.status(400).json({ error: `Maksimal ${MAX_MOTOR_IMAGES} gambar per artikel.` });
     const optionalFields = normalizeArticleOptionalFields(req.body, null, req.hostname);
     if ('error' in optionalFields) return res.status(400).json({ error: optionalFields.error });
-    if (req.body.published === true && optionalFields.values.template === 'video'
-      && !optionalFields.values.videoMedia?.thumbnailUrl && !images[0]) {
-      return res.status(400).json({ error: 'Tambahkan thumbnail video atau foto sampul sebelum memublikasikan Video Article.' });
-    }
 
     const now = new Date().toISOString();
     const article = {
@@ -3655,10 +3651,6 @@ async function startServer() {
     const optionalFields = normalizeArticleOptionalFields(req.body, current, req.hostname);
     if ('error' in optionalFields) return res.status(400).json({ error: optionalFields.error });
     const isPublished = req.body.published === undefined ? current.published === true : req.body.published === true;
-    if (isPublished && optionalFields.values.template === 'video'
-      && !optionalFields.values.videoMedia?.thumbnailUrl && !images[0]) {
-      return res.status(400).json({ error: 'Tambahkan thumbnail video atau foto sampul sebelum memublikasikan Video Article.' });
-    }
 
     articles[index] = {
       ...current,

@@ -79,6 +79,21 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
   const usesShowcasePromoLayout = settings.websiteTemplate === 'showcase-wijaya-2';
   const visiblePromos = isShowcaseHome ? promos.slice(0, 3) : promos;
   const shouldShowMore = showMore || (isShowcaseHome && promos.length > 3);
+  const promoGridStyle: React.CSSProperties | undefined = visiblePromos.length === 1
+    ? {
+        maxWidth: '720px',
+        marginLeft: 'auto',
+        marginRight: 'auto',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+      }
+    : visiblePromos.length === 2
+      ? {
+          maxWidth: '1024px',
+          marginLeft: 'auto',
+          marginRight: 'auto',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))',
+        }
+    : undefined;
 
   useEffect(() => {
     if (!activeImage) return;
@@ -134,7 +149,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <div style={promoGridStyle} className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {visiblePromos.map((promo, idx) => {
               const promoImages = (promo.images || []).slice(0, MAX_PROMO_IMAGES);
               const promoTemplate = promo.promoTemplate || 'classic';
