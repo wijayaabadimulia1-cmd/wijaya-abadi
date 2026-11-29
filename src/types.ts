@@ -110,11 +110,17 @@ export interface Testimonial {
   motor: string;
   rating: number;
   comment: string;
+  media?: TestimonialMedia[];
   email?: string;
   phone?: string;
   approved?: boolean;
   date?: string;
   created_at?: string;
+}
+
+export interface TestimonialMedia {
+  type: 'image' | 'video';
+  url: string;
 }
 
 export interface ManifestoItem {

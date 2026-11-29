@@ -1,4 +1,4 @@
-import { Motor, Promo, Article, ArticleAnalytics, Testimonial, DealerSettings, ManifestoItem, LeadInterest, AdminSession, AdminUser, AuditLog, FIFPriceList, SalesCounterSite } from '../types';
+import { Motor, Promo, Article, ArticleAnalytics, Testimonial, TestimonialMedia, DealerSettings, ManifestoItem, LeadInterest, AdminSession, AdminUser, AuditLog, FIFPriceList, SalesCounterSite } from '../types';
 
 interface MotorSaveData extends Partial<Motor> {
   fifPriceListModel?: {
@@ -8,7 +8,7 @@ interface MotorSaveData extends Partial<Motor> {
     options: Record<string, number[]>;
   };
 }
-import { MAX_IMAGE_UPLOAD_BYTES } from '../constants';
+import { MAX_IMAGE_UPLOAD_BYTES, MAX_TESTIMONIAL_IMAGE_BYTES, MAX_TESTIMONIAL_VIDEO_BYTES } from '../constants';
 
 const ADMIN_TOKEN_KEY = 'hwa-admin-token';
 
@@ -514,6 +514,30 @@ export const api = {
     });
     if (!res.ok) throw new Error('Gagal menambah testimoni');
     return res.json();
+  },
+
+  async uploadTestimonialMedia(file: File): Promise<TestimonialMedia> {
+    const isVideo = file.type === 'video/mp4';
+    const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+    if (!isVideo && !isImage) {
+      throw new Error('Gunakan foto JPG, PNG, WebP, atau video MP4.');
+    }
+
+    const maxBytes = isVideo ? MAX_TESTIMONIAL_VIDEO_BYTES : MAX_TESTIMONIAL_IMAGE_BYTES;
+    if (file.size > maxBytes) {
+      throw new Error(isVideo ? 'Ukuran video maksimal 50 MB.' : 'Ukuran setiap foto maksimal 10 MB.');
+    }
+
+    const res = await fetch('/api/testimonials/media', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type },
+      body: file,
+    });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok || !result.url || !result.type) {
+      throw new Error(result.error || `Gagal mengunggah lampiran (HTTP ${res.status})`);
+    }
+    return result;
   },
 
   async updateTestimonial(id: string, data: Partial<Testimonial>): Promise<Testimonial> {

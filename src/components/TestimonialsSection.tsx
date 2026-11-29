@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Star, MessageSquareQuote, CheckCircle2, Send } from 'lucide-react';
+import { Star, MessageSquareQuote, CheckCircle2, Send, ImagePlus, X } from 'lucide-react';
 import { Testimonial } from '../types';
+import { MAX_TESTIMONIAL_IMAGE_BYTES, MAX_TESTIMONIAL_MEDIA, MAX_TESTIMONIAL_VIDEO_BYTES } from '../constants';
 
 interface TestimonialsSectionProps {
   testimonials: Testimonial[];
-  onAddTestimonial?: (data: Partial<Testimonial>) => Promise<void> | void;
+  onAddTestimonial?: (data: Partial<Testimonial>, files: File[]) => Promise<void> | void;
 }
 
 export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
@@ -21,12 +22,40 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<string | null>(null);
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
 
   const averageRating = useMemo(() => {
     if (!testimonials.length) return 0;
     const total = testimonials.reduce((sum, item) => sum + Number(item.rating || 0), 0);
     return total / testimonials.length;
   }, [testimonials]);
+
+  const handleMediaChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!selectedFiles.length) return;
+
+    if (mediaFiles.length + selectedFiles.length > MAX_TESTIMONIAL_MEDIA) {
+      setSubmitMessage(`Maksimal ${MAX_TESTIMONIAL_MEDIA} foto atau video per ulasan.`);
+      return;
+    }
+
+    for (const file of selectedFiles) {
+      const isVideo = file.type === 'video/mp4';
+      const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+      if (!isVideo && !isImage) {
+        setSubmitMessage('Gunakan foto JPG, PNG, WebP, atau video MP4.');
+        return;
+      }
+      if (file.size > (isVideo ? MAX_TESTIMONIAL_VIDEO_BYTES : MAX_TESTIMONIAL_IMAGE_BYTES)) {
+        setSubmitMessage(isVideo ? 'Ukuran video maksimal 50 MB.' : 'Ukuran setiap foto maksimal 10 MB.');
+        return;
+      }
+    }
+
+    setMediaFiles((current) => [...current, ...selectedFiles]);
+    setSubmitMessage(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,11 +94,12 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
         comment: form.comment.trim(),
         date: 'Baru saja',
         approved: true,
-      });
+      }, mediaFiles);
       setForm({ name: '', motor: '', email: '', phone: '', rating: 5, comment: '' });
+      setMediaFiles([]);
       setSubmitMessage('Terima kasih! Ulasan Anda berhasil dikirim.');
     } catch (err) {
-      setSubmitMessage('Gagal mengirim ulasan. Silakan coba lagi.');
+      setSubmitMessage(err instanceof Error ? err.message : 'Gagal mengirim ulasan. Silakan coba lagi.');
     } finally {
       setIsSubmitting(false);
     }
@@ -204,6 +234,41 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               />
             </div>
 
+            <div>
+              <label htmlFor="testimonial-media" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                Foto atau video (opsional, maks. {MAX_TESTIMONIAL_MEDIA})
+              </label>
+              <input
+                id="testimonial-media"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,video/mp4"
+                multiple
+                onChange={handleMediaChange}
+                className="block w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-red-600 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white"
+              />
+              <p className="mt-1 text-[11px] text-zinc-500">Foto JPG/PNG/WebP maks. 10 MB per file; video MP4 maks. 50 MB.</p>
+              {mediaFiles.length > 0 && (
+                <ul className="mt-3 space-y-2">
+                  {mediaFiles.map((file, index) => (
+                    <li key={`${file.name}-${file.lastModified}-${index}`} className="flex items-center justify-between gap-3 rounded-lg bg-zinc-950 px-3 py-2 text-xs text-zinc-300">
+                      <span className="flex min-w-0 items-center gap-2 truncate">
+                        <ImagePlus className="h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+                        <span className="truncate">{file.name}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMediaFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))}
+                        className="rounded p-1 text-zinc-400 hover:text-white"
+                        aria-label={`Hapus lampiran ${file.name}`}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
             {submitMessage && (
               <div className="text-xs text-zinc-300 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2">
                 {submitMessage}
@@ -235,6 +300,21 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                     <Star key={i} className="w-4 h-4 fill-yellow-400" />
                   ))}
                 </div>
+
+                {testi.media?.some((item) => item.url.startsWith('/uploads/testimonials/')) && (
+                  <div className="mb-4 grid grid-cols-1 gap-3">
+                    {testi.media.filter((item) => item.url.startsWith('/uploads/testimonials/')).map((item, index) => (
+                      item.type === 'video' ? (
+                        <video key={`${item.url}-${index}`} controls preload="metadata" playsInline className="max-h-72 w-full rounded-xl bg-black">
+                          <source src={item.url} type="video/mp4" />
+                          Browser Anda tidak mendukung pemutaran video.
+                        </video>
+                      ) : (
+                        <img key={`${item.url}-${index}`} src={item.url} alt={`Foto ulasan dari ${testi.name}`} loading="lazy" className="max-h-72 w-full rounded-xl object-cover" />
+                      )
+                    ))}
+                  </div>
+                )}
 
                 <p className="text-zinc-300 text-sm leading-relaxed italic">
                   "{testi.comment.replace(/^"|"$/g, '')}"

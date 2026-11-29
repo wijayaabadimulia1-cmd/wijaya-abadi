@@ -13,7 +13,7 @@ import { promisify } from 'node:util';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import * as XLSX from 'xlsx';
-import { DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, MAX_IMAGE_UPLOAD_BYTES, MAX_MOTOR_IMAGES, MAX_PROMO_IMAGES } from './src/constants';
+import { DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, MAX_IMAGE_UPLOAD_BYTES, MAX_MOTOR_IMAGES, MAX_PROMO_IMAGES, MAX_TESTIMONIAL_IMAGE_BYTES, MAX_TESTIMONIAL_MEDIA, MAX_TESTIMONIAL_VIDEO_BYTES } from './src/constants';
 import { DEFAULT_CATALOG_ANIMATION, isCatalogAnimation, normalizeCatalogAnimationSpeed } from './src/catalogAnimation';
 import { getYouTubeVideoId, isHttpUrl } from './src/utils/articleVideo';
 import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
@@ -1882,6 +1882,38 @@ function writeDb(data: any) {
   }
 }
 
+function normalizeTestimonialMedia(input: unknown): Array<{ type: 'image' | 'video'; url: string }> | null {
+  if (input === undefined || input === null) return [];
+  if (!Array.isArray(input) || input.length > MAX_TESTIMONIAL_MEDIA) return null;
+
+  const media: Array<{ type: 'image' | 'video'; url: string }> = [];
+  for (const item of input) {
+    const type = item?.type;
+    const url = typeof item?.url === 'string' ? item.url : '';
+    const imagePath = /^\/uploads\/testimonials\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.webp$/i;
+    const videoPath = /^\/uploads\/testimonials\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.mp4$/i;
+
+    if ((type === 'image' && imagePath.test(url)) || (type === 'video' && videoPath.test(url))) {
+      media.push({ type, url });
+    } else {
+      return null;
+    }
+  }
+
+  return media;
+}
+
+function testimonialMediaFilesExist(media: Array<{ type: 'image' | 'video'; url: string }>): boolean {
+  const mediaDirectory = path.join(UPLOADS_DIR, 'testimonials');
+  return media.every(({ url }) => {
+    try {
+      return fs.statSync(path.join(mediaDirectory, path.basename(url))).isFile();
+    } catch {
+      return false;
+    }
+  });
+}
+
 function readDefaultFifPriceList() {
   try {
     return JSON.parse(fs.readFileSync(DEFAULT_FIF_PRICE_LIST_FILE, 'utf-8'));
@@ -2647,7 +2679,7 @@ async function startServer() {
 
     const isPublicWrite =
       req.method === 'POST' &&
-      (req.path === '/admin/login' || req.path === '/testimonials' || req.path === '/interests' || req.path === '/analytics/visit' || req.path === '/analytics/article-read' || req.path === '/analytics/search' || req.path === '/analytics/whatsapp' || req.path === '/owner-dashboard/analytics');
+      (req.path === '/admin/login' || req.path === '/testimonials' || req.path === '/testimonials/media' || req.path === '/interests' || req.path === '/analytics/visit' || req.path === '/analytics/article-read' || req.path === '/analytics/search' || req.path === '/analytics/whatsapp' || req.path === '/owner-dashboard/analytics');
     const hostPost = getSeoPageForHost(readDb().settings || {}, req.hostname);
     if (hostPost && req.method !== 'GET' && !isPublicWrite) {
       const session = getSession(req);
@@ -3666,6 +3698,127 @@ async function startServer() {
   });
 
   // Testimonials
+  app.post('/api/testimonials/media', express.raw({
+    type: ['image/jpeg', 'image/png', 'image/webp'],
+    limit: MAX_TESTIMONIAL_IMAGE_BYTES,
+  }), async (req, res) => {
+    const contentType = String(req.header('content-type') || '').split(';')[0].trim().toLowerCase();
+    const contentLength = Number(req.header('content-length'));
+    const mediaDirectory = path.join(UPLOADS_DIR, 'testimonials');
+
+    if (['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+      if (Number.isFinite(contentLength) && contentLength > MAX_TESTIMONIAL_IMAGE_BYTES) {
+        return res.status(413).json({ error: 'Ukuran setiap foto maksimal 10 MB.' });
+      }
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({ error: 'File foto kosong.' });
+      }
+
+      let imageFormat: string | undefined;
+      try {
+        imageFormat = (await sharp(req.body, { limitInputPixels: 40000000 }).metadata()).format;
+      } catch {
+        return res.status(415).json({ error: 'File foto tidak valid.' });
+      }
+      if (!['jpeg', 'png', 'webp'].includes(imageFormat || '')) {
+        return res.status(415).json({ error: 'Gunakan foto JPG, PNG, atau WebP yang valid.' });
+      }
+
+      let imageBuffer: Buffer;
+      try {
+        imageBuffer = await sharp(req.body, { limitInputPixels: 40000000 })
+          .rotate()
+          .webp({ quality: 82 })
+          .toBuffer();
+      } catch (error) {
+        console.error('Testimonial image processing failed:', error);
+        return res.status(422).json({ error: 'Foto tidak dapat diproses. Coba file gambar lain.' });
+      }
+      if (imageBuffer.length > MAX_TESTIMONIAL_IMAGE_BYTES) {
+        return res.status(413).json({ error: 'Hasil foto melebihi batas 10 MB.' });
+      }
+
+      const filename = `${crypto.randomUUID()}.webp`;
+      try {
+        await fs.promises.mkdir(mediaDirectory, { recursive: true });
+        await fs.promises.writeFile(path.join(mediaDirectory, filename), imageBuffer, { flag: 'wx' });
+        return res.status(201).json({ type: 'image', url: `/uploads/testimonials/${filename}` });
+      } catch (error) {
+        console.error('Testimonial image upload failed:', error);
+        return res.status(500).json({ error: 'Gagal menyimpan foto ulasan.' });
+      }
+    }
+
+    if (contentType !== 'video/mp4') {
+      req.resume();
+      return res.status(415).json({ error: 'Gunakan foto JPG, PNG, WebP, atau video MP4.' });
+    }
+    if (Number.isFinite(contentLength) && contentLength > MAX_TESTIMONIAL_VIDEO_BYTES) {
+      req.resume();
+      return res.status(413).json({ error: 'Ukuran video maksimal 50 MB.' });
+    }
+    if (contentLength === 0) return res.status(400).json({ error: 'File video kosong.' });
+
+    const filename = `${crypto.randomUUID()}.mp4`;
+    const temporaryPath = path.join(mediaDirectory, `${crypto.randomUUID()}.part`);
+    const filePath = path.join(mediaDirectory, filename);
+    let totalBytes = 0;
+
+    try {
+      await fs.promises.mkdir(mediaDirectory, { recursive: true });
+      req.setTimeout(5 * 60 * 1000);
+      const validator = createMp4ValidationStream(MAX_TESTIMONIAL_VIDEO_BYTES, (size) => { totalBytes = size; });
+      const output = fs.createWriteStream(temporaryPath, { flags: 'wx' });
+      await new Promise<void>((resolve, reject) => {
+        let settled = false;
+        const fail = (error: Error) => {
+          if (settled) return;
+          req.unpipe(validator);
+          validator.unpipe(output);
+          output.destroy();
+          const rejectAfterDrain = () => {
+            if (settled) return;
+            settled = true;
+            reject(error);
+          };
+          if (req.destroyed || req.readableEnded) {
+            rejectAfterDrain();
+            return;
+          }
+          req.once('end', rejectAfterDrain);
+          req.resume();
+        };
+        validator.once('error', fail);
+        output.once('error', fail);
+        req.once('error', fail);
+        req.once('aborted', () => fail(new Error('Video upload dibatalkan oleh klien.')));
+        output.once('finish', () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        });
+        req.pipe(validator).pipe(output);
+      });
+      await fs.promises.rename(temporaryPath, filePath);
+      return res.status(201).json({ type: 'video', url: `/uploads/testimonials/${filename}`, size: totalBytes });
+    } catch (error) {
+      try {
+        await fs.promises.unlink(temporaryPath);
+      } catch (cleanupError) {
+        if ((cleanupError as NodeJS.ErrnoException).code !== 'ENOENT') {
+          console.error('Failed to clean up incomplete testimonial video:', cleanupError);
+        }
+      }
+      const message = error instanceof Error ? error.message : '';
+      if (res.destroyed || res.writableEnded) return;
+      if (message.includes('batas ukuran')) return res.status(413).json({ error: message });
+      if (message.includes('kosong')) return res.status(400).json({ error: message });
+      if (message.includes('bukan video MP4')) return res.status(415).json({ error: message });
+      console.error('Testimonial video upload failed:', error);
+      return res.status(500).json({ error: 'Gagal menyimpan video ulasan.' });
+    }
+  });
+
   app.get('/api/testimonials', (req, res) => {
     const db = readDb();
     res.json(db.testimonials || []);
@@ -3684,6 +3837,13 @@ async function startServer() {
     if (phone && !phonePattern.test(phone)) {
       return res.status(400).json({ error: 'Format nomor telepon tidak valid' });
     }
+    const media = normalizeTestimonialMedia(req.body.media);
+    if (!media) {
+      return res.status(400).json({ error: `Lampiran ulasan tidak valid. Maksimal ${MAX_TESTIMONIAL_MEDIA} foto atau video.` });
+    }
+    if (!testimonialMediaFilesExist(media)) {
+      return res.status(400).json({ error: 'Lampiran ulasan tidak ditemukan. Unggah ulang file sebelum mengirim.' });
+    }
 
     const newTestimonial = {
       id: req.body.id || `testi-${Date.now()}`,
@@ -3693,12 +3853,13 @@ async function startServer() {
       comment: req.body.comment || '',
       email: email || undefined,
       phone: phone || undefined,
+      media,
       approved: req.body.approved !== false,
       date: req.body.date || 'Baru saja',
       created_at: new Date().toISOString()
     };
     db.testimonials = [newTestimonial, ...(db.testimonials || [])];
-    writeDb(db);
+    if (!writeDb(db)) return res.status(500).json({ error: 'Gagal menyimpan ulasan.' });
     res.status(201).json(newTestimonial);
   });
 
@@ -3719,8 +3880,22 @@ async function startServer() {
       return res.status(400).json({ error: 'Format nomor telepon tidak valid' });
     }
 
-    db.testimonials[index] = { ...db.testimonials[index], ...req.body, email: email || undefined, phone: phone || undefined };
-    writeDb(db);
+    const media = req.body.media === undefined ? db.testimonials[index].media : normalizeTestimonialMedia(req.body.media);
+    if (req.body.media !== undefined && !media) {
+      return res.status(400).json({ error: `Lampiran ulasan tidak valid. Maksimal ${MAX_TESTIMONIAL_MEDIA} foto atau video.` });
+    }
+    if (req.body.media !== undefined && media && !testimonialMediaFilesExist(media)) {
+      return res.status(400).json({ error: 'Lampiran ulasan tidak ditemukan. Unggah ulang file sebelum menyimpan.' });
+    }
+
+    db.testimonials[index] = {
+      ...db.testimonials[index],
+      ...req.body,
+      ...(media ? { media } : {}),
+      email: email || undefined,
+      phone: phone || undefined,
+    };
+    if (!writeDb(db)) return res.status(500).json({ error: 'Gagal memperbarui ulasan.' });
     res.json(db.testimonials[index]);
   });
 

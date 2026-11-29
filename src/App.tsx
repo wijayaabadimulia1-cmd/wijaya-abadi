@@ -636,6 +636,15 @@ export default function App() {
     setIsInterestOpen(true);
   };
 
+  const handleAddTestimonial = async (data: Partial<Testimonial>, files: File[]) => {
+    const media: NonNullable<Testimonial['media']> = [];
+    for (const file of files) {
+      media.push(await api.uploadTestimonialMedia(file));
+    }
+    const created = await api.createTestimonial({ ...data, media });
+    setTestimonials((previous) => [created, ...previous].filter((item) => item.approved !== false));
+  };
+
   const templateClass = `website-template-${settings.websiteTemplate || 'classic'}`;
   const isWijayaEnerjik = settings.websiteTemplate === 'wijaya-enerjik';
   const isTokyoRacingEdition = settings.websiteTemplate === 'honda-tokyo-racing-edition';
@@ -1052,10 +1061,7 @@ export default function App() {
           <ManifestoSection items={manifesto} />
           <TestimonialsSection
             testimonials={testimonials}
-            onAddTestimonial={async (data) => {
-              const created = await api.createTestimonial(data);
-              setTestimonials((previous) => [created, ...previous].filter((item) => item.approved !== false));
-            }}
+            onAddTestimonial={handleAddTestimonial}
           />
 
           {activeLandingPage.faq.length > 0 && <section className="px-4 pb-20 sm:px-6 lg:px-8">
@@ -1390,10 +1396,7 @@ export default function App() {
         {/* Testimonials */}
         <TestimonialsSection
           testimonials={testimonials}
-          onAddTestimonial={async (data) => {
-            const created = await api.createTestimonial(data);
-            setTestimonials((prev) => [created, ...prev].filter((item) => item.approved !== false));
-          }}
+          onAddTestimonial={handleAddTestimonial}
         />
       </main>
 
