@@ -406,7 +406,7 @@
 }
 
 .website-shell.website-template-showcase-wijaya-2 #artikel {
-  order: 3;
+  order: 4;
 }
 
 .website-shell.website-template-showcase-wijaya-2 #katalog .text-center.max-w-3xl {
@@ -436,10 +436,13 @@
   box-shadow: 0 8px 22px rgba(16, 20, 25, 0.08);
 }
 
-.website-shell.website-template-showcase-wijaya-2 #simulasi,
 .website-shell.website-template-showcase-wijaya-2 #manifesto,
 .website-shell.website-template-showcase-wijaya-2 #testimoni {
   order: 4;
+}
+
+.website-shell.website-template-showcase-wijaya-2 #simulasi {
+  order: 3;
 }
 
 .website-shell.website-template-showcase-wijaya-2.site-mode-dark #promo,
