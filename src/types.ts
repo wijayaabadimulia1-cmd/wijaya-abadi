@@ -80,12 +80,26 @@ export interface Article {
   sourceUrl?: string;
   readTime?: number;
   publishedAt?: string;
+  publishTargets?: string[];
   animation?: CatalogAnimation;
   animationSpeed?: number;
   author: string;
   published: boolean;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface ArticlePublishSiteOption {
+  host: string;
+  label: string;
+  available: boolean;
+  selected: boolean;
+}
+
+export interface ArticlePublishSitesResponse {
+  canPublish: boolean;
+  currentHost: string;
+  sites: ArticlePublishSiteOption[];
 }
 
 export type ArticleTemplate = 'blog' | 'news' | 'guide' | 'review' | 'promotion' | 'faq' | 'listicle' | 'video';

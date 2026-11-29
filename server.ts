@@ -170,6 +170,51 @@ function setSiteArticles(db: any, hostname: string, articles: any[]) {
   db.articleSites = sites;
 }
 
+function getArticlePublishCurrentSiteHost(hostname: string, db: any) {
+  const host = normalizeAdminHost(hostname);
+  if (!['localhost', '127.0.0.1', '::1'].includes(host)) return host;
+  try {
+    return normalizeAdminHost(new URL(getSiteOrigin(db.settings || {})).hostname);
+  } catch {
+    return host;
+  }
+}
+
+function getArticlePublishSiteDbFile(hostname: string, currentHostname: string) {
+  const host = normalizeAdminHost(hostname);
+  if (host === normalizeAdminHost(currentHostname)) return PERSISTENT_DB_FILE;
+  if (OWNER_ANALYTICS_SITE_DB_FILES[host]) return OWNER_ANALYTICS_SITE_DB_FILES[host];
+  if (host === 'kreditmotorhonda.tech' || host.endsWith('.kreditmotorhonda.tech')) {
+    return path.join(OWNER_ANALYTICS_ROOT_DIR, 'data', 'db.json');
+  }
+  if (host === 'kreditmotorhonda.id' || host.endsWith('.kreditmotorhonda.id')) {
+    return OWNER_ANALYTICS_SITE_DB_FILES['kreditmotorhonda.id'];
+  }
+  if (host === 'solusikreditmotor.cloud' || host.endsWith('.solusikreditmotor.cloud')) {
+    return OWNER_ANALYTICS_SITE_DB_FILES['solusikreditmotor.cloud'];
+  }
+  return null;
+}
+
+interface ArticlePublishSiteContext {
+  host: string;
+  label: string;
+  dbFile: string | null;
+  db: any | null;
+  available: boolean;
+}
+
+function getArticlePublishSiteLabel(host: string, db: any) {
+  const fixedLabels: Record<string, string> = {
+    'kreditmotorhonda.tech': 'Website utama',
+    'kreditmotorhonda.id': 'Kredit Motor Honda ID',
+    'solusikreditmotor.cloud': 'Solusi Kredit Motor',
+    'wijaya.kreditmotorhonda.tech': 'Wijaya Kredit Motor',
+  };
+  const seoPage = getSeoPageForHost(db?.settings || {}, host);
+  return String(seoPage?.title || fixedLabels[host] || host);
+}
+
 function getArticleMediaHostKey(hostname: string) {
   return crypto.createHash('sha256').update(normalizeAdminHost(hostname)).digest('hex');
 }
@@ -481,7 +526,11 @@ function createPublicInitialData(db: any, hostname?: string) {
       : Array.isArray(db.promos) ? db.promos : [],
     articles: (Array.isArray(siteArticles) ? siteArticles : [])
       .filter((article: any) => article.published === true)
-      .sort((left: any, right: any) => String(right.created_at || '').localeCompare(String(left.created_at || ''))),
+      .sort((left: any, right: any) => String(right.created_at || '').localeCompare(String(left.created_at || '')))
+      .map((article: any) => {
+        const { publishTargets, ...publicArticle } = article;
+        return publicArticle;
+      }),
     testimonials,
     manifesto: Array.isArray(db.manifesto) ? db.manifesto : [],
     fifPriceList: currentFifPriceList(db),
@@ -990,9 +1039,251 @@ function getOwnerDashboardHosts(db: any = readDb()) {
   return [...new Set([...(configuredHosts.length ? configuredHosts : fallbackHosts), ...fallbackHosts, ...discoveredHosts])];
 }
 
+function getArticlePublishSiteContexts(currentHostname: string, ownerDb: any, currentDb: any): ArticlePublishSiteContext[] {
+  const currentHost = getArticlePublishCurrentSiteHost(currentHostname, currentDb);
+  const currentDbPath = path.resolve(PERSISTENT_DB_FILE);
+  const dbByPath = new Map<string, any>([[currentDbPath, currentDb]]);
+  const sites: ArticlePublishSiteContext[] = [];
+
+  for (const host of [...new Set(getOwnerDashboardHosts(ownerDb).map(normalizeAdminHost))]
+    .filter((siteHost) => siteHost && siteHost !== currentHost && isSuperAdminAllowedHost(siteHost))) {
+    const dbFile = getArticlePublishSiteDbFile(host, currentHost);
+    if (!dbFile) {
+      sites.push({ host, label: host, dbFile: null, db: null, available: false });
+      continue;
+    }
+
+    const resolvedDbFile = path.resolve(dbFile);
+    let siteDb = dbByPath.get(resolvedDbFile);
+    if (!siteDb) {
+      siteDb = readJsonDbFile(resolvedDbFile);
+      if (siteDb) dbByPath.set(resolvedDbFile, siteDb);
+    }
+    sites.push({
+      host,
+      label: getArticlePublishSiteLabel(host, siteDb),
+      dbFile: resolvedDbFile,
+      db: siteDb || null,
+      available: Boolean(siteDb),
+    });
+  }
+
+  return sites.sort((left, right) => left.label.localeCompare(right.label, 'id'));
+}
+
+function copyArticleVideoFileToSite(videoUrl: unknown, sourceHost: string, targetHost: string, targetDbFile: string) {
+  const sourcePath = getArticleVideoFilePath(videoUrl, sourceHost);
+  if (!sourcePath) throw new Error('Lokasi file video artikel tidak valid.');
+  if (!fs.existsSync(sourcePath)) throw new Error('File video artikel tidak ditemukan di website sumber.');
+
+  const filename = path.basename(sourcePath);
+  const targetHostKey = getArticleMediaHostKey(targetHost);
+  const targetPath = path.join(path.dirname(targetDbFile), 'article-media', targetHostKey, filename);
+  if (path.resolve(sourcePath) !== path.resolve(targetPath) && !fs.existsSync(targetPath)) {
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    const temporaryPath = `${targetPath}.${process.pid}.${crypto.randomUUID()}.tmp`;
+    try {
+      fs.copyFileSync(sourcePath, temporaryPath);
+      fs.renameSync(temporaryPath, targetPath);
+    } finally {
+      if (fs.existsSync(temporaryPath)) fs.unlinkSync(temporaryPath);
+    }
+  }
+  return `/article-media/${targetHostKey}/${filename}`;
+}
+
+function copyArticleForPublishSite(article: any, sourceHost: string, targetHost: string, targetDbFile: string) {
+  const copy = { ...article };
+  if (article.videoMedia && typeof article.videoMedia === 'object') {
+    copy.videoMedia = { ...article.videoMedia };
+    if (copy.videoMedia.source === 'upload' && copy.videoMedia.videoUrl) {
+      copy.videoMedia.videoUrl = copyArticleVideoFileToSite(copy.videoMedia.videoUrl, sourceHost, targetHost, targetDbFile);
+    }
+  }
+  if (typeof copy.video === 'string' && copy.video.startsWith('/article-media/')) {
+    copy.video = copyArticleVideoFileToSite(copy.video, sourceHost, targetHost, targetDbFile);
+  }
+  return copy;
+}
+
+function writeArticlePublishDatabases(databases: Map<string, any>) {
+  const stagedFiles: Array<{ temporaryPath: string; targetPath: string }> = [];
+  try {
+    for (const [filePath, database] of databases) {
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      const temporaryPath = `${filePath}.${process.pid}.${crypto.randomUUID()}.tmp`;
+      fs.writeFileSync(temporaryPath, JSON.stringify(database, null, 2), { encoding: 'utf-8', flag: 'wx' });
+      stagedFiles.push({ temporaryPath, targetPath: filePath });
+    }
+
+    for (const stagedFile of stagedFiles) {
+      fs.renameSync(stagedFile.temporaryPath, stagedFile.targetPath);
+    }
+    return true;
+  } catch (error) {
+    console.error('Error writing syndicated article databases:', error);
+    for (const stagedFile of stagedFiles) {
+      if (fs.existsSync(stagedFile.temporaryPath)) fs.unlinkSync(stagedFile.temporaryPath);
+    }
+    return false;
+  }
+}
+
+function syncArticlePublishTargets(
+  currentDb: any,
+  article: any,
+  currentHostname: string,
+  selectedTargetHosts: string[],
+  ownerDb: any,
+) {
+  const currentHost = getArticlePublishCurrentSiteHost(currentHostname, currentDb);
+  const previousTargets = Array.isArray(article.publishTargets)
+    ? article.publishTargets.map(normalizeAdminHost).filter((host: string) => host && host !== currentHost)
+    : [];
+  const sites = getArticlePublishSiteContexts(currentHost, ownerDb, currentDb);
+  const sitesByHost = new Map(sites.map((site) => [site.host, site]));
+  const requiredHosts = [...new Set([...previousTargets, ...selectedTargetHosts])];
+
+  for (const host of requiredHosts) {
+    const site = sitesByHost.get(host);
+    if (!site) return { status: 400, error: `Website tujuan tidak dikenal: ${host}.` };
+    if (!site.available || !site.dbFile || !site.db) {
+      return { status: 503, error: `Database ${site.label} tidak tersedia; artikel belum disinkronkan.` };
+    }
+  }
+
+  for (const host of selectedTargetHosts) {
+    const site = sitesByHost.get(host);
+    if (!site?.db) continue;
+    const targetArticles = getSiteArticles(site.db, host);
+    const conflict = targetArticles.find((item: any) => item.slug === article.slug && item.id !== article.id);
+    if (conflict) return { status: 409, error: `Slug artikel sudah digunakan di ${site.label}.` };
+  }
+
+  const publishTargets = [...new Set([
+    ...selectedTargetHosts,
+    ...(article.published === true ? [currentHost] : []),
+  ])];
+  article.publishTargets = publishTargets;
+  const databases = new Map<string, any>([[path.resolve(PERSISTENT_DB_FILE), currentDb]]);
+
+  try {
+    for (const site of sites) {
+      if (!site.db || !site.dbFile) continue;
+      const targetArticles = getSiteArticles(site.db, site.host);
+      const targetIndex = targetArticles.findIndex((item: any) => item.id === article.id);
+      const isSelected = selectedTargetHosts.includes(site.host);
+      if (!isSelected && targetIndex < 0) continue;
+
+      let nextTargetArticles = [...targetArticles];
+      if (isSelected) {
+        const existing = targetIndex >= 0 ? targetArticles[targetIndex] : null;
+        const publishedCopy = copyArticleForPublishSite(article, currentHost, site.host, site.dbFile);
+        publishedCopy.created_at = existing?.created_at || article.created_at;
+        publishedCopy.published = article.published === true;
+        publishedCopy.publishedAt = publishedCopy.published
+          ? existing?.publishedAt || article.publishedAt || new Date().toISOString()
+          : existing?.publishedAt || '';
+        publishedCopy.updated_at = article.updated_at;
+        if (targetIndex >= 0) nextTargetArticles[targetIndex] = publishedCopy;
+        else nextTargetArticles.unshift(publishedCopy);
+      } else {
+        nextTargetArticles[targetIndex] = {
+          ...targetArticles[targetIndex],
+          published: false,
+          publishTargets,
+          updated_at: article.updated_at,
+        };
+      }
+
+      setSiteArticles(site.db, site.host, nextTargetArticles);
+      databases.set(path.resolve(site.dbFile), site.db);
+    }
+  } catch (error) {
+    console.error('Error preparing syndicated article:', error);
+    return { status: 500, error: error instanceof Error ? error.message : 'Gagal menyiapkan artikel untuk website tujuan.' };
+  }
+
+  if (!writeArticlePublishDatabases(databases)) {
+    return { status: 500, error: 'Gagal menyimpan sinkronisasi artikel lintas website. Periksa kembali status artikel sebelum mencoba lagi.' };
+  }
+  return { status: 200, error: null };
+}
+
+function validateArticlePublishTargets(
+  body: any,
+  currentHostname: string,
+  ownerDb: any,
+  currentDb: any,
+): { provided: false; hosts: string[] } | { provided: true; hosts: string[] } | { error: string; status: number } {
+  if (!Object.prototype.hasOwnProperty.call(body, 'publishTargets')) return { provided: false, hosts: [] };
+  if (!Array.isArray(body.publishTargets)) return { error: 'Daftar website publikasi tidak valid.', status: 400 };
+
+  const currentHost = getArticlePublishCurrentSiteHost(currentHostname, currentDb);
+  const sites = getArticlePublishSiteContexts(currentHost, ownerDb, currentDb);
+  const siteHosts = new Set(sites.map((site) => site.host));
+  const hosts: string[] = [];
+  for (const value of body.publishTargets) {
+    if (typeof value !== 'string') return { error: 'Website publikasi tidak valid.', status: 400 };
+    const host = normalizeAdminHost(value);
+    if (host === currentHost) return { error: 'Website yang sedang dibuka dikendalikan oleh tombol Publish utama.', status: 400 };
+    if (!isSuperAdminAllowedHost(host) || !siteHosts.has(host)) {
+      return { error: `Website tujuan tidak diizinkan: ${host}.`, status: 400 };
+    }
+    if (!hosts.includes(host)) hosts.push(host);
+  }
+
+  const byHost = new Map(sites.map((site) => [site.host, site]));
+  const unavailable = hosts.find((host) => !byHost.get(host)?.available);
+  if (unavailable) {
+    return { error: `Database ${byHost.get(unavailable)?.label || unavailable} tidak tersedia.`, status: 503 };
+  }
+  return { provided: true, hosts };
+}
+
+function deleteArticlePublishCopies(
+  currentDb: any,
+  article: any,
+  currentHostname: string,
+  ownerDb: any,
+) {
+  const currentHost = getArticlePublishCurrentSiteHost(currentHostname, currentDb);
+  const previousTargets = Array.isArray(article.publishTargets)
+    ? article.publishTargets.map(normalizeAdminHost).filter((host: string) => host && host !== currentHost)
+    : [];
+  const sites = getArticlePublishSiteContexts(currentHost, ownerDb, currentDb);
+  const sitesByHost = new Map(sites.map((site) => [site.host, site]));
+
+  for (const host of previousTargets) {
+    const site = sitesByHost.get(host);
+    if (!site || !site.available || !site.dbFile || !site.db) {
+      return { status: 503, error: `Database website ${host} tidak tersedia; artikel belum dihapus dari website lain.` };
+    }
+  }
+
+  const databases = new Map<string, any>([[path.resolve(PERSISTENT_DB_FILE), currentDb]]);
+  for (const site of sites) {
+    if (!site.db || !site.dbFile) continue;
+    const targetArticles = getSiteArticles(site.db, site.host);
+    const remainingArticles = targetArticles.filter((item: any) => item.id !== article.id);
+    if (remainingArticles.length === targetArticles.length) continue;
+    setSiteArticles(site.db, site.host, remainingArticles);
+    databases.set(path.resolve(site.dbFile), site.db);
+  }
+
+  if (!writeArticlePublishDatabases(databases)) {
+    return { status: 500, error: 'Gagal menghapus artikel dari seluruh website. Periksa kembali status artikel sebelum mencoba lagi.' };
+  }
+  return { status: 200, error: null };
+}
+
 function getOwnerSeoPages(db: any = readCatalogDb()) {
   const pages = Array.isArray(db?.settings?.seoPages) ? [...db.settings.seoPages] : [];
-  for (const file of Object.values(OWNER_ANALYTICS_SITE_DB_FILES)) {
+  const siteDbFiles = new Set([
+    path.join(OWNER_ANALYTICS_ROOT_DIR, 'data', 'db.json'),
+    ...Object.values(OWNER_ANALYTICS_SITE_DB_FILES),
+  ]);
+  for (const file of siteDbFiles) {
     const siteDb = readJsonDbFile(file);
     if (Array.isArray(siteDb?.settings?.seoPages)) pages.push(...siteDb.settings.seoPages);
   }
@@ -3432,6 +3723,28 @@ async function startServer() {
   });
 
   // Articles are stored independently from SEO subdomain posts.
+  app.get('/api/articles/publish-targets', requireAdmin, (req, res) => {
+    const session = getSession(req);
+    const currentDb = readSiteDb();
+    const currentHost = getArticlePublishCurrentSiteHost(req.hostname, currentDb);
+    if (!isGlobalSuperAdmin(session)) return res.json({ canPublish: false, currentHost, sites: [] });
+
+    const ownerDb = readDb();
+    const articleId = String(req.query.articleId || '').trim();
+    const currentArticle = articleId
+      ? getSiteArticles(currentDb, currentHost).find((article: any) => article.id === articleId)
+      : undefined;
+    const sites = getArticlePublishSiteContexts(currentHost, ownerDb, currentDb).map((site) => {
+      const copy = articleId && site.db ? getSiteArticles(site.db, site.host).find((article: any) => article.id === articleId) : undefined;
+      const selected = Array.isArray(currentArticle?.publishTargets)
+        ? currentArticle.publishTargets.map(normalizeAdminHost).includes(site.host)
+        : copy?.published === true;
+      return { host: site.host, label: site.label, available: site.available, selected };
+    });
+
+    res.json({ canPublish: true, currentHost, sites });
+  });
+
   app.get('/api/articles', (req, res) => {
     const db = readSiteDb();
     const session = getSession(req);
@@ -3439,7 +3752,13 @@ async function startServer() {
     if (session && !isAdminAuthorizedForHost(session, req.hostname, readDb())) return res.status(403).json({ error: 'Akses admin tidak diizinkan untuk domain ini.' });
     const articles = getSiteArticles(db, req.hostname);
     const visibleArticles = session ? articles : articles.filter((article: any) => article.published === true);
-    res.json(visibleArticles.sort((left: any, right: any) => String(right.created_at || '').localeCompare(String(left.created_at || ''))));
+    res.json(visibleArticles
+      .sort((left: any, right: any) => String(right.created_at || '').localeCompare(String(left.created_at || '')))
+      .map((article: any) => {
+        if (session && isGlobalSuperAdmin(session)) return article;
+        const { publishTargets, ...publicArticle } = article;
+        return publicArticle;
+      }));
   });
 
   app.get('/api/articles/analytics', requireAdmin, (req, res) => {
@@ -3599,6 +3918,14 @@ async function startServer() {
   app.post('/api/articles', requireAdmin, (req, res) => {
     const db = readSiteDb();
     const articles = getSiteArticles(db, req.hostname);
+    const ownerDb = readDb();
+    const session = getSession(req);
+    const hasPublishTargets = Object.prototype.hasOwnProperty.call(req.body, 'publishTargets');
+    if (hasPublishTargets && !isGlobalSuperAdmin(session)) {
+      return res.status(403).json({ error: 'Hanya superadmin yang dapat memublikasikan artikel ke website lain.' });
+    }
+    const publishTargets = validateArticlePublishTargets(req.body, req.hostname, ownerDb, db);
+    if ('error' in publishTargets) return res.status(publishTargets.status).json({ error: publishTargets.error });
     const title = String(req.body.title || '').trim();
     const slug = String(req.body.slug || title).toLocaleLowerCase('id-ID').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63).replace(/-+$/g, '');
     const excerpt = String(req.body.excerpt || '').trim();
@@ -3630,7 +3957,12 @@ async function startServer() {
       updated_at: now,
     };
     setSiteArticles(db, req.hostname, [article, ...articles]);
-    if (!writeSiteDb(db)) return res.status(500).json({ error: 'Gagal menyimpan artikel.' });
+    if (publishTargets.provided) {
+      const syncResult = syncArticlePublishTargets(db, article, req.hostname, publishTargets.hosts, ownerDb);
+      if (syncResult.error) return res.status(syncResult.status).json({ error: syncResult.error });
+    } else if (!writeSiteDb(db)) {
+      return res.status(500).json({ error: 'Gagal menyimpan artikel.' });
+    }
     res.status(201).json(article);
   });
 
@@ -3640,6 +3972,20 @@ async function startServer() {
     const index = articles.findIndex((article: any) => article.id === req.params.id);
     if (index < 0) return res.status(404).json({ error: 'Artikel tidak ditemukan.' });
     const current = articles[index];
+    const ownerDb = readDb();
+    const session = getSession(req);
+    const hasPublishTargets = Object.prototype.hasOwnProperty.call(req.body, 'publishTargets');
+    const currentHost = normalizeAdminHost(req.hostname);
+    if (hasPublishTargets && !isGlobalSuperAdmin(session)) {
+      return res.status(403).json({ error: 'Hanya superadmin yang dapat memublikasikan artikel ke website lain.' });
+    }
+    if (!isGlobalSuperAdmin(session)
+      && Array.isArray(current.publishTargets)
+      && current.publishTargets.some((host: string) => normalizeAdminHost(host) !== currentHost)) {
+      return res.status(403).json({ error: 'Artikel yang dibagikan ke website lain hanya dapat diedit oleh superadmin global.' });
+    }
+    const publishTargets = validateArticlePublishTargets(req.body, req.hostname, ownerDb, db);
+    if ('error' in publishTargets) return res.status(publishTargets.status).json({ error: publishTargets.error });
     const title = String(req.body.title ?? current.title).trim();
     const slug = String(req.body.slug ?? current.slug).toLocaleLowerCase('id-ID').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63).replace(/-+$/g, '');
     const excerpt = String(req.body.excerpt ?? current.excerpt).trim();
@@ -3672,7 +4018,17 @@ async function startServer() {
       updated_at: new Date().toISOString(),
     };
     setSiteArticles(db, req.hostname, articles);
-    if (!writeSiteDb(db)) return res.status(500).json({ error: 'Gagal memperbarui artikel.' });
+    const shouldSyncTargets = publishTargets.provided
+      || (isGlobalSuperAdmin(session) && Array.isArray(current.publishTargets));
+    if (shouldSyncTargets) {
+      const selectedTargets = publishTargets.provided
+        ? publishTargets.hosts
+        : current.publishTargets.filter((host: string) => normalizeAdminHost(host) !== currentHost);
+      const syncResult = syncArticlePublishTargets(db, articles[index], req.hostname, selectedTargets, ownerDb);
+      if (syncResult.error) return res.status(syncResult.status).json({ error: syncResult.error });
+    } else if (!writeSiteDb(db)) {
+      return res.status(500).json({ error: 'Gagal memperbarui artikel.' });
+    }
     removeUnreferencedArticleVideoFiles(db, [current.videoMedia?.videoUrl], req.hostname);
     res.json(articles[index]);
   });
@@ -3682,9 +4038,22 @@ async function startServer() {
     const currentArticles = getSiteArticles(db, req.hostname);
     const deletedArticle = currentArticles.find((article: any) => article.id === req.params.id);
     if (!deletedArticle) return res.status(404).json({ error: 'Artikel tidak ditemukan.' });
+    const session = getSession(req);
+    const currentHost = normalizeAdminHost(req.hostname);
+    const hasOtherPublishTargets = Array.isArray(deletedArticle.publishTargets)
+      && deletedArticle.publishTargets.some((host: string) => normalizeAdminHost(host) !== currentHost);
+    if (hasOtherPublishTargets && !isGlobalSuperAdmin(session)) {
+      return res.status(403).json({ error: 'Artikel yang dibagikan ke website lain hanya dapat dihapus oleh superadmin global.' });
+    }
+
     const articles = currentArticles.filter((article: any) => article.id !== req.params.id);
     setSiteArticles(db, req.hostname, articles);
-    if (!writeSiteDb(db)) return res.status(500).json({ error: 'Gagal menghapus artikel.' });
+    if (isGlobalSuperAdmin(session)) {
+      const deleteResult = deleteArticlePublishCopies(db, deletedArticle, req.hostname, readDb());
+      if (deleteResult.error) return res.status(deleteResult.status).json({ error: deleteResult.error });
+    } else if (!writeSiteDb(db)) {
+      return res.status(500).json({ error: 'Gagal menghapus artikel.' });
+    }
     removeUnreferencedArticleVideoFiles(db, [deletedArticle.videoMedia?.videoUrl], req.hostname);
     res.json({ success: true });
   });

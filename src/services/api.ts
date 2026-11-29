@@ -1,4 +1,4 @@
-import { Motor, Promo, Article, ArticleAnalytics, Testimonial, TestimonialMedia, DealerSettings, ManifestoItem, LeadInterest, AdminSession, AdminUser, AuditLog, FIFPriceList, SalesCounterSite } from '../types';
+import { Motor, Promo, Article, ArticleAnalytics, ArticlePublishSitesResponse, Testimonial, TestimonialMedia, DealerSettings, ManifestoItem, LeadInterest, AdminSession, AdminUser, AuditLog, FIFPriceList, SalesCounterSite } from '../types';
 
 interface MotorSaveData extends Partial<Motor> {
   fifPriceListModel?: {
@@ -411,6 +411,14 @@ export const api = {
     const res = await fetch('/api/articles', { headers: adminHeaders(), cache: 'no-store' });
     if (!res.ok) throw new Error('Gagal mengambil daftar artikel');
     return res.json();
+  },
+
+  async getArticlePublishTargets(articleId?: string): Promise<ArticlePublishSitesResponse> {
+    const query = articleId ? `?articleId=${encodeURIComponent(articleId)}` : '';
+    const res = await fetch(`/api/articles/publish-targets${query}`, { headers: adminHeaders(), cache: 'no-store' });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || 'Gagal memuat website tujuan publikasi.');
+    return result;
   },
 
   async getArticleAnalytics(): Promise<ArticleAnalytics> {

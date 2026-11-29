@@ -18,7 +18,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import type { Article, ArticleAnalytics, ArticleTemplate, ArticleVideo } from '../types';
+import type { Article, ArticleAnalytics, ArticlePublishSiteOption, ArticleTemplate, ArticleVideo } from '../types';
 import { api } from '../services/api';
 import { MAX_MOTOR_IMAGES } from '../constants';
 import {
@@ -88,6 +88,9 @@ interface ArticleManagerProps {
 export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
   const [articles, setArticles] = useState<Article[]>([]);
   const [analytics, setAnalytics] = useState<ArticleAnalytics>(emptyAnalytics);
+  const [publishSites, setPublishSites] = useState<ArticlePublishSiteOption[]>([]);
+  const [selectedPublishHosts, setSelectedPublishHosts] = useState<string[]>([]);
+  const [canPublishToOtherSites, setCanPublishToOtherSites] = useState(false);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
   const [aiConfigured, setAiConfigured] = useState<boolean | null>(null);
   const [editingArticle, setEditingArticle] = useState<Partial<Article> | null>(null);
@@ -100,12 +103,14 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
   const [isPreviewing, setIsPreviewing] = useState(false);
+  const [isLoadingPublishSites, setIsLoadingPublishSites] = useState(false);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
   const [aiSourceText, setAiSourceText] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const imagesInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const publishTargetsRequestIdRef = useRef(0);
 
   const loadArticles = async () => {
     setIsLoading(true);
@@ -142,11 +147,32 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
     void loadArticles();
   }, []);
 
+  const loadArticlePublishTargets = async (articleId?: string) => {
+    const requestId = ++publishTargetsRequestIdRef.current;
+    setIsLoadingPublishSites(true);
+    try {
+      const result = await api.getArticlePublishTargets(articleId);
+      if (publishTargetsRequestIdRef.current !== requestId) return;
+      setCanPublishToOtherSites(result.canPublish);
+      setPublishSites(result.sites);
+      setSelectedPublishHosts(result.sites.filter((site) => site.selected && site.available).map((site) => site.host));
+    } catch (error) {
+      if (publishTargetsRequestIdRef.current !== requestId) return;
+      setCanPublishToOtherSites(false);
+      setPublishSites([]);
+      setSelectedPublishHosts([]);
+      setErrorMessage(error instanceof Error ? error.message : 'Gagal memuat website tujuan publikasi.');
+    } finally {
+      if (publishTargetsRequestIdRef.current === requestId) setIsLoadingPublishSites(false);
+    }
+  };
+
   const openNewArticle = () => {
     setErrorMessage(null);
     setIsSlugManuallyEdited(false);
     setAiSourceText('');
     setIsPreviewing(false);
+    setSelectedPublishHosts([]);
     setActiveView('edit');
     setEditingArticle({
       title: '',
@@ -162,6 +188,7 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
       published: false,
       readTime: 5,
     });
+    void loadArticlePublishTargets();
   };
 
   const openEditArticle = (article: Article) => {
@@ -171,6 +198,7 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
     setIsPreviewing(false);
     setActiveView('edit');
     setEditingArticle({ ...article, images: getArticleImages(article) });
+    void loadArticlePublishTargets(article.id);
   };
 
   const handleUploadImages = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -290,6 +318,7 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
       videoMedia: editingArticle.videoMedia ?? null,
       animation: editingArticle.animation || DEFAULT_CATALOG_ANIMATION,
       animationSpeed: normalizeCatalogAnimationSpeed(editingArticle.animationSpeed ?? DEFAULT_CATALOG_ANIMATION_SPEED),
+      ...(canPublishToOtherSites ? { publishTargets: selectedPublishHosts } : {}),
       published,
     };
 
@@ -762,6 +791,41 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
                     )}
                   </section>
 
+                  {canPublishToOtherSites && (
+                    <section className="space-y-4 rounded-2xl border border-red-100 bg-red-50/40 p-4 sm:p-5">
+                      <div>
+                        <h4 className="font-bold text-stone-950">Publikasikan juga ke website lain</h4>
+                        <p className="mt-1 text-xs leading-5 text-stone-600">Website yang dicentang ikut menampilkan artikel saat Anda memilih Publish. Website yang tidak dicentang menyimpan artikel sebagai draft, sehingga tidak tampil.</p>
+                      </div>
+                      {isLoadingPublishSites ? (
+                        <p className="text-xs text-stone-500">Memuat daftar website...</p>
+                      ) : publishSites.length ? (
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {publishSites.map((site) => (
+                            <label key={site.host} className={`flex min-w-0 items-start gap-3 rounded-xl border bg-white px-3 py-3 text-sm ${site.available ? 'border-stone-200 text-stone-800' : 'border-amber-200 text-stone-500'}`}>
+                              <input
+                                type="checkbox"
+                                checked={selectedPublishHosts.includes(site.host)}
+                                disabled={!site.available || isSaving || isLoadingPublishSites}
+                                onChange={(event) => setSelectedPublishHosts((current) => event.target.checked
+                                  ? [...new Set([...current, site.host])]
+                                  : current.filter((host) => host !== site.host))}
+                                className="mt-0.5 h-4 w-4 accent-red-700"
+                              />
+                              <span className="min-w-0">
+                                <span className="block font-semibold">{site.label}</span>
+                                <span className="block break-all text-xs text-stone-500">{site.host}</span>
+                                {!site.available && <span className="mt-1 block text-xs text-amber-700">Database website tidak tersedia.</span>}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-stone-500">Tidak ada website tujuan lain yang tersedia.</p>
+                      )}
+                    </section>
+                  )}
+
                   <section className="space-y-4 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:p-5">
                     <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-red-700" /><h4 className="font-bold text-stone-950">AI Article Writer</h4></div>
                     <p className="text-xs leading-5 text-stone-600">AI menyusun draf hanya dari transkrip atau catatan yang Anda berikan. AI tidak mengambil video dari YouTube dan tidak menambahkan harga atau spesifikasi yang tidak ada di sumber.</p>
@@ -828,8 +892,8 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
                   ) : (
                     <button type="button" onClick={() => setIsPreviewing(true)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100"><Eye className="h-4 w-4" /> Preview</button>
                   )}
-                  <button type="submit" disabled={isSaving || isUploadingImages || isUploadingVideo || isGeneratingAi} className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-bold text-red-800 hover:bg-red-50 disabled:opacity-50"><Save className="h-4 w-4" />{isSaving ? 'Menyimpan...' : 'Simpan Draft'}</button>
-                  <button type="button" disabled={isSaving || isUploadingImages || isUploadingVideo || isGeneratingAi} onClick={() => void saveArticle(true)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" />Publish</button>
+                  <button type="submit" disabled={isSaving || isUploadingImages || isUploadingVideo || isGeneratingAi || isLoadingPublishSites} className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-bold text-red-800 hover:bg-red-50 disabled:opacity-50"><Save className="h-4 w-4" />{isSaving ? 'Menyimpan...' : 'Simpan Draft'}</button>
+                  <button type="button" disabled={isSaving || isUploadingImages || isUploadingVideo || isGeneratingAi || isLoadingPublishSites} onClick={() => void saveArticle(true)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" />Publish</button>
                 </div>
               </footer>
             </form>
