@@ -1045,8 +1045,6 @@ export default function App() {
             onOpenInterest={handleOpenInterest}
           />
 
-          <ArticleSection articles={articles} whatsappNumber={settings.phone} />
-
           <CreditSimulator
             motors={motors}
             priceList={fifPriceList}
@@ -1054,6 +1052,8 @@ export default function App() {
             settings={settings}
             onApplyCredit={handleApplyFromSimulator}
           />
+
+          <ArticleSection articles={articles} whatsappNumber={settings.phone} />
 
           {promos.length > 0 && (
             <PromoSection promos={promos.slice(0, 4)} settings={settings} showMore={promos.length > 4} />
