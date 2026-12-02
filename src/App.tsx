@@ -1231,17 +1231,42 @@ export default function App() {
         )}
 
         {currentPath === '/' && rootSeoProfile && (
-          <section className="px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="domain-focus-title">
-            <div className="mx-auto max-w-5xl rounded-2xl border border-white/10 bg-zinc-900/60 p-6 sm:p-8">
-              <h2 id="domain-focus-title" className="text-2xl font-black text-white">
-                {rootSeoProfile.focusTitle}
-              </h2>
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-300">
-                {rootSeoProfile.focusDescription}
-              </p>
-              <a className="mt-5 inline-flex font-bold text-red-400 hover:text-red-300" href={rootSeoProfile.focusLinkHref}>
-                {rootSeoProfile.focusLinkLabel}
-              </a>
+          <section
+            className={`relative isolate overflow-hidden px-4 py-12 sm:px-6 sm:py-14 lg:px-8 ${colorMode === 'light' ? 'bg-gradient-to-b from-stone-50 to-white' : 'bg-gradient-to-b from-zinc-950 to-zinc-900'}`}
+            aria-labelledby="domain-focus-title"
+          >
+            <div
+              className={`seo-domain-focus group relative mx-auto grid max-w-6xl gap-8 overflow-hidden rounded-[2rem] border p-6 shadow-[0_20px_60px_rgba(24,24,27,0.08)] transition-shadow hover:shadow-[0_26px_70px_rgba(24,24,27,0.12)] sm:p-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center lg:gap-12 lg:p-10 ${colorMode === 'light' ? 'border-stone-200/80 bg-gradient-to-br from-white via-white to-red-50/80 text-stone-950' : 'border-white/10 bg-gradient-to-br from-zinc-900 via-zinc-900 to-red-950/30 text-white'}`}
+            >
+              <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-red-500/10 blur-3xl" aria-hidden="true" />
+              <div className="relative min-w-0">
+                <div className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.18em] ${colorMode === 'light' ? 'border-red-100 bg-red-50/80 text-red-700' : 'border-red-400/20 bg-red-500/10 text-red-300'}`}>
+                  <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                  Panduan Honda
+                </div>
+                <h2 id="domain-focus-title" className={`mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl ${colorMode === 'light' ? 'text-stone-950' : 'text-white'}`}>
+                  {rootSeoProfile.focusTitle}
+                </h2>
+                <p className={`mt-4 max-w-2xl text-sm leading-7 sm:text-base ${colorMode === 'light' ? 'text-stone-600' : 'text-zinc-300'}`}>
+                  {rootSeoProfile.focusDescription}
+                </p>
+              </div>
+              <div className={`relative rounded-2xl border p-5 sm:p-6 ${colorMode === 'light' ? 'border-red-100 bg-white/80 shadow-sm' : 'border-white/10 bg-zinc-950/50'}`}>
+                <div className={`mb-4 grid h-11 w-11 place-items-center rounded-xl ${colorMode === 'light' ? 'bg-red-50 text-red-700' : 'bg-red-500/15 text-red-300'}`}>
+                  <Calculator className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <p className={`text-sm font-bold ${colorMode === 'light' ? 'text-stone-900' : 'text-white'}`}>Langkah berikutnya</p>
+                <p className={`mt-1 text-xs leading-5 ${colorMode === 'light' ? 'text-stone-500' : 'text-zinc-400'}`}>
+                  Lanjutkan untuk melihat pilihan yang sesuai kebutuhan Anda.
+                </p>
+                <a
+                  className="mt-5 inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-red-700 to-red-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-red-900/20 transition hover:-translate-y-0.5 hover:from-red-800 hover:to-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                  href={rootSeoProfile.focusLinkHref}
+                >
+                  <span>{rootSeoProfile.focusLinkLabel}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </section>
         )}
