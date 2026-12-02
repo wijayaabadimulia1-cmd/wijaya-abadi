@@ -131,46 +131,52 @@ export function ArticleSection({ articles, whatsappNumber = '' }: ArticleSection
 
   return (
     <>
-      <section id="artikel" className={`relative scroll-mt-24 overflow-hidden border-y border-stone-200/80 bg-[#faf9f6] py-14 sm:py-20 lg:py-24 ${isDirectArticlePage ? 'hidden' : ''}`}>
+      <section id="artikel" className={`relative scroll-mt-24 overflow-hidden border-y border-stone-200/80 bg-gradient-to-b from-[#faf9f6] to-white py-14 sm:py-20 lg:py-24 ${isDirectArticlePage ? 'hidden' : ''}`}>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 border-b border-stone-200 pb-8 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-red-100 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-red-700 shadow-sm">
-                <BookOpen className="h-4 w-4" />
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-red-100 bg-white px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-red-700 shadow-sm">
+                <BookOpen className="h-3.5 w-3.5" />
                 Wawasan &amp; Panduan
               </div>
-              <h2 className="font-serif text-4xl font-semibold leading-tight tracking-tight text-stone-950 sm:text-5xl">Artikel Honda</h2>
+              <h2 className="font-serif text-4xl font-semibold leading-tight tracking-tight text-stone-950 sm:text-5xl lg:text-6xl">Artikel Honda</h2>
               <p className="mt-4 max-w-xl text-sm leading-7 text-stone-600 sm:text-base">Temukan panduan pilihan, wawasan berkendara, dan inspirasi perawatan untuk menemani setiap perjalanan Anda.</p>
             </div>
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">{visibleArticles.length} artikel pilihan</span>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-stone-600 shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true" />
+              {visibleArticles.length} artikel pilihan
+            </span>
           </div>
 
-          <div className="mt-9 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 items-stretch gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {visibleArticles.map((article) => {
               const coverImage = getArticleImages(article)[0];
               return (
-                <article id={`artikel-${article.slug}`} key={article.id} className="group flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-stone-200/80 bg-white shadow-[0_8px_30px_rgba(41,37,36,0.045)] transition duration-500 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_48px_rgba(41,37,36,0.10)]">
+                <article id={`artikel-${article.slug}`} key={article.id} className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-[0_8px_30px_rgba(41,37,36,0.045)] transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_48px_rgba(41,37,36,0.10)]">
                     {coverImage ? (
-                      <div className="relative overflow-hidden bg-stone-100">
-                        <img src={coverImage} alt={article.title} loading="lazy" decoding="async" className="catalog-photo-animation block h-auto w-full object-contain transition duration-700" data-catalog-animation={article.animation || DEFAULT_CATALOG_ANIMATION} style={getImageStyle(article)} />
+                      <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
+                        <img src={coverImage} alt={article.title} loading="lazy" decoding="async" className="catalog-photo-animation block h-full w-full object-cover transition duration-700 group-hover:scale-105" data-catalog-animation={article.animation || DEFAULT_CATALOG_ANIMATION} style={getImageStyle(article)} />
+                        <div className="absolute inset-0 bg-gradient-to-t from-stone-950/35 via-transparent to-stone-950/10" aria-hidden="true" />
+                        {article.category && <span className="absolute left-4 top-4 max-w-[calc(100%-5rem)] truncate rounded-full border border-white/30 bg-stone-950/55 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-sm backdrop-blur-md">{article.category}</span>}
                       </div>
                     ) : (
-                      <div className="flex aspect-[16/10] items-end justify-between bg-gradient-to-br from-stone-100 via-stone-50 to-red-50 p-5">
+                      <div className="relative flex aspect-[16/10] items-end justify-between overflow-hidden bg-gradient-to-br from-stone-100 via-stone-50 to-red-50 p-5">
                         <BookOpen className="h-8 w-8 text-red-500/70" aria-hidden="true" />
+                        {article.category && <span className="absolute left-4 top-4 rounded-full border border-white/80 bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-red-800 shadow-sm">{article.category}</span>}
                       </div>
                     )}
                     <div className="flex flex-1 flex-col p-5 sm:p-6">
-                      <div className="flex items-center justify-between gap-3 text-stone-500">
-                        <span className="inline-flex items-center gap-2 text-xs font-medium text-zinc-600"><CalendarDays className="h-4 w-4" />{formatDate(article.publishedAt || article.created_at)}</span>
-                        <button type="button" onClick={() => void shareArticle(article)} title={`Bagikan artikel ${article.title}`} aria-label={`Bagikan artikel ${article.title}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-200 text-stone-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="inline-flex min-w-0 items-center gap-2 text-xs font-medium text-stone-500"><CalendarDays className="h-4 w-4 shrink-0 text-red-600" />{formatDate(article.publishedAt || article.created_at)}</span>
+                        <button type="button" onClick={() => void shareArticle(article)} title={`Bagikan artikel ${article.title}`} aria-label={`Bagikan artikel ${article.title}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-200 text-stone-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">
                           <Share2 className="h-4 w-4" />
                         </button>
                       </div>
-                      <h3 className="mt-4 break-words font-serif text-xl font-semibold leading-snug text-stone-950 transition group-hover:text-red-800 sm:text-2xl">{article.title}</h3>
-                      {article.excerpt && <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-stone-600">{article.excerpt}</p>}
-                      <div className="mt-auto pt-5">
-                        <a href={`/artikel/${encodeURIComponent(article.slug)}/`} className="inline-flex items-center gap-2 border-b border-stone-300 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-stone-800 transition hover:border-red-600 hover:text-red-700" aria-label={`Selengkapnya: ${article.title}`}>
-                          Selengkapnya <ArrowRight className="h-4 w-4 text-red-600" />
+                      <h3 className="mt-3 break-words font-serif text-xl font-semibold leading-snug text-stone-950 transition group-hover:text-red-800 sm:text-2xl">{article.title}</h3>
+                      {article.excerpt && <p className="mt-3 line-clamp-3 whitespace-pre-line break-words text-sm leading-7 text-stone-600">{article.excerpt}</p>}
+                      <div className="mt-auto pt-6">
+                        <a href={`/artikel/${encodeURIComponent(article.slug)}/`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-stone-100 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-stone-800 transition hover:bg-red-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" aria-label={`Selengkapnya: ${article.title}`}>
+                          Selengkapnya <ArrowRight className="h-4 w-4 text-red-600 transition group-hover:translate-x-0.5 group-hover:text-white" />
                         </a>
                       </div>
                     </div>
