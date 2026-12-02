@@ -94,6 +94,33 @@ export default function App() {
   const [manifesto, setManifesto] = useState<ManifestoItem[]>(initialData?.manifesto || []);
   const [loading, setLoading] = useState<boolean>(!initialData);
 
+  useEffect(() => {
+    let active = true;
+
+    const refreshTestimonials = async () => {
+      try {
+        const latest = await api.getTestimonials();
+        if (active) setTestimonials(latest);
+      } catch (error) {
+        console.warn('Gagal memperbarui ulasan pelanggan:', error);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void refreshTestimonials();
+    };
+
+    const intervalId = window.setInterval(refreshTestimonials, 60_000);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    void refreshTestimonials();
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
   // Compare list state
   const [compareList, setCompareList] = useState<Motor[]>([]);
   const [isCompareOpen, setIsCompareOpen] = useState<boolean>(false);

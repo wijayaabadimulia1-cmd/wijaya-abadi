@@ -364,7 +364,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
       api.getAdminSettings(),
       api.getMotors(),
       api.getPromos(),
-      api.getTestimonials(),
+      api.getTestimonials(true),
       api.getInterests(),
       api.getFifPriceList(),
     ]);
@@ -1118,7 +1118,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
         await api.updateTestimonial(editingTesti.id, editingTesti);
         showToast('Testimoni diperbarui');
       } else {
-        await api.createTestimonial(editingTesti);
+        await api.createTestimonial(editingTesti, true);
         showToast('Testimoni baru ditambahkan');
       }
       setIsTestiModalOpen(false);
@@ -3203,7 +3203,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
                         <div className="flex items-center gap-1">
                           <button
                             onClick={async () => {
-                              const updated = await api.updateTestimonial(t.id, { approved: !(t.approved === false) });
+                              const updated = await api.updateTestimonial(t.id, { approved: t.approved === false });
                               setTestimonials((prev) => prev.map((item) => item.id === t.id ? updated : item));
                               showToast(updated.approved === false ? 'Review ditunda moderasi' : 'Review disetujui');
                             }}

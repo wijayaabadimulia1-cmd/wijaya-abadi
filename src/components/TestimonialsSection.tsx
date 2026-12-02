@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Star, MessageSquareQuote, CheckCircle2, Send, ImagePlus, X } from 'lucide-react';
 import { Testimonial } from '../types';
 import { MAX_TESTIMONIAL_IMAGE_BYTES, MAX_TESTIMONIAL_MEDIA, MAX_TESTIMONIAL_VIDEO_BYTES } from '../constants';
@@ -12,6 +12,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   testimonials,
   onAddTestimonial,
 }) => {
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
   const [form, setForm] = useState({
     name: '',
     motor: '',
@@ -23,6 +24,34 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<string | null>(null);
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setCurrentTime(Date.now()), 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  const formatReviewTime = (testi: Testimonial) => {
+    if (!testi.created_at) return testi.date || '';
+
+    const createdTime = new Date(testi.created_at).getTime();
+    if (!Number.isFinite(createdTime)) return testi.date || '';
+
+    const elapsedMinutes = Math.max(0, Math.floor((currentTime - createdTime) / 60_000));
+    if (elapsedMinutes < 1) return 'Baru saja';
+    if (elapsedMinutes < 60) return `${elapsedMinutes} menit lalu`;
+
+    const elapsedHours = Math.floor(elapsedMinutes / 60);
+    if (elapsedHours < 24) return `${elapsedHours} jam lalu`;
+
+    const elapsedDays = Math.floor(elapsedHours / 24);
+    if (elapsedDays < 30) return `${elapsedDays} hari lalu`;
+
+    return new Intl.DateTimeFormat('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(createdTime);
+  };
 
   const averageRating = useMemo(() => {
     if (!testimonials.length) return 0;
@@ -93,11 +122,11 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
         rating: Number(form.rating),
         comment: form.comment.trim(),
         date: 'Baru saja',
-        approved: true,
+        approved: false,
       }, mediaFiles);
       setForm({ name: '', motor: '', email: '', phone: '', rating: 5, comment: '' });
       setMediaFiles([]);
-      setSubmitMessage('Terima kasih! Ulasan Anda berhasil dikirim.');
+      setSubmitMessage('Terima kasih! Ulasan Anda dikirim dan menunggu persetujuan admin.');
     } catch (err) {
       setSubmitMessage(err instanceof Error ? err.message : 'Gagal mengirim ulasan. Silakan coba lagi.');
     } finally {
@@ -328,11 +357,9 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   </h3>
                   <p className="text-xs text-red-400 font-medium">{testi.motor}</p>
-                  {testi.email && <p className="mt-1 text-[10px] text-zinc-400">{testi.email}</p>}
-                  {testi.phone && <p className="text-[10px] text-zinc-400">{testi.phone}</p>}
                 </div>
-                {testi.date && (
-                  <span className="text-[11px] text-zinc-500">{testi.date}</span>
+                {formatReviewTime(testi) && (
+                  <span className="text-[11px] text-zinc-500">{formatReviewTime(testi)}</span>
                 )}
               </div>
             </div>

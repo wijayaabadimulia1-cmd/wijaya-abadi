@@ -514,6 +514,7 @@ function createPublicInitialData(db: any, hostname?: string) {
       motor: item.motor,
       rating: item.rating,
       comment: item.comment,
+      media: normalizeTestimonialMedia(item.media) || [],
       approved: true,
       date: item.date,
       created_at: item.created_at,
@@ -4182,11 +4183,31 @@ async function startServer() {
 
   app.get('/api/testimonials', (req, res) => {
     const db = readDb();
-    res.json(db.testimonials || []);
+    const session = getSession(req);
+    if (session) {
+      res.json(db.testimonials || []);
+      return;
+    }
+
+    res.json((Array.isArray(db.testimonials) ? db.testimonials : [])
+      .filter((item: any) => item.approved !== false)
+      .map((item: any) => ({
+        id: item.id,
+        name: item.name,
+        motor: item.motor,
+        rating: item.rating,
+        comment: item.comment,
+        media: normalizeTestimonialMedia(item.media) || [],
+        approved: true,
+        date: item.date,
+        created_at: item.created_at,
+      })));
   });
 
   app.post('/api/testimonials', (req, res) => {
     const db = readDb();
+    const session = getSession(req);
+    const approved = session ? req.body.approved !== false : false;
     const email = String(req.body.email || '').trim();
     const phone = String(req.body.phone || '').trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -4215,7 +4236,7 @@ async function startServer() {
       email: email || undefined,
       phone: phone || undefined,
       media,
-      approved: req.body.approved !== false,
+      approved,
       date: req.body.date || 'Baru saja',
       created_at: new Date().toISOString()
     };

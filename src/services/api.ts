@@ -508,20 +508,21 @@ export const api = {
   },
 
   // Testimonials
-  async getTestimonials(): Promise<Testimonial[]> {
-    const res = await fetch('/api/testimonials');
+  async getTestimonials(isAdmin = false): Promise<Testimonial[]> {
+    const res = await fetch('/api/testimonials', isAdmin ? { headers: adminHeaders() } : undefined);
     if (!res.ok) throw new Error('Gagal mengambil testimoni');
     return res.json();
   },
 
-  async createTestimonial(data: Partial<Testimonial>): Promise<Testimonial> {
+  async createTestimonial(data: Partial<Testimonial>, isAdmin = false): Promise<Testimonial> {
     const res = await fetch('/api/testimonials', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: isAdmin ? adminHeaders() : { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error('Gagal menambah testimoni');
-    return res.json();
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || 'Gagal menambah testimoni');
+    return result;
   },
 
   async uploadTestimonialMedia(file: File): Promise<TestimonialMedia> {
