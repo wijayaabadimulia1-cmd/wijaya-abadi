@@ -75,6 +75,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
   const normalizedPromoPath = window.location.pathname.replace(/\/+$/, '') || '/';
   const isPromoPage = normalizedPromoPath === '/promo';
   const isShowcaseHomepage = settings.websiteTemplate === 'showcase-wijaya-2' && normalizedPromoPath === '/';
+  const isModernPromoLayout = isPromoPage || isShowcaseHomepage;
   const isShowcaseHome = settings.websiteTemplate === 'showcase-wijaya-2' && !isPromoPage;
   const usesShowcasePromoLayout = settings.websiteTemplate === 'showcase-wijaya-2';
   const visiblePromos = isShowcaseHome ? promos.slice(0, 3) : promos;
@@ -134,7 +135,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
         </section>
       )}
 
-      <section id="promo" className={`promo-section py-24 bg-zinc-950 relative${isShowcaseHomepage ? ' showcase-promo-intro' : ''}${isPromoPage ? ' promo-page' : ''}`}>
+      <section id="promo" className={`promo-section py-24 bg-zinc-950 relative${isShowcaseHomepage ? ' showcase-promo-intro' : ''}${isModernPromoLayout ? ' promo-page' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/10 border border-red-500/20 text-red-400 text-xs font-bold uppercase tracking-wider">
@@ -168,7 +169,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
                 <article
                   key={promo.id || idx}
                   data-promo-template={promoTemplate}
-                  className={`promo-card${usesShowcasePromoLayout ? ' promo-card--showcase' : ''}${isPromoPage ? ' promo-card--modern' : ''} group relative bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-red-500/50 transition-all duration-300 shadow-xl overflow-hidden`}
+                  className={`promo-card${usesShowcasePromoLayout ? ' promo-card--showcase' : ''}${isModernPromoLayout ? ' promo-card--modern' : ''} group relative bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-red-500/50 transition-all duration-300 shadow-xl overflow-hidden`}
                 >
                   <div className="absolute top-0 right-0 w-32 h-32 bg-red-600/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500 pointer-events-none" />
 
@@ -178,7 +179,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
                     </h3>
                   )}
 
-                  {isPromoPage && promoImageCarousel}
+                  {isModernPromoLayout && promoImageCarousel}
 
                   <div className="promo-copy">
                     <div className="flex items-center justify-between gap-2">
@@ -215,7 +216,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
                     </a>
                   </div>
 
-                  {!isPromoPage && promoImageCarousel}
+                  {!isModernPromoLayout && promoImageCarousel}
                 </article>
               );
             })}
