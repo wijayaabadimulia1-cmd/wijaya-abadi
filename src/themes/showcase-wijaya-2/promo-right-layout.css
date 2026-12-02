@@ -678,6 +678,10 @@
   gap: 0;
 }
 
+#promo.promo-section.promo-page .promo-card--modern.promo-card--showcase > .promo-copy {
+  display: flex !important;
+}
+
 #promo.promo-section.promo-page .promo-card--modern .promo-badge,
 #promo.promo-section.promo-page .promo-card--modern .promo-discount {
   max-width: 75%;
