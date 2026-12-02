@@ -149,17 +149,26 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
             </p>
           </div>
 
-          <div style={promoGridStyle} className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <div style={promoGridStyle} className="promo-card-grid mt-10 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3 sm:gap-6">
             {visiblePromos.map((promo, idx) => {
               const promoImages = (promo.images || []).slice(0, MAX_PROMO_IMAGES);
               const promoTemplate = promo.promoTemplate || 'classic';
               const waUrl = createWhatsAppUrl(settings.phone, `Halo Honda Wijaya Abadi, saya ingin klaim penawaran "${promo.title} - ${promo.description}". Mohon informasi syarat dan ketentuannya.`);
+              const promoImageCarousel = promoImages.length > 0 ? (
+                <PromoImageCarousel
+                  images={promoImages}
+                  title={promo.title}
+                  animation={promo.promoAnimation}
+                  isPaused={Boolean(activeImage)}
+                  onOpen={(src, alt) => setActiveImage({ src, alt })}
+                />
+              ) : null;
 
               return (
                 <article
                   key={promo.id || idx}
                   data-promo-template={promoTemplate}
-                  className={`promo-card${usesShowcasePromoLayout ? ' promo-card--showcase' : ''} group relative bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-red-500/50 transition-all duration-300 shadow-xl overflow-hidden`}
+                  className={`promo-card${usesShowcasePromoLayout ? ' promo-card--showcase' : ''}${isPromoPage ? ' promo-card--modern' : ''} group relative bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-red-500/50 transition-all duration-300 shadow-xl overflow-hidden`}
                 >
                   <div className="absolute top-0 right-0 w-32 h-32 bg-red-600/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500 pointer-events-none" />
 
@@ -168,6 +177,8 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
                       {promo.title}
                     </h3>
                   )}
+
+                  {isPromoPage && promoImageCarousel}
 
                   <div className="promo-copy">
                     <div className="flex items-center justify-between gap-2">
@@ -204,15 +215,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
                     </a>
                   </div>
 
-                  {promoImages.length > 0 && (
-                    <PromoImageCarousel
-                      images={promoImages}
-                      title={promo.title}
-                      animation={promo.promoAnimation}
-                      isPaused={Boolean(activeImage)}
-                      onOpen={(src, alt) => setActiveImage({ src, alt })}
-                    />
-                  )}
+                  {!isPromoPage && promoImageCarousel}
                 </article>
               );
             })}

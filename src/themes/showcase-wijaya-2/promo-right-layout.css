@@ -565,3 +565,244 @@
   height: 16px;
   color: #ffffff !important;
 }
+
+#promo.promo-section.promo-page .promo-card-grid {
+  margin-top: 2rem;
+  gap: 1.25rem;
+}
+
+#promo.promo-section.promo-page .promo-card--modern {
+  display: flex !important;
+  min-width: 0;
+  min-height: 0 !important;
+  flex-direction: column;
+  justify-content: flex-start !important;
+  gap: 1rem;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 1.5rem !important;
+  padding: 1.25rem !important;
+  background: linear-gradient(160deg, #ffffff 0%, #fffafa 100%) !important;
+  color: #18181b !important;
+  box-shadow: 0 12px 32px rgba(24, 24, 27, 0.07) !important;
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+#promo.promo-section.promo-page .promo-card--modern:hover {
+  transform: translateY(-4px);
+  border-color: rgba(220, 38, 38, 0.28) !important;
+  box-shadow: 0 20px 44px rgba(24, 24, 27, 0.12) !important;
+}
+
+#promo.promo-section.promo-page .promo-card--modern > .promo-title--header {
+  order: 1;
+  margin: 0 !important;
+  color: #18181b !important;
+  font-size: clamp(1.25rem, 1.5vw, 1.65rem) !important;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+#promo.promo-section.promo-page .promo-card--modern > .promo-image-carousel {
+  position: relative;
+  order: 2;
+  width: 100% !important;
+  height: clamp(220px, 24vw, 300px) !important;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #f1e4e5;
+  border-radius: 1.125rem;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(220, 38, 38, 0.09), transparent 62%),
+    linear-gradient(145deg, #fff7f7, #f8fafc);
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-image-carousel__image {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  padding: 0.75rem;
+  background: transparent;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-image-carousel__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 350ms ease;
+}
+
+#promo.promo-section.promo-page .promo-card--modern:hover .promo-image-carousel__image img {
+  transform: scale(1.025);
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-image-carousel__image:focus-visible,
+#promo.promo-section.promo-page .promo-card--modern .promo-image-carousel__dots button:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: -3px;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-image-carousel__dots {
+  right: 0.5rem;
+  bottom: 0.5rem;
+  left: auto;
+  gap: 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 0.35rem 0.5rem;
+  background: rgba(24, 24, 27, 0.6);
+  backdrop-filter: blur(8px);
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-image-carousel__dots button {
+  width: 7px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-image-carousel__dots button[aria-current="true"] {
+  background: #ffffff;
+  transform: scale(1.25);
+}
+
+#promo.promo-section.promo-page .promo-card--modern > .promo-copy {
+  display: flex !important;
+  order: 3;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-badge,
+#promo.promo-section.promo-page .promo-card--modern .promo-discount {
+  max-width: 75%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-badge {
+  border: 1px solid #fecaca !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-discount {
+  border: 1px solid #fed7aa !important;
+  border-radius: 999px;
+  background: #fff7ed !important;
+  color: #c2410c !important;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.35rem 0.65rem;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-title {
+  margin: 0.85rem 0 0;
+  color: #18181b !important;
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-description {
+  display: -webkit-box;
+  margin: 0.55rem 0 0;
+  overflow: hidden;
+  color: #52525b !important;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-terms {
+  display: flex !important;
+  margin-top: 0.9rem;
+  border-top: 1px solid #f1f1f3;
+  padding-top: 0.8rem;
+  color: #71717a !important;
+  font-size: 0.75rem;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-terms svg {
+  color: #dc2626 !important;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-meta {
+  margin-top: 0.75rem;
+  color: #a1a1aa !important;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+#promo.promo-section.promo-page .promo-card--modern .promo-action {
+  display: inline-flex !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  justify-content: center;
+  margin: 1rem 0 0 !important;
+  border-radius: 0.875rem !important;
+  padding: 0.75rem 1rem !important;
+  font-size: 0.75rem !important;
+}
+
+.website-shell.website-template-showcase-wijaya-2.site-mode-dark #promo.promo-section.promo-page .promo-card--modern {
+  border-color: #3f454e !important;
+  background: linear-gradient(160deg, #252a32 0%, #20252c 100%) !important;
+  color: #f4f4f5 !important;
+}
+
+.website-shell.website-template-showcase-wijaya-2.site-mode-dark #promo.promo-section.promo-page .promo-card--modern > .promo-title--header,
+.website-shell.website-template-showcase-wijaya-2.site-mode-dark #promo.promo-section.promo-page .promo-card--modern .promo-title {
+  color: #fafafa !important;
+}
+
+.website-shell.website-template-showcase-wijaya-2.site-mode-dark #promo.promo-section.promo-page .promo-card--modern .promo-description {
+  color: #d4d4d8 !important;
+}
+
+.website-shell.website-template-showcase-wijaya-2.site-mode-dark #promo.promo-section.promo-page .promo-card--modern .promo-terms {
+  border-color: #3f454e;
+  color: #d4d4d8 !important;
+}
+
+@media (min-width: 1280px) {
+  #promo.promo-section.promo-page .promo-card-grid {
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  #promo.promo-section.promo-page .promo-card--modern {
+    gap: 0.85rem;
+    padding: 1rem !important;
+  }
+
+  #promo.promo-section.promo-page .promo-card--modern > .promo-image-carousel {
+    height: 260px !important;
+  }
+
+  #promo.promo-section.promo-page .promo-card--modern .promo-title {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #promo.promo-section.promo-page .promo-card--modern,
+  #promo.promo-section.promo-page .promo-card--modern .promo-image-carousel__image img {
+    transition: none;
+  }
+
+  #promo.promo-section.promo-page .promo-card--modern:hover {
+    transform: none;
+  }
+}
