@@ -339,7 +339,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                           Browser Anda tidak mendukung pemutaran video.
                         </video>
                       ) : (
-                        <img key={`${item.url}-${index}`} src={item.url} alt={`Foto ulasan dari ${testi.name}`} loading="lazy" className="max-h-72 w-full rounded-xl object-cover" />
+                        <img key={`${item.url}-${index}`} src={item.url} alt={`Foto ulasan dari ${testi.name}`} loading="lazy" className="max-h-72 w-full rounded-xl object-contain" />
                       )
                     ))}
                   </div>
