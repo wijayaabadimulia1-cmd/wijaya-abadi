@@ -822,22 +822,26 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     ? articleVideoId
       ? {
           '@type': 'VideoObject',
+          '@id': `${canonical}#video`,
           name: article.title,
           description,
           thumbnailUrl: articleImages[0],
           uploadDate: article.publishedAt || article.created_at,
           duration: article.videoMedia?.duration ? `PT${article.videoMedia.duration}S` : undefined,
           embedUrl: `https://www.youtube-nocookie.com/embed/${articleVideoId}`,
+          mainEntityOfPage: canonical,
         }
       : uploadedArticleVideoUrl
         ? {
             '@type': 'VideoObject',
+            '@id': `${canonical}#video`,
             name: article.title,
             description,
             thumbnailUrl: articleImages[0],
             uploadDate: article.publishedAt || article.created_at,
             duration: article.videoMedia?.duration ? `PT${article.videoMedia.duration}S` : undefined,
             contentUrl: uploadedArticleVideoUrl,
+            mainEntityOfPage: canonical,
           }
         : null
     : null;
@@ -855,10 +859,19 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
             author: { '@type': 'Person', name: article.author || pageSettings.name },
             publisher: { '@type': 'Organization', name: pageSettings.name || 'Honda Wijaya Abadi Mulia' },
             mainEntityOfPage: canonical,
+            video: videoObject ? { '@id': `${canonical}#video` } : undefined,
           },
           ...(videoObject ? [videoObject] : []),
         ],
       }).replace(/</g, '\\u003c')}</script>`
+    : '';
+  const articleVideoPlayer = articleVideoId
+    ? `<div style="width:100%;aspect-ratio:16/9"><iframe src="https://www.youtube-nocookie.com/embed/${articleVideoId}" title="Video: ${escape(article.title)}" style="width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`
+    : uploadedArticleVideoUrl
+      ? `<video src="${escape(uploadedArticleVideoUrl)}"${articleImages[0] ? ` poster="${escape(articleImages[0])}"` : ''} controls playsinline preload="metadata" style="width:100%;max-height:34rem" aria-label="Video artikel: ${escape(article.title)}"></video>`
+      : '';
+  const articleVideoFallback = article && articleVideoPlayer
+    ? `<section aria-label="Video artikel"><h2>Video artikel: ${escape(article.title)}</h2>${articleVideoPlayer}</section>`
     : '';
 
   const normalizedSeoPath = pathname.replace(/\/+$/, '') || '/';
@@ -875,7 +888,7 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     !/<h1\b/i.test(html)
       ? html.replace(
           '<div id="root"></div>',
-          '<div id="root"><h1>' + escape(fallbackHeading) + '</h1></div>'
+          '<div id="root"><main><h1>' + escape(fallbackHeading) + '</h1>' + articleVideoFallback + '</main></div>'
         )
       : html;
 
@@ -2015,7 +2028,7 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
     `Halo, saya ingin bertanya tentang ${name} di ${settings.name || 'Honda Wijaya Abadi Mulia Motor'}.\n\nLink website: ${canonical}`
   );
   const whatsappUrl = `https://wa.me/${phone}?text=${whatsappText}`;
-  const productSchema = productImage ? {
+  const productSchema = productImage && price > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name,
@@ -2025,15 +2038,13 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
     category,
     sku: String(motor.id || slug),
     image: images,
-    ...(price > 0 ? {
-      offers: {
-        '@type': 'Offer',
-        url: canonical,
-        priceCurrency: 'IDR',
-        price: String(price),
-        itemCondition: 'https://schema.org/NewCondition',
-      },
-    } : {}),
+    offers: {
+      '@type': 'Offer',
+      url: canonical,
+      priceCurrency: 'IDR',
+      price: String(price),
+      itemCondition: 'https://schema.org/NewCondition',
+    },
   } : null;
   const specificationList = specs.length
     ? `<ul>${specs.map((spec: string) => `<li>${escapeHtmlAttribute(spec)}</li>`).join('')}</ul>`

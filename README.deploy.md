@@ -234,3 +234,9 @@ sc-domain:kreditmotorhonda.tech,sc-domain:kreditmotorhonda.id,sc-domain:solusikr
 5. Jalankan ulang workflow **Deploy to Ubuntu VPS** agar secret dipasang aman di server, atau lakukan push berikutnya. Secret disimpan sebagai file server berizin terbatas dan tidak dikirim ke browser.
 
 Dashboard meminta data terbaru yang tersedia dari Search Console untuk ketiga domain dan memperbarui cache setiap lima menit. Google tetap dapat menunda atau mengubah data terbaru; ini bukan pelaporan realtime instan. Dashboard menggabungkan query yang sama dari semua properti yang dikonfigurasi.
+
+## 13. Inspeksi URL Search Console
+
+Workflow **Search Console URL Inspection** berjalan setiap hari pukul 09.17 WIB dan memeriksa sitemap untuk `kreditmotorhonda.tech`, `wijaya.kreditmotorhonda.tech`, `kreditmotorhonda.id`, dan `solusikreditmotor.cloud`. Subdomain `wijaya` diperiksa menggunakan properti domain `kreditmotorhonda.tech`. Workflow juga dapat dijalankan manual dari tab Actions.
+
+Status `PASS` berarti Google saat ini melaporkan URL sebagai terindeks. Status seperti halaman alternatif dengan kanonis yang tepat adalah pengecualian indeks yang disengaja jika URL kanonisnya memang versi pilihan; workflow hanya membaca status dan tidak meminta pengindeksan.

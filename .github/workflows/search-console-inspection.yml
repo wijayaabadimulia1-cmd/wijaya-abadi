@@ -10,8 +10,25 @@ permissions:
 
 jobs:
   inspect:
+    name: Inspect ${{ matrix.domain }} sitemap
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - domain: kreditmotorhonda.tech
+            site_url: sc-domain:kreditmotorhonda.tech
+            sitemap_url: https://kreditmotorhonda.tech/sitemap.xml
+          - domain: wijaya.kreditmotorhonda.tech
+            site_url: sc-domain:kreditmotorhonda.tech
+            sitemap_url: https://wijaya.kreditmotorhonda.tech/sitemap.xml
+          - domain: kreditmotorhonda.id
+            site_url: sc-domain:kreditmotorhonda.id
+            sitemap_url: https://kreditmotorhonda.id/sitemap.xml
+          - domain: solusikreditmotor.cloud
+            site_url: sc-domain:solusikreditmotor.cloud
+            sitemap_url: https://solusikreditmotor.cloud/sitemap.xml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,11 +37,11 @@ jobs:
       - name: Inspect sitemap URLs
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
-          GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'sc-domain:kreditmotorhonda.tech' }}
-          GSC_SITEMAP_URL: https://kreditmotorhonda.tech/sitemap.xml
+          GSC_SITE_URL: ${{ matrix.site_url }}
+          GSC_SITEMAP_URL: ${{ matrix.sitemap_url }}
         run: |
           if [ -z "$GSC_SERVICE_ACCOUNT_JSON" ]; then
             echo 'Add the GSC_SERVICE_ACCOUNT_JSON Actions secret, then rerun.' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            exit 1
           fi
           node scripts/inspect-search-console.mjs

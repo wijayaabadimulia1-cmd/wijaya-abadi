@@ -126,6 +126,42 @@ export function ArticleSection({ articles, whatsappNumber = '' }: ArticleSection
   };
 
   const whatsappDigits = whatsappNumber.replace(/\D/g, '');
+  const videoDetails = selectedArticle ? getVideoDetails(selectedArticle) : null;
+  const videoSection = selectedArticle && videoDetails ? (
+    <section className="mt-8 border-t border-stone-200 pt-8" aria-label="Video artikel">
+      <h3 className="mb-4 font-serif text-2xl font-semibold text-stone-950">Video artikel</h3>
+      <div className="overflow-hidden rounded-2xl bg-stone-950 shadow-lg">
+        {videoDetails.kind === 'youtube' ? (
+          <div className="relative aspect-video">
+            <iframe
+              src={videoDetails.url}
+              title={`Video: ${selectedArticle.title}`}
+              className="absolute inset-0 h-full w-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+        ) : (
+          <video
+            src={videoDetails.url}
+            poster={videoDetails.poster}
+            controls
+            playsInline
+            preload="metadata"
+            className="max-h-[34rem] w-full"
+            aria-label={`Video artikel: ${selectedArticle.title}`}
+          />
+        )}
+      </div>
+      {selectedArticle.videoMedia?.transcript && (
+        <details className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-stone-800">Baca transkrip video</summary>
+          <p className="mt-3 whitespace-pre-line text-sm leading-7 text-stone-600">{selectedArticle.videoMedia.transcript}</p>
+        </details>
+      )}
+    </section>
+  ) : null;
 
   if (!visibleArticles.length) return null;
 
@@ -219,6 +255,7 @@ export function ArticleSection({ articles, whatsappNumber = '' }: ArticleSection
                 <span>{selectedArticle.readTime || getReadingMinutes(selectedArticle.content)} menit membaca</span>
               </div>
               <h2 className="mt-5 font-serif text-3xl font-semibold leading-tight tracking-tight text-stone-950 sm:text-5xl">{selectedArticle.title}</h2>
+              {videoSection}
               <p className="mt-5 border-l-2 border-red-600 pl-5 text-base leading-8 text-stone-600 sm:text-lg">{selectedArticle.excerpt}</p>
               {selectedArticle.motorModel && <p className="mt-5 rounded-xl bg-stone-100 px-4 py-3 text-sm text-stone-700"><strong>Model yang diulas:</strong> {selectedArticle.motorModel}</p>}
               {selectedArticle.productFacts && <p className="mt-4 whitespace-pre-line rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm leading-6 text-stone-700">{selectedArticle.productFacts}</p>}
@@ -227,41 +264,6 @@ export function ArticleSection({ articles, whatsappNumber = '' }: ArticleSection
                 {selectedArticle.content.split(/\n{2,}/).filter(Boolean).map((paragraph, index) => <p key={`${selectedArticle.id}-${index}`}>{paragraph}</p>)}
               </div>
               {selectedArticle.faqItems && <section className="mt-7 rounded-2xl border border-stone-200 bg-stone-50 p-5"><h3 className="font-serif text-xl font-semibold text-stone-900">Pertanyaan yang sering diajukan</h3><div className="mt-3 space-y-2 whitespace-pre-line text-sm leading-7 text-stone-700">{selectedArticle.faqItems}</div></section>}
-              {getVideoDetails(selectedArticle) && (
-                <section className="mt-10 border-t border-stone-200 pt-8" aria-label="Video artikel">
-                  <h3 className="mb-4 font-serif text-2xl font-semibold text-stone-950">Video artikel</h3>
-                  <div className="overflow-hidden rounded-2xl bg-stone-950 shadow-lg">
-                    {getVideoDetails(selectedArticle)?.kind === 'youtube' ? (
-                      <div className="relative aspect-video">
-                        <iframe
-                          src={getVideoDetails(selectedArticle)?.url}
-                          title={`Video: ${selectedArticle.title}`}
-                          className="absolute inset-0 h-full w-full border-0"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                          referrerPolicy="strict-origin-when-cross-origin"
-                          allowFullScreen
-                        />
-                      </div>
-                    ) : (
-                      <video
-                        src={getVideoDetails(selectedArticle)?.url}
-                        poster={getVideoDetails(selectedArticle)?.poster}
-                        controls
-                        playsInline
-                        preload="metadata"
-                        className="max-h-[34rem] w-full"
-                        aria-label={`Video artikel: ${selectedArticle.title}`}
-                      />
-                    )}
-                  </div>
-                  {selectedArticle.videoMedia?.transcript && (
-                    <details className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-4">
-                      <summary className="cursor-pointer text-sm font-semibold text-stone-800">Baca transkrip video</summary>
-                      <p className="mt-3 whitespace-pre-line text-sm leading-7 text-stone-600">{selectedArticle.videoMedia.transcript}</p>
-                    </details>
-                  )}
-                </section>
-              )}
               {selectedArticle.sourceUrl && isHttpUrl(selectedArticle.sourceUrl) && <p className="mt-6 text-xs text-stone-500">Referensi: <a href={selectedArticle.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-red-700 underline">Sumber informasi</a></p>}
               {selectedArticle.whatsappCta && (
                 <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
