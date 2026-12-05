@@ -17,6 +17,7 @@ import { DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_TITLE, getSe
 import { DEFAULT_CATALOG_ANIMATION, isCatalogAnimation, normalizeCatalogAnimationSpeed } from './src/catalogAnimation';
 import { getYouTubeVideoId, isHttpUrl } from './src/utils/articleVideo';
 import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
+import { fitSeoDescription, fitSeoTitle } from './src/utils/seoMetadata';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './src/utils/seoPosts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -733,8 +734,8 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const article = articleSlug
     ? (Array.isArray((initialData as any)?.articles) ? (initialData as any).articles : []).find((item: any) => item.slug === articleSlug && item.published === true)
     : undefined;
-  const articleContentDescription = typeof article?.content === 'string' ? article.content.trim().slice(0, 160) : '';
-  const hostPostDescription = typeof hostPost?.content === 'string' ? hostPost.content.trim().slice(0, 160) : '';
+  const articleContentDescription = typeof article?.content === 'string' ? article.content.trim() : '';
+  const hostPostDescription = typeof hostPost?.content === 'string' ? hostPost.content.trim() : '';
   const page = landingSeo[pathname.replace(/\/+$/, '') || '/'];
   const pageSettings = getSettingsForSeoPage(settings, hostPage);
   const isHostPost = Boolean(hostPost && hostPage && hostPost.id !== hostPage.id);
@@ -755,12 +756,14 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const homepageKeywords = isHomepage && rootSeoProfile && configuredSeoKeywords === DEFAULT_SEO_KEYWORDS
     ? rootSeoProfile.keywords
     : configuredSeoKeywords || (isHomepage ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS;
-  const title = String(article
+  const rawTitle = String(article
     ? `${article.metaTitle || article.title} | ${pageSettings.name || 'Honda Wijaya Abadi Mulia'}`
     : isHostPost ? hostPost?.title : hostPage?.seoTitle || hostPage?.title || page?.title || homepageTitle).trim();
-  const description = String(article
+  const title = fitSeoTitle(rawTitle);
+  const rawDescription = String(article
     ? article.metaDescription || article.excerpt || articleContentDescription
     : isHostPost ? hostPostDescription : hostPage?.seoDescription || page?.description || homepageDescription).trim();
+  const description = article || isHostPost ? fitSeoDescription(rawDescription) : rawDescription;
   const keywords = String(article
     ? article.metaKeywords || [article.title, article.category, pageSettings.seoKeywords].filter(Boolean).join(', ')
     : hostPage?.seoKeywords || page?.keywords || homepageKeywords).trim();
@@ -2028,6 +2031,7 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
     `Halo, saya ingin bertanya tentang ${name} di ${settings.name || 'Honda Wijaya Abadi Mulia Motor'}.\n\nLink website: ${canonical}`
   );
   const whatsappUrl = `https://wa.me/${phone}?text=${whatsappText}`;
+  const seoTitle = fitSeoTitle(`${name} Bandung | Harga & Kredit Honda`);
   const productSchema = productImage && price > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -2054,7 +2058,7 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
 <html lang="id">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${safeName} Bandung | Harga, Spesifikasi & Kredit Honda</title>
+  <title>${escapeHtmlAttribute(seoTitle)}</title>
   <meta name="description" content="${safeDescription}">
   <meta name="keywords" content="harga ${safeName} Bandung, kredit ${safeName}, spesifikasi ${safeName}, motor Honda Bandung">
   <meta name="robots" content="index, follow">
@@ -2063,11 +2067,11 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
   <link rel="icon" type="image/png" sizes="512x512" href="/favicon-honda.png?v=20261108">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261108">
   <link rel="canonical" href="${escapeHtmlAttribute(canonical)}">
-  <meta property="og:type" content="${productImage ? 'product' : 'website'}"><meta property="og:title" content="${safeName} Bandung | Harga & Kredit Honda">
+  <meta property="og:type" content="${productImage ? 'product' : 'website'}"><meta property="og:title" content="${escapeHtmlAttribute(seoTitle)}">
   <meta property="og:description" content="${safeDescription}"><meta property="og:url" content="${escapeHtmlAttribute(canonical)}">
   ${productImage ? `<meta property="og:image" content="${escapeHtmlAttribute(productImage)}"><meta property="og:image:alt" content="${safeName} di Honda Wijaya Abadi Mulia Motor">` : ''}
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${safeName} Bandung | Harga & Kredit Honda">
+  <meta name="twitter:title" content="${escapeHtmlAttribute(seoTitle)}">
   <meta name="twitter:description" content="${safeDescription}">
   ${productImage ? `<meta name="twitter:image" content="${escapeHtmlAttribute(productImage)}">` : ''}
   ${productSchema ? `<script type="application/ld+json">${JSON.stringify(productSchema).replace(/</g, '\\u003c')}</script>` : ''}

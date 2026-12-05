@@ -239,4 +239,6 @@ Dashboard meminta data terbaru yang tersedia dari Search Console untuk ketiga do
 
 Workflow **Search Console URL Inspection** berjalan setiap hari pukul 09.17 WIB dan memeriksa sitemap untuk `kreditmotorhonda.tech`, `wijaya.kreditmotorhonda.tech`, `kreditmotorhonda.id`, dan `solusikreditmotor.cloud`. Subdomain `wijaya` diperiksa menggunakan properti domain `kreditmotorhonda.tech`; `.id` menggunakan properti awalan URL `https://kreditmotorhonda.id/`. Pastikan service account memiliki akses baca ke setiap properti yang digunakan. Workflow juga dapat dijalankan manual dari tab Actions.
 
+Judul SEO yang dirender dibatasi 70 karakter; deskripsi artikel dibatasi 160 karakter agar excerpt panjang tidak menjadi meta description.
+
 Status `PASS` berarti Google saat ini melaporkan URL sebagai terindeks. Status seperti halaman alternatif dengan kanonis yang tepat adalah pengecualian indeks yang disengaja jika URL kanonisnya memang versi pilihan; workflow hanya membaca status dan tidak meminta pengindeksan.
