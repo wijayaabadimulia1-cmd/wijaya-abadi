@@ -810,3 +810,68 @@
     transform: none;
   }
 }
+
+@media (max-width: 640px) {
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase {
+    display: flex !important;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 16px !important;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase > .promo-title--header {
+    order: 1;
+    margin: 0;
+    font-size: 18px !important;
+    line-height: 1.25;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase > .promo-copy {
+    display: contents !important;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase > .promo-copy > .flex.items-center.justify-between {
+    order: 2;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase .promo-description {
+    order: 3;
+    max-width: none;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #3f3f46;
+    -webkit-line-clamp: 4;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2.site-mode-dark main > #promo .promo-card--showcase .promo-description {
+    color: #e4e4e7;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase .promo-terms {
+    order: 4;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase .promo-meta {
+    order: 5;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase .promo-action {
+    order: 6;
+    width: 100% !important;
+    min-height: 44px !important;
+    font-size: 13px !important;
+  }
+
+  .website-shell.website-template-showcase-wijaya-2 main > #promo .promo-card--showcase .promo-image-carousel {
+    order: 7;
+    width: 100%;
+    height: 170px !important;
+    min-height: 170px;
+    flex: 0 0 170px;
+  }
+}
