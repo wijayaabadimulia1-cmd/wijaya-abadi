@@ -127,7 +127,7 @@ const CatalogMotorImage: React.FC<CatalogMotorImageProps> = ({
           onPreview(images, imageIndex, motor.name);
         }
       }}
-      className={`catalog-photo-frame relative h-64 w-full overflow-hidden flex items-center justify-center p-6 ${images.length > 0 ? 'cursor-zoom-in' : 'cursor-default'}`}
+      className={`catalog-photo-frame relative h-64 w-full overflow-hidden flex items-center justify-center p-6 ${motor.is_bestseller ? 'catalog-photo-frame--bestseller ' : ''}${images.length > 0 ? 'cursor-zoom-in' : 'cursor-default'}`}
       aria-label={images.length > 0 ? `Lihat foto ${motor.name} ukuran penuh` : `Foto ${motor.name} belum tersedia`}
     >
       {!hasImages || imageUnavailable ? (

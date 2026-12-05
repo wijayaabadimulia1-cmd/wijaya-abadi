@@ -69,4 +69,8 @@
   .website-shell.website-template-showcase-wijaya-2 #katalog .catalog-card > div:nth-child(2) > button {
     height: 124px;
   }
+
+  .website-shell.website-template-showcase-wijaya-2 #katalog .catalog-photo-frame--bestseller > div.absolute.top-4.right-4 {
+    top: 44px;
+  }
 }
