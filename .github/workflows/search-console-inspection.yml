@@ -24,14 +24,14 @@ jobs:
             site_url: sc-domain:kreditmotorhonda.tech
             sitemap_url: https://wijaya.kreditmotorhonda.tech/sitemap.xml
           - domain: kreditmotorhonda.id
-            site_url: sc-domain:kreditmotorhonda.id
+            site_url: https://kreditmotorhonda.id/
             sitemap_url: https://kreditmotorhonda.id/sitemap.xml
           - domain: solusikreditmotor.cloud
             site_url: sc-domain:solusikreditmotor.cloud
             sitemap_url: https://solusikreditmotor.cloud/sitemap.xml
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Inspect sitemap URLs
