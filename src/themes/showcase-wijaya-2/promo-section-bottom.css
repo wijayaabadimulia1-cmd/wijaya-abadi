@@ -220,15 +220,14 @@
   }
 
   .website-shell.website-template-showcase-wijaya-2 .showcase-promo-preview__grid {
-    grid-auto-columns: minmax(0, 84%);
-    grid-auto-flow: column;
-    grid-template-columns: none;
+    display: flex;
     overflow-x: auto;
     padding-bottom: 6px;
     scroll-snap-type: x mandatory;
   }
 
   .website-shell.website-template-showcase-wijaya-2 .showcase-promo-preview__card {
+    flex: 0 0 min(84vw, 340px);
     scroll-snap-align: start;
   }
 }
