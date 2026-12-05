@@ -18,6 +18,7 @@ import { DEFAULT_CATALOG_ANIMATION, isCatalogAnimation, normalizeCatalogAnimatio
 import { getYouTubeVideoId, isHttpUrl } from './src/utils/articleVideo';
 import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
 import { fitSeoDescription, fitSeoTitle } from './src/utils/seoMetadata';
+import { getSitePromos, setSitePromos } from './src/utils/sitePromos';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './src/utils/seoPosts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -507,6 +508,7 @@ function replaceFirstJsonLdScript(html: string, replaceJson: (jsonText: string) 
 function createPublicInitialData(db: any, hostname?: string) {
   const hostPage = hostname ? getSeoPageForHost(db.settings || {}, hostname) : undefined;
   const siteArticles = getSiteArticles(readSiteDb(), hostname || '');
+  const canonicalHost = normalizeAdminHost(new URL(getSiteOrigin(db.settings || {})).hostname);
   const testimonials = (Array.isArray(db.testimonials) ? db.testimonials : [])
     .filter((item: any) => item.approved !== false)
     .map((item: any) => ({
@@ -525,7 +527,7 @@ function createPublicInitialData(db: any, hostname?: string) {
     motors: Array.isArray(db.motors) ? db.motors : [],
     promos: hostPage
       ? Array.isArray(hostPage.promos) ? hostPage.promos : []
-      : Array.isArray(db.promos) ? db.promos : [],
+      : getSitePromos(db, hostname || canonicalHost, canonicalHost),
     articles: (Array.isArray(siteArticles) ? siteArticles : [])
       .filter((article: any) => article.published === true)
       .sort((left: any, right: any) => String(right.created_at || '').localeCompare(String(left.created_at || '')))
@@ -3672,12 +3674,19 @@ async function startServer() {
       const collections = ['motors', 'promos', 'globalPromos', 'testimonials', 'interests', 'manifesto', 'auditLogs', 'adminUsers'];
     const db = readDb();
     const hostPage = getSeoPageForHost(db.settings || {}, req.hostname);
-    res.json(hostPage ? (Array.isArray(hostPage.promos) ? hostPage.promos : []) : db.promos || []);
+    const canonicalHost = normalizeAdminHost(new URL(getSiteOrigin(db.settings || {})).hostname);
+    res.json(hostPage
+      ? (Array.isArray(hostPage.promos) ? hostPage.promos : [])
+      : getSitePromos(db, req.hostname, canonicalHost));
   });
 
   app.post('/api/promos', requireAdmin, (req, res) => {
     const db = readDb();
     const hostPage = getSeoPageForHost(db.settings || {}, req.hostname);
+    const canonicalHost = normalizeAdminHost(new URL(getSiteOrigin(db.settings || {})).hostname);
+    const currentPromos = hostPage
+      ? (Array.isArray(hostPage.promos) ? hostPage.promos : [])
+      : getSitePromos(db, req.hostname, canonicalHost);
     const images = Array.isArray(req.body.images)
       ? req.body.images.filter((image: unknown): image is string => typeof image === 'string' && Boolean(image.trim())).map((image: string) => image.trim())
       : [];
@@ -3699,16 +3708,19 @@ async function startServer() {
       promoTemplate: req.body.promoTemplate || 'classic',
       created_at: new Date().toISOString()
     };
-    if (hostPage) hostPage.promos = [newPromo, ...(Array.isArray(hostPage.promos) ? hostPage.promos : [])];
-    else db.promos = [newPromo, ...(db.promos || [])];
-    writeDb(db);
+    if (hostPage) hostPage.promos = [newPromo, ...currentPromos];
+    else setSitePromos(db, req.hostname, canonicalHost, [newPromo, ...currentPromos]);
+    if (!writeDb(db)) return res.status(500).json({ error: 'Gagal menyimpan promo.' });
     res.status(201).json(newPromo);
   });
 
   app.put('/api/promos/:id', requireAdmin, (req, res) => {
     const db = readDb();
     const hostPage = getSeoPageForHost(db.settings || {}, req.hostname);
-    const promos = hostPage ? (Array.isArray(hostPage.promos) ? hostPage.promos : []) : (db.promos || []);
+    const canonicalHost = normalizeAdminHost(new URL(getSiteOrigin(db.settings || {})).hostname);
+    const promos = hostPage
+      ? (Array.isArray(hostPage.promos) ? hostPage.promos : [])
+      : getSitePromos(db, req.hostname, canonicalHost);
     const index = promos.findIndex((p: any) => p.id === req.params.id);
     if (index === -1) return res.status(404).json({ error: 'Promo not found' });
     const images = req.body.images === undefined
@@ -3724,17 +3736,22 @@ async function startServer() {
     }
     promos[index] = { ...promos[index], ...req.body, images };
     if (hostPage) hostPage.promos = promos;
-    else db.promos = promos;
-    writeDb(db);
+    else setSitePromos(db, req.hostname, canonicalHost, promos);
+    if (!writeDb(db)) return res.status(500).json({ error: 'Gagal memperbarui promo.' });
     res.json(promos[index]);
   });
 
   app.delete('/api/promos/:id', requireAdmin, (req, res) => {
     const db = readDb();
     const hostPage = getSeoPageForHost(db.settings || {}, req.hostname);
-    if (hostPage) hostPage.promos = (Array.isArray(hostPage.promos) ? hostPage.promos : []).filter((p: any) => p.id !== req.params.id);
-    else db.promos = (db.promos || []).filter((p: any) => p.id !== req.params.id);
-    writeDb(db);
+    const canonicalHost = normalizeAdminHost(new URL(getSiteOrigin(db.settings || {})).hostname);
+    const promos = hostPage
+      ? (Array.isArray(hostPage.promos) ? hostPage.promos : [])
+      : getSitePromos(db, req.hostname, canonicalHost);
+    const remainingPromos = promos.filter((promo: any) => promo.id !== req.params.id);
+    if (hostPage) hostPage.promos = remainingPromos;
+    else setSitePromos(db, req.hostname, canonicalHost, remainingPromos);
+    if (!writeDb(db)) return res.status(500).json({ error: 'Gagal menghapus promo.' });
     res.json({ success: true });
   });
 

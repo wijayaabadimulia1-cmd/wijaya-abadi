@@ -71,6 +71,8 @@ Sebelum mengubah route Nginx atau me-reload PM2:
 
 Jangan gunakan satu `db.json` untuk semua situs: file per situs tetap menyimpan tema, promo, identitas, prospek, dan analitik masing-masing. Semua proses memakai `OWNER_ANALYTICS_ROOT_DIR=/var/lib/honda-wijaya-abadi` agar Dashboard Owner dapat menemukan database lintas situs.
 
+Jika beberapa domain berbagi satu database, daftar promo domain nonkanonis disimpan di `promoSites` berdasarkan hostname. Data promo lama tetap ditampilkan sebagai fallback hingga admin mengubah promo pada domain tersebut; perubahan pertama membuat salinan khusus domain sehingga tidak mengubah promo domain kanonis.
+
 Setelah checkout terbaru tersedia di VPS, tetapi sebelum mengganti proses PM2 lama, tinjau hasil dry-run:
 
 ```bash
