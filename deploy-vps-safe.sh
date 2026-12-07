@@ -23,6 +23,20 @@ fi
 COMMIT="${COMMIT:0:12}"
 RELEASE_DIR="/opt/wijaya-abadi/releases/${COMMIT}-$(date -u +%Y%m%d%H%M%S)"
 BACKUP_DIR="/var/backups/honda-wijaya-abadi"
+
+# Remove a previously provisioned subdomain that is no longer registered.
+# This prevents stale TLS/server blocks from being served after a domain is removed.
+STALE_NGINX_HOST="rudi.kreditmotorhonda.id"
+sudo rm -f \
+  "/etc/nginx/sites-enabled/${STALE_NGINX_HOST}" \
+  "/etc/nginx/sites-available/${STALE_NGINX_HOST}"
+if sudo nginx -t >/dev/null 2>&1; then
+  sudo systemctl reload nginx
+else
+  echo "Warning: stale subdomain config was removed, but nginx validation failed." >&2
+  sudo nginx -t >&2 || true
+fi
+
 DROPIN_DIR="/etc/systemd/system/${SERVICE}.d"
 DROPIN_FILE="${DROPIN_DIR}/zzzzzzzz-wijaya-abadi-deploy.conf"
 SATELLITE_SERVICES=("kreditmotorhonda.service" "solusikreditmotor.service")
