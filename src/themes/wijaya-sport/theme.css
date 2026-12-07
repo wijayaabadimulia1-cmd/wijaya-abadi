@@ -90,6 +90,37 @@
   color: #f3f5f7;
 }
 
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero .wijaya-sport-hero__background {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero .wijaya-sport-hero__background img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center right;
+  opacity: 0.32;
+  filter: saturate(0.7);
+}
+
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.86) 42%, rgba(255, 255, 255, 0.62) 72%, rgba(255, 255, 255, 0.42));
+  content: '';
+  pointer-events: none;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-dark #home.wijaya-sport-hero::after {
+  background: linear-gradient(90deg, rgba(17, 21, 26, 0.94), rgba(17, 21, 26, 0.82) 42%, rgba(17, 21, 26, 0.62) 72%, rgba(17, 21, 26, 0.42));
+}
+
 .website-shell.website-template-wijaya-sport #home.astra-honda-hero::before {
   position: absolute;
   z-index: -1;
@@ -103,6 +134,8 @@
 }
 
 .website-shell.website-template-wijaya-sport .astra-honda-hero__inner {
+  position: relative;
+  z-index: 2;
   display: grid;
   width: min(100%, 1240px);
   grid-template-columns: minmax(0, 1fr) minmax(360px, 0.92fr);
@@ -752,7 +785,7 @@
 }
 
 .website-shell.website-template-wijaya-sport #promo {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 4px solid var(--site-accent-effective);
   background: #15191f !important;
   color: #f3f5f7;
 }
@@ -761,8 +794,35 @@
   color: #f3f5f7;
 }
 
-.website-shell.website-template-wijaya-sport #promo p {
+.website-shell.website-template-wijaya-sport #promo .text-center > p {
   color: #b8c1cc;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #promo .text-center h2 {
+  color: #f3f5f7 !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #promo .text-center > p {
+  color: #b8c1cc !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #promo .promo-card .promo-title {
+  color: #18181b !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #promo .promo-card .promo-description,
+.website-shell.website-template-wijaya-sport.site-mode-light #promo .promo-card .promo-terms {
+  color: #3f3f46 !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #promo .promo-card .promo-meta {
+  color: #991b1b !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #promo .promo-card .promo-discount {
+  border-color: #fcd34d !important;
+  background: #fef3c7 !important;
+  color: #92400e !important;
 }
 
 .website-shell.website-template-wijaya-sport #kontak:not(.wijaya-enerjik-footer) {

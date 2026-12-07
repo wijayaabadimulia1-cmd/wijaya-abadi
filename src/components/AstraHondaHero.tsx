@@ -101,8 +101,10 @@ export function AstraHondaHero({
   const motorImage = featuredMotor?.images?.[0] || featuredMotor?.image || settings.heroImage;
   const motorPrice = featuredMotor ? getMotorOtrPrice(featuredMotor, priceList) : 0;
   const isWijayaEnerjik = settings.websiteTemplate === 'wijaya-enerjik';
+  const isWijayaSport = settings.websiteTemplate === 'wijaya-sport';
   const heroSlides = (settings.heroImages?.length ? settings.heroImages : [settings.heroImage])
     .filter((image): image is string => Boolean(image));
+  const heroBackground = settings.heroImage || heroSlides[0];
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
 
   useEffect(() => {
@@ -187,7 +189,12 @@ export function AstraHondaHero({
   }
 
   return (
-    <section id="home" className="astra-honda-hero">
+    <section id="home" className={`astra-honda-hero${isWijayaSport ? ' wijaya-sport-hero' : ''}`}>
+      {isWijayaSport && heroBackground && (
+        <div className="wijaya-sport-hero__background" aria-hidden="true">
+          <img src={heroBackground} alt="" decoding="async" />
+        </div>
+      )}
       <div className="astra-honda-hero__inner">
         <div className="astra-honda-hero__copy">
           <span className="astra-honda-hero__badge">
