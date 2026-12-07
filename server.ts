@@ -550,6 +550,9 @@ function sendProductionPage(
 ) {
   try {
     const pageDb = db || readDb();
+    if (isUnregisteredSalesCounterHost(pageDb.settings || {}, req.hostname)) {
+      return sendUnregisteredHostGone(res);
+    }
     const pageInitialData = initialData || createPublicInitialData(pageDb, req.hostname);
     res.set('Cache-Control', 'no-cache');
     res.type('html').send(renderSeoMetadata(indexHtml, pageDb.settings || {}, req.path, pageInitialData, req.hostname));
@@ -789,9 +792,11 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     : page
     ? `${siteOrigin}${(pathname.replace(/\/+$/, '') || '')}/`
     : String(isRootSiteHost ? `${siteOrigin}/` : pageSettings.seoCanonicalUrl || `${siteOrigin}/`).trim();
-  const robots = hostPage && hostPage.sslStatus !== 'active'
-    ? 'noindex, follow'
-    : String(hostPage?.seoRobots || pageSettings.seoRobots || 'index, follow').trim();
+  const robots = isUnregisteredSalesCounterHost(settings, hostname)
+    ? 'noindex, nofollow'
+    : hostPage && hostPage.sslStatus !== 'active'
+      ? 'noindex, follow'
+      : String(hostPage?.seoRobots || pageSettings.seoRobots || 'index, follow').trim();
   const escape = escapeHtmlAttribute;
   const googleTrackingScript = getGoogleTrackingScript(hostname);
   const initialSettings = JSON.stringify(publicSettings(pageSettings)).replace(/</g, '\\u003c');
@@ -979,6 +984,35 @@ function getSeoPageForHost(settings: any = {}, hostname: string) {
       && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(subdomain)
       && !RESERVED_SEO_SUBDOMAINS.has(subdomain);
   });
+}
+
+function isUnregisteredSalesCounterHost(settings: any = {}, hostname: string) {
+  const host = normalizeAdminHost(hostname);
+  if (!SALES_COUNTER_ROOT_DOMAINS.has(host)) {
+    const rootDomain = [...SALES_COUNTER_ROOT_DOMAINS].find((domain) => host.endsWith(`.${domain}`));
+    if (!rootDomain) return false;
+  } else {
+    return false;
+  }
+
+  const subdomain = [...SALES_COUNTER_ROOT_DOMAINS]
+    .map((domain) => {
+      const suffix = `.${domain}`;
+      return host.endsWith(suffix) ? host.slice(0, -suffix.length) : '';
+    })
+    .find(Boolean);
+  if (!subdomain || RESERVED_SEO_SUBDOMAINS.has(subdomain)) return false;
+  return !getSeoPageForHost(settings, host);
+}
+
+function sendUnregisteredHostGone(res: express.Response) {
+  res.set({
+    'Cache-Control': 'public, max-age=3600',
+    'X-Robots-Tag': 'noindex, nofollow',
+  });
+  return res.status(410).type('html').send(
+    '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Subdomain tidak terdaftar</title></head><body><main><h1>Subdomain tidak terdaftar</h1><p>Alamat website ini tidak lagi tersedia.</p></main></body></html>'
+  );
 }
 
 function normalizeAnalyticsHost(hostname: unknown) {
@@ -5683,7 +5717,15 @@ async function startServer() {
       page = null;
     }
 
-    const indexRule = !page || (page.sslStatus === 'active' && page.seoRobots !== 'noindex, follow')
+    const db = (() => {
+      try {
+        return readDb();
+      } catch {
+        return null;
+      }
+    })();
+    const unregisteredHost = Boolean(db && isUnregisteredSalesCounterHost(db.settings || {}, req.hostname));
+    const indexRule = !unregisteredHost && (!page || (page.sslStatus === 'active' && page.seoRobots !== 'noindex, follow'))
       ? 'Allow: /'
       : 'Disallow: /';
     const hostname = normalizeAdminHost(req.hostname) || 'kreditmotorhonda.tech';
@@ -5724,6 +5766,14 @@ async function startServer() {
   });
 
   // Vite middleware in dev or static files in production
+  app.use((req, res, next) => {
+    const db = readDb();
+    if (isUnregisteredSalesCounterHost(db.settings || {}, req.hostname)) {
+      return sendUnregisteredHostGone(res);
+    }
+    return next();
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     app.use('/.well-known', express.static(path.join(process.cwd(), 'public', '.well-known'), {
       dotfiles: 'allow',

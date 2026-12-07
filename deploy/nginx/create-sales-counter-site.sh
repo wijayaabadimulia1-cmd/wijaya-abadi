@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DOMAIN="${1:-kreditmotorhonda.id}"
-SUBDOMAIN="${2:-rudi}"
+SUBDOMAIN="${2:-}"
 PORT="${3:-3003}"
 HOST="${SUBDOMAIN}.${ROOT_DOMAIN}"
 SITE_AVAILABLE="/etc/nginx/sites-available/${HOST}"
@@ -10,7 +10,7 @@ SITE_ENABLED="/etc/nginx/sites-enabled/${HOST}"
 
 if [[ -z "${SUBDOMAIN}" || "${SUBDOMAIN}" == "@" ]]; then
   echo "Usage: sudo bash create-sales-counter-site.sh <root-domain> <subdomain> [port]"
-  echo "Example: sudo bash create-sales-counter-site.sh kreditmotorhonda.id rudi 3003"
+  echo "Example: sudo bash create-sales-counter-site.sh kreditmotorhonda.id nama-sales 3003"
   exit 1
 fi
 

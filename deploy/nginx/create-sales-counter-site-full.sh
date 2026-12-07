@@ -7,7 +7,7 @@ Usage:
   sudo bash create-sales-counter-site-full.sh <root-domain> <subdomain> [port] [email]
 
 Examples:
-  sudo bash create-sales-counter-site-full.sh kreditmotorhonda.id rudi 3003 admin@kreditmotorhonda.id
+  sudo bash create-sales-counter-site-full.sh kreditmotorhonda.id nama-sales 3003 admin@kreditmotorhonda.id
   sudo bash create-sales-counter-site-full.sh kreditmotorhonda.tech wijaya 3003 admin@kreditmotorhonda.tech
 
 Environment variables:
@@ -30,7 +30,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
 fi
 
 ROOT_DOMAIN="${1:-kreditmotorhonda.id}"
-SUBDOMAIN="${2:-rudi}"
+SUBDOMAIN="${2:-}"
 PORT="${3:-3003}"
 CERTBOT_EMAIL="${4:-${CERTBOT_EMAIL:-admin@${ROOT_DOMAIN}}}"
 DRY_RUN="${DRY_RUN:-0}"
