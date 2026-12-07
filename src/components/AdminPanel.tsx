@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import * as XLSX from 'xlsx';
 import {
   Bike,
   Plus,
@@ -50,7 +49,7 @@ import {
   MIN_FEATURED_MOTOR_ROTATION_INTERVAL,
   normalizeFeaturedMotorRotationInterval,
 } from '../constants';
-import { DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_FOCUS_KEYWORD, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, HONDA_WIJAYA_COLOR_PALETTES } from '../constants';
+import { DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_FOCUS_KEYWORD, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_SPORT_COLOR_PALETTES } from '../constants';
 import {
   CATALOG_ANIMATION_OPTIONS,
   DEFAULT_CATALOG_ANIMATION,
@@ -1163,6 +1162,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
     { value: 'urban', label: 'Urban', accent: 'bg-gradient-to-r from-slate-700 to-zinc-900', description: 'Modern urban untuk tampilan dealer yang lebih fresh dan stylish.' },
     { value: 'mulia-cerah', label: 'Mulia Cerah', accent: 'bg-gradient-to-r from-blue-600 to-cyan-400', description: 'Tema otomotif modern dengan palette biru-cyan yang konsisten di mode terang dan gelap.' },
     { value: 'wijaya-enerjik', label: 'Wijaya Enerjik', accent: 'bg-gradient-to-r from-red-600 via-orange-500 to-amber-300', description: 'Tema utama Wijaya dengan gaya enerjik, aksen Honda merah, dan layout showroom modern.' },
+    { value: 'wijaya-sport', label: 'Wijaya Sport', accent: 'bg-gradient-to-r from-red-600 via-zinc-900 to-lime-400', description: 'Showroom Honda bergaya sport dengan aksen racing, katalog, simulasi, dan CTA mobile.' },
     { value: 'honda-wijaya', label: 'Honda Wijaya', accent: 'bg-red-600', description: 'Showroom Honda dengan tampilan merah-putih yang tegas dan elegan.' },
     { value: 'wijaya-cool', label: 'Wijaya Cool', accent: 'bg-gradient-to-r from-emerald-600 to-sky-400', description: 'Nuansa sejuk pegunungan Bandung, kabut lembut, cahaya berkilau, dan daun jatuh.' },
     { value: 'wijaya-meriah', label: 'Wijaya Meriah', accent: 'bg-gradient-to-r from-red-600 via-white to-sky-400', description: 'Tema Honda yang cerah dan dinamis dengan aksen merah, putih, charcoal, dan langit biru.' },
@@ -1263,8 +1263,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
     const isTokyoRacingEdition = template === 'honda-tokyo-racing-edition';
     const isNovemberEdition = template === 'astra-honda-november-edition';
     const isElectricFlameEdition = template === 'astra-honda-electric-flame-edition';
-    const hasManagedPalette = settings.websiteTemplate === 'mulia-cerah' || settings.websiteTemplate === 'honda-wijaya' || settings.websiteTemplate === 'wijaya-meriah' || settings.websiteTemplate === 'showcase-wijaya-2' || settings.websiteTemplate === 'astra-honda-red-white' || settings.websiteTemplate === 'honda-tokyo-racing-edition' || settings.websiteTemplate === 'astra-honda-november-edition' || settings.websiteTemplate === 'astra-honda-electric-flame-edition';
-    const isLeavingManagedPalette = hasManagedPalette && !isMuliaCerah && !isHondaWijaya && !isWijayaMeriah && !isShowcaseWijaya2 && !isAstraHondaRedWhite && !isTokyoRacingEdition && !isNovemberEdition && !isElectricFlameEdition;
+    const isWijayaSport = template === 'wijaya-sport';
+    const hasManagedPalette = settings.websiteTemplate === 'mulia-cerah' || settings.websiteTemplate === 'honda-wijaya' || settings.websiteTemplate === 'wijaya-meriah' || settings.websiteTemplate === 'showcase-wijaya-2' || settings.websiteTemplate === 'astra-honda-red-white' || settings.websiteTemplate === 'honda-tokyo-racing-edition' || settings.websiteTemplate === 'astra-honda-november-edition' || settings.websiteTemplate === 'astra-honda-electric-flame-edition' || settings.websiteTemplate === 'wijaya-sport';
+    const isLeavingManagedPalette = hasManagedPalette && !isMuliaCerah && !isHondaWijaya && !isWijayaMeriah && !isShowcaseWijaya2 && !isAstraHondaRedWhite && !isTokyoRacingEdition && !isNovemberEdition && !isElectricFlameEdition && !isWijayaSport;
     const { colorPalettes, templatePaletteBackup, themeBackgroundAnimation, ...baseCustomization } = settings.customization || {};
     const previousColorPalettes = hasManagedPalette
       ? templatePaletteBackup
@@ -1531,6 +1532,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
               ...HONDA_WIJAYA_COLOR_PALETTES,
             },
           }
+      : isWijayaSport
+        ? {
+            ...baseCustomization,
+            templatePaletteBackup: previousColorPalettes,
+            colorPalettes: {
+              ...(previousColorPalettes || {}),
+              ...WIJAYA_SPORT_COLOR_PALETTES,
+            },
+          }
       : isLeavingManagedPalette
           ? {
               ...baseCustomization,
@@ -1585,7 +1595,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
       const saved = await api.updateSettings({
         websiteTemplate: template,
         ...headlineSettings,
-        ...(isMuliaCerah || isHondaWijaya || isWijayaMeriah || isShowcaseWijaya2 || isAstraHondaRedWhite || isTokyoRacingEdition || isNovemberEdition || isElectricFlameEdition || isLeavingManagedPalette ? { customization } : {}),
+        ...(isMuliaCerah || isHondaWijaya || isWijayaMeriah || isShowcaseWijaya2 || isAstraHondaRedWhite || isTokyoRacingEdition || isNovemberEdition || isElectricFlameEdition || isWijayaSport || isLeavingManagedPalette ? { customization } : {}),
       });
       // The API response may come from a stale merged catalog snapshot. The
       // value submitted by this action is authoritative for this save.
@@ -2010,21 +2020,27 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
     showToast('Ekspor CSV semua data berhasil diunduh');
   };
 
-  const handleExportAllXlsx = () => {
-    const workbook = XLSX.utils.book_new();
-    exportDatasets.forEach(({ name, rows }) => {
-      if (!rows.length) return;
-      const normalizedRows = rows.map((row) => Object.fromEntries(
-        Object.entries(row).map(([key, value]) => [key, exportValue(value)])
-      ));
-      XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(normalizedRows), name);
-    });
-    if (!workbook.SheetNames.length) {
-      showToast('Belum ada data yang bisa diekspor');
-      return;
+  const handleExportAllXlsx = async () => {
+    try {
+      const XLSX = await import('xlsx');
+      const workbook = XLSX.utils.book_new();
+      exportDatasets.forEach(({ name, rows }) => {
+        if (!rows.length) return;
+        const normalizedRows = rows.map((row) => Object.fromEntries(
+          Object.entries(row).map(([key, value]) => [key, exportValue(value)])
+        ));
+        XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(normalizedRows), name);
+      });
+      if (!workbook.SheetNames.length) {
+        showToast('Belum ada data yang bisa diekspor');
+        return;
+      }
+      XLSX.writeFile(workbook, `honda-wijaya-abadi-all-data-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Ekspor XLSX semua data berhasil diunduh');
+    } catch (error) {
+      console.error('Gagal mengekspor data XLSX:', error);
+      showToast('Gagal mengekspor data XLSX. Silakan coba lagi.');
     }
-    XLSX.writeFile(workbook, `honda-wijaya-abadi-all-data-${new Date().toISOString().slice(0, 10)}.xlsx`);
-    showToast('Ekspor XLSX semua data berhasil diunduh');
   };
 
   const handleExportClientPdf = () => {

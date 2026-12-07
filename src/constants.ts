@@ -154,3 +154,34 @@ export const WIJAYA_ENERJIK_COLOR_PALETTES: Record<ThemeMode, ThemeColorPalette>
 		heroTitleHighlightColor: '#ff4656',
 	},
 };
+
+export const WIJAYA_SPORT_COLOR_PALETTES: Record<ThemeMode, ThemeColorPalette> = {
+	light: {
+		primaryColor: '#e40521',
+		secondaryColor: '#15191f',
+		accentColor: '#c4e84a',
+		backgroundColor: '#f3f5f7',
+		panelColor: '#ffffff',
+		cardColor: '#ffffff',
+		elevatedColor: '#ffffff',
+		borderColor: '#dce1e7',
+		textColor: '#15191f',
+		mutedColor: '#59616b',
+		heroTextColor: '#15191f',
+		heroTitleHighlightColor: '#e40521',
+	},
+	dark: {
+		primaryColor: '#ff3048',
+		secondaryColor: '#f3f5f7',
+		accentColor: '#c4e84a',
+		backgroundColor: '#11151a',
+		panelColor: '#1a2027',
+		cardColor: '#202831',
+		elevatedColor: '#2a333e',
+		borderColor: '#39434f',
+		textColor: '#f3f5f7',
+		mutedColor: '#b8c1cc',
+		heroTextColor: '#f3f5f7',
+		heroTitleHighlightColor: '#ff3048',
+	},
+};

@@ -16,7 +16,7 @@ import { ArticleSection } from './components/ArticleSection';
 import { FooterSection } from './components/FooterSection';
 import { InterestModal } from './components/InterestModal';
 import { DEFAULT_CATALOG_ANIMATION, DEFAULT_CATALOG_ANIMATION_SPEED } from './catalogAnimation';
-import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_ENERJIK_COLOR_PALETTES } from './constants';
+import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_ENERJIK_COLOR_PALETTES, WIJAYA_SPORT_COLOR_PALETTES } from './constants';
 import { createWhatsAppUrl, trackWhatsAppClick } from './utils/whatsapp';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './utils/seoPosts';
 
@@ -708,11 +708,17 @@ export default function App() {
 
   const templateClass = `website-template-${settings.websiteTemplate || 'classic'}`;
   const isWijayaEnerjik = settings.websiteTemplate === 'wijaya-enerjik';
+  const isWijayaSport = settings.websiteTemplate === 'wijaya-sport';
   const isTokyoRacingEdition = settings.websiteTemplate === 'honda-tokyo-racing-edition';
   const isNovemberEdition = settings.websiteTemplate === 'astra-honda-november-edition';
   const isElectricFlameEdition = settings.websiteTemplate === 'astra-honda-electric-flame-edition';
-  const usesAstraHondaHero = settings.websiteTemplate === 'astra-honda-red-white' || isWijayaEnerjik || isTokyoRacingEdition || isNovemberEdition || isElectricFlameEdition;
-  const campaignHeroContent = isWijayaEnerjik ? {
+  const usesAstraHondaHero = settings.websiteTemplate === 'astra-honda-red-white' || isWijayaEnerjik || isWijayaSport || isTokyoRacingEdition || isNovemberEdition || isElectricFlameEdition;
+  const campaignHeroContent = isWijayaSport ? {
+    badge: settings.heroBadge || 'KREDIT MOTOR HONDA • BANDUNG',
+    headline: settings.heroMainTitle || 'Kredit Motor Honda',
+    highlight: settings.heroTitleHighlight || 'Bandung',
+    subtitle: settings.heroSubtitle || 'Jelajahi katalog motor, cek harga OTR dan estimasi kredit, lalu konfirmasikan ketersediaan unit serta ketentuan terbaru dengan tim sales.',
+  } : isWijayaEnerjik ? {
     badge: settings.heroBadge || 'HONDA MOTORCYCLE',
     headline: settings.heroMainTitle || 'Satu Klik Dapat',
     highlight: settings.heroTitleHighlight || 'Sepeda Motor Impian!',
@@ -738,7 +744,9 @@ export default function App() {
     ? HONDA_WIJAYA_COLOR_PALETTES[colorMode]
     : isWijayaEnerjik
       ? WIJAYA_ENERJIK_COLOR_PALETTES[colorMode]
-      : {};
+      : isWijayaSport
+        ? WIJAYA_SPORT_COLOR_PALETTES[colorMode]
+        : {};
   const activePalette = { ...customization, ...templatePalette, ...customization.colorPalettes?.[colorMode] };
   const landingPages = {
     '/dealer-honda-bandung': {
@@ -1179,6 +1187,16 @@ export default function App() {
             <span className="text-xs font-bold hidden sm:inline">Hubungi Sales</span>
           </a>
         </aside>
+        {isWijayaSport && (
+          <div className="wijaya-sport-mobile-cta" aria-label="Aksi cepat">
+            <button type="button" onClick={() => handleOpenSimulator()}>
+              <Calculator aria-hidden="true" /> Simulasi Kredit
+            </button>
+            <a href={floatingWaUrl} target="_blank" rel="noopener noreferrer">
+              <MessageSquare aria-hidden="true" /> Chat WhatsApp
+            </a>
+          </div>
+        )}
       </div>
     );
   }
@@ -1209,6 +1227,16 @@ export default function App() {
           )}
         </main>
         <FooterSection settings={settings} />
+        {isWijayaSport && (
+          <div className="wijaya-sport-mobile-cta" aria-label="Aksi cepat">
+            <a href="/#simulasi">
+              <Calculator aria-hidden="true" /> Simulasi Kredit
+            </a>
+            <a href={floatingWaUrl} target="_blank" rel="noopener noreferrer">
+              <MessageSquare aria-hidden="true" /> Chat WhatsApp
+            </a>
+          </div>
+        )}
         <CompareModal
           isOpen={isCompareOpen}
           onClose={() => setIsCompareOpen(false)}
@@ -1554,6 +1582,16 @@ export default function App() {
           <span className="text-xs font-bold hidden sm:inline">Hubungi Sales</span>
         </a>
       </aside>
+      {isWijayaSport && (
+        <div className="wijaya-sport-mobile-cta" aria-label="Aksi cepat">
+          <button type="button" onClick={() => handleOpenSimulator()}>
+            <Calculator aria-hidden="true" /> Simulasi Kredit
+          </button>
+          <a href={floatingWaUrl} target="_blank" rel="noopener noreferrer">
+            <MessageSquare aria-hidden="true" /> Chat WhatsApp
+          </a>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,310 @@
+.website-shell.website-template-wijaya-sport {
+  --site-bg: #f3f5f7;
+  --site-panel: #ffffff;
+  --site-card: #ffffff;
+  --site-text: #15191f;
+  --site-muted: #59616b;
+  --site-accent: #e40521;
+  --site-accent-soft: rgba(228, 5, 33, 0.1);
+  --site-border: #dce1e7;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-dark {
+  --site-bg: #11151a;
+  --site-panel: #1a2027;
+  --site-card: #202831;
+  --site-text: #f3f5f7;
+  --site-muted: #b8c1cc;
+  --site-accent: #ff3048;
+  --site-accent-soft: rgba(255, 48, 72, 0.16);
+  --site-border: #39434f;
+}
+
+.website-shell.website-template-wijaya-sport,
+.website-shell.website-template-wijaya-sport.site-mode-light,
+.website-shell.website-template-wijaya-sport.site-mode-dark {
+  --site-bg-effective: var(--custom-bg, var(--site-bg));
+  --site-panel-effective: var(--custom-panel, var(--site-panel));
+  --site-card-effective: var(--custom-card, var(--site-card));
+  --site-text-effective: var(--custom-text, var(--site-text));
+  --site-muted-effective: var(--custom-muted, var(--site-muted));
+  --site-accent-effective: var(--custom-primary, var(--site-accent));
+  background: var(--site-bg-effective);
+  color: var(--site-text-effective);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-topbar {
+  background: #e40521;
+  color: #fff;
+  box-shadow: inset 0 -3px 0 #15191f;
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-topbar__item,
+.website-shell.website-template-wijaya-sport .astra-honda-topbar__official {
+  color: #fff;
+}
+
+.website-shell.website-template-wijaya-sport .site-navbar {
+  border-bottom: 1px solid var(--site-border);
+  background: color-mix(in srgb, var(--site-bg-effective) 94%, transparent);
+  color: var(--site-text-effective);
+  box-shadow: 0 4px 18px rgba(21, 25, 31, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.website-shell.website-template-wijaya-sport .site-navbar nav a:first-child {
+  border: 1px solid var(--site-accent-effective);
+  border-radius: 6px;
+  background: var(--site-accent-effective);
+  color: #fff !important;
+}
+
+.website-shell.website-template-wijaya-sport #home.astra-honda-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #f3f5f7;
+  background-image:
+    repeating-linear-gradient(135deg, transparent 0 52px, rgba(21, 25, 31, 0.035) 52px 54px, transparent 54px 106px),
+    linear-gradient(110deg, #fff 0%, #f3f5f7 62%, #e8ebef 100%);
+  color: #15191f;
+}
+
+.website-shell.website-template-wijaya-sport #home.astra-honda-hero::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: -12%;
+  width: 52%;
+  height: 100%;
+  background: linear-gradient(140deg, transparent 0 40%, rgba(228, 5, 33, 0.1) 40% 42%, transparent 42% 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-dark #home.astra-honda-hero {
+  background-color: #11151a;
+  background-image:
+    repeating-linear-gradient(135deg, transparent 0 52px, rgba(255, 255, 255, 0.035) 52px 54px, transparent 54px 106px),
+    linear-gradient(110deg, #1a2027 0%, #11151a 62%, #202831 100%);
+  color: #f3f5f7;
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-hero__copy h1 {
+  color: var(--site-text-effective);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-hero__copy h1 span {
+  color: var(--site-accent-effective);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-hero__badge {
+  border-color: color-mix(in srgb, var(--site-accent-effective) 35%, transparent);
+  border-radius: 6px;
+  background: var(--site-accent-soft);
+  color: var(--site-accent-effective);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-hero__description,
+.website-shell.website-template-wijaya-sport .astra-honda-benefits small {
+  color: var(--site-muted-effective);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-benefits > div {
+  min-height: 72px;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--site-panel-effective);
+  box-shadow: 0 8px 20px rgba(21, 25, 31, 0.06);
+  padding: 12px;
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-benefits strong {
+  color: var(--site-text-effective);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-benefits__icon {
+  border-radius: 8px;
+  background: var(--site-accent-soft);
+  color: var(--site-accent-effective);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-featured {
+  overflow: hidden;
+  border: 1px solid var(--site-border);
+  border-radius: 12px;
+  background: var(--site-panel-effective);
+  box-shadow: 0 24px 60px rgba(21, 25, 31, 0.14);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-featured__ribbon {
+  background: #15191f;
+  color: #c4e84a;
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-featured__image-wrap {
+  background: linear-gradient(145deg, #f8fafb, #e8ebef);
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-dark .astra-honda-featured__image-wrap {
+  background: linear-gradient(145deg, #252d36, #171c22);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-featured__details h2 {
+  color: var(--site-text-effective);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-featured__details p {
+  color: var(--site-muted-effective);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-button--primary {
+  border-radius: 6px;
+  background: var(--site-accent-effective);
+  box-shadow: 0 10px 24px rgba(228, 5, 33, 0.22);
+}
+
+.website-shell.website-template-wijaya-sport .astra-honda-button--outline {
+  border-radius: 6px;
+  border-color: var(--site-border);
+  color: var(--site-text-effective);
+}
+
+.website-shell.website-template-wijaya-sport #katalog,
+.website-shell.website-template-wijaya-sport #artikel,
+.website-shell.website-template-wijaya-sport #manifesto {
+  background-color: var(--site-bg-effective) !important;
+  color: var(--site-text-effective);
+}
+
+.website-shell.website-template-wijaya-sport #katalog h2,
+.website-shell.website-template-wijaya-sport #katalog .catalog-product-title,
+.website-shell.website-template-wijaya-sport #katalog .catalog-price-value,
+.website-shell.website-template-wijaya-sport #artikel h2,
+.website-shell.website-template-wijaya-sport #manifesto h2 {
+  color: var(--site-text-effective);
+}
+
+.website-shell.website-template-wijaya-sport #katalog p,
+.website-shell.website-template-wijaya-sport #katalog .catalog-product-description,
+.website-shell.website-template-wijaya-sport #katalog .catalog-price-label,
+.website-shell.website-template-wijaya-sport #artikel p {
+  color: var(--site-muted-effective);
+}
+
+.website-shell.website-template-wijaya-sport .catalog-card {
+  border-color: var(--site-border);
+  border-radius: 10px;
+  background: var(--site-card-effective);
+  box-shadow: 0 14px 36px rgba(21, 25, 31, 0.08);
+}
+
+.website-shell.website-template-wijaya-sport #katalog input,
+.website-shell.website-template-wijaya-sport #katalog select {
+  border-color: var(--site-border);
+  border-radius: 7px;
+  background: var(--site-panel-effective);
+  color: var(--site-text-effective);
+}
+
+.website-shell.website-template-wijaya-sport #simulasi {
+  border-top: 4px solid var(--site-accent-effective);
+  background: #15191f !important;
+}
+
+.website-shell.website-template-wijaya-sport #promo {
+  border-top: 4px solid var(--site-accent-effective);
+  background: #15191f !important;
+  color: #f3f5f7;
+}
+
+.website-shell.website-template-wijaya-sport #promo h2 {
+  color: #f3f5f7;
+}
+
+.website-shell.website-template-wijaya-sport #promo p {
+  color: #b8c1cc;
+}
+
+.website-shell.website-template-wijaya-sport #testimoni {
+  border-top: 1px solid var(--site-border);
+  background: #15191f;
+}
+
+.website-shell.website-template-wijaya-sport #kontak:not(.wijaya-enerjik-footer) {
+  border-top: 4px solid var(--site-accent-effective);
+  background: #15191f;
+}
+
+.website-shell.website-template-wijaya-sport .wijaya-sport-mobile-cta {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .website-shell.website-template-wijaya-sport aside[aria-label="Floating Actions"] {
+    display: none;
+  }
+
+  .website-shell.website-template-wijaya-sport .wijaya-sport-mobile-cta {
+    position: fixed;
+    z-index: 45;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--site-border);
+    background: var(--site-panel-effective);
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.14);
+  }
+
+  .website-shell.website-template-wijaya-sport .wijaya-sport-mobile-cta button,
+  .website-shell.website-template-wijaya-sport .wijaya-sport-mobile-cta a {
+    display: inline-flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--site-accent-effective);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .website-shell.website-template-wijaya-sport .wijaya-sport-mobile-cta a {
+    background: #15191f;
+    color: #c4e84a;
+  }
+
+  .website-shell.website-template-wijaya-sport .wijaya-sport-mobile-cta svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+  }
+
+  .website-shell.website-template-wijaya-sport main {
+    padding-bottom: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .website-shell.website-template-wijaya-sport *,
+  .website-shell.website-template-wijaya-sport *::before,
+  .website-shell.website-template-wijaya-sport *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
