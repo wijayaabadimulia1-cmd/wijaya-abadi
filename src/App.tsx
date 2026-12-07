@@ -566,15 +566,22 @@ export default function App() {
     const configuredSeoTitle = settings.seoTitle?.trim();
     const configuredSeoDescription = settings.seoDescription?.trim();
     const configuredSeoKeywords = settings.seoKeywords?.trim();
-    const homepageSeoTitle = currentPath === '/' && rootSeoProfile && configuredSeoTitle === DEFAULT_SEO_TITLE
-      ? undefined
-      : configuredSeoTitle;
-    const homepageSeoDescription = currentPath === '/' && rootSeoProfile && configuredSeoDescription === DEFAULT_SEO_DESCRIPTION
-      ? undefined
-      : configuredSeoDescription;
-    const homepageSeoKeywords = currentPath === '/' && rootSeoProfile && configuredSeoKeywords === DEFAULT_SEO_KEYWORDS
-      ? undefined
-      : configuredSeoKeywords;
+    const isKreditMotorIdHomepage = currentPath === '/' && hostname === 'kreditmotorhonda.id';
+    const homepageSeoTitle = isKreditMotorIdHomepage
+      ? rootSeoProfile?.title
+      : currentPath === '/' && rootSeoProfile && configuredSeoTitle === DEFAULT_SEO_TITLE
+        ? undefined
+        : configuredSeoTitle;
+    const homepageSeoDescription = isKreditMotorIdHomepage
+      ? rootSeoProfile?.description
+      : currentPath === '/' && rootSeoProfile && configuredSeoDescription === DEFAULT_SEO_DESCRIPTION
+        ? undefined
+        : configuredSeoDescription;
+    const homepageSeoKeywords = isKreditMotorIdHomepage
+      ? rootSeoProfile?.keywords
+      : currentPath === '/' && rootSeoProfile && configuredSeoKeywords === DEFAULT_SEO_KEYWORDS
+        ? undefined
+        : configuredSeoKeywords;
     const promoSeo = currentPath === '/promo' && hostname === 'kreditmotorhonda.id'
       ? rootSeoProfile
       : undefined;

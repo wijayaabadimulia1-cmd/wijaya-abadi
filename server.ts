@@ -761,14 +761,21 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const configuredSeoTitle = String(pageSettings.seoTitle || '').trim();
   const configuredSeoDescription = String(pageSettings.seoDescription || '').trim();
   const configuredSeoKeywords = String(pageSettings.seoKeywords || '').trim();
+  const isKreditMotorIdHomepage = isHomepage && normalizedHostname === 'kreditmotorhonda.id';
   const homepageTitle = isHomepage && rootSeoProfile && configuredSeoTitle === DEFAULT_SEO_TITLE
     ? rootSeoProfile.title
+    : isKreditMotorIdHomepage
+      ? rootSeoProfile?.title || configuredSeoTitle || fallbackTitle
     : configuredSeoTitle || fallbackTitle;
   const homepageDescription = isHomepage && rootSeoProfile && configuredSeoDescription === DEFAULT_SEO_DESCRIPTION
     ? rootSeoProfile.description
+    : isKreditMotorIdHomepage
+      ? rootSeoProfile?.description || configuredSeoDescription || fallbackDescription
     : configuredSeoDescription || fallbackDescription;
   const homepageKeywords = isHomepage && rootSeoProfile && configuredSeoKeywords === DEFAULT_SEO_KEYWORDS
     ? rootSeoProfile.keywords
+    : isKreditMotorIdHomepage
+      ? rootSeoProfile?.keywords || configuredSeoKeywords || DEFAULT_SEO_KEYWORDS
     : configuredSeoKeywords || (isHomepage ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS;
   const rawTitle = String(article
     ? `${article.metaTitle || article.title} | ${pageSettings.name || 'Honda Wijaya Abadi Mulia'}`
