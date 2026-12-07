@@ -553,6 +553,10 @@ function sendProductionPage(
     if (isUnregisteredSalesCounterHost(pageDb.settings || {}, req.hostname)) {
       return sendUnregisteredHostGone(res);
     }
+    const privatePath = ['/admin', '/login', '/masuk', '/dashboard', '/owner-dashboard'].includes(
+      req.path.replace(/\/+$/, '') || '/'
+    );
+    if (privatePath) res.set('X-Robots-Tag', 'noindex, nofollow');
     const pageInitialData = initialData || createPublicInitialData(pageDb, req.hostname);
     res.set('Cache-Control', 'no-cache');
     res.type('html').send(renderSeoMetadata(indexHtml, pageDb.settings || {}, req.path, pageInitialData, req.hostname));
@@ -792,11 +796,14 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     : page
     ? `${siteOrigin}${(pathname.replace(/\/+$/, '') || '')}/`
     : String(isRootSiteHost ? `${siteOrigin}/` : pageSettings.seoCanonicalUrl || `${siteOrigin}/`).trim();
-  const robots = isUnregisteredSalesCounterHost(settings, hostname)
+  const privateSeoPath = ['/admin', '/login', '/masuk', '/dashboard', '/owner-dashboard'].includes(
+    pathname.replace(/\/+$/, '') || '/'
+  );
+  const robots = privateSeoPath || isUnregisteredSalesCounterHost(settings, hostname)
     ? 'noindex, nofollow'
     : hostPage && hostPage.sslStatus !== 'active'
       ? 'noindex, follow'
-      : String(hostPage?.seoRobots || pageSettings.seoRobots || 'index, follow').trim();
+      : `${String(hostPage?.seoRobots || pageSettings.seoRobots || 'index, follow').trim()}, max-image-preview:large, max-snippet:-1, max-video-preview:-1`;
   const escape = escapeHtmlAttribute;
   const googleTrackingScript = getGoogleTrackingScript(hostname);
   const initialSettings = JSON.stringify(publicSettings(pageSettings)).replace(/</g, '\\u003c');
@@ -919,6 +926,9 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     ['property', 'og:description', `<meta property="og:description" content="${escape(description)}" />`],
     ['property', 'og:type', `<meta property="og:type" content="${article ? 'article' : 'website'}" />`],
     ['property', 'og:url', `<meta property="og:url" content="${escape(canonical)}" />`],
+    ['property', 'og:site_name', '<meta property="og:site_name" content="Honda Wijaya Abadi Mulia Motor" />'],
+    ['property', 'og:locale', '<meta property="og:locale" content="id_ID" />'],
+    ['name', 'twitter:card', '<meta name="twitter:card" content="summary_large_image" />'],
     ['name', 'twitter:title', `<meta name="twitter:title" content="${escape(title)}" />`],
     ['name', 'twitter:description', `<meta name="twitter:description" content="${escape(description)}" />`],
     ['property', 'og:image', `<meta property="og:image" content="${escape(articleImages[0] || socialImageUrl)}" />`],
@@ -2097,7 +2107,7 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
   <title>${escapeHtmlAttribute(seoTitle)}</title>
   <meta name="description" content="${safeDescription}">
   <meta name="keywords" content="harga ${safeName} Bandung, kredit ${safeName}, spesifikasi ${safeName}, motor Honda Bandung">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-honda-32.png?v=20261108">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-honda-192.png?v=20261108">
   <link rel="icon" type="image/png" sizes="512x512" href="/favicon-honda.png?v=20261108">
@@ -5889,9 +5899,9 @@ async function startServer() {
           return res.status(404).type('html').send('<!doctype html><html lang="id"><meta name="robots" content="noindex, follow"><title>Artikel tidak ditemukan</title><body><main><h1>Artikel tidak ditemukan</h1><a href="/#artikel">Lihat artikel</a></main></body></html>');
         }
 
-        // The primary .tech site has a defined set of public routes. Do not
-        // return the SPA shell with HTTP 200 for arbitrary, nonexistent URLs.
-        if (normalizeAdminHost(req.hostname) === 'kreditmotorhonda.tech') {
+        // Root domains have defined public route sets. Do not return the SPA
+        // shell with HTTP 200 for arbitrary, nonexistent URLs.
+        if (SALES_COUNTER_ROOT_DOMAINS.has(normalizeAdminHost(req.hostname))) {
           const normalizedPath = req.path.replace(/\/+$/, '') || '/';
           const knownLandingPaths = new Set([
             '/',
