@@ -875,6 +875,10 @@
   display: none;
 }
 
+.website-shell.website-template-wijaya-sport aside[aria-label="Floating Actions"] > a[title="Chat WhatsApp Sales"] {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .website-shell.website-template-wijaya-sport .astra-honda-hero__inner {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 0.85fr);
