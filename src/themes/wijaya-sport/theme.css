@@ -104,21 +104,34 @@
   height: 100%;
   object-fit: cover;
   object-position: center right;
-  opacity: 0.32;
+  opacity: 0.46;
   filter: saturate(0.7);
+}
+
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero::before {
+  z-index: 1;
+  right: 0;
+  width: 58%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 116px, rgba(21, 25, 31, 0.045) 117px 119px),
+    linear-gradient(145deg, transparent 0 58%, rgba(228, 5, 33, 0.1) 58.2% 58.6%, transparent 58.8% 100%);
 }
 
 .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero::after {
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.86) 42%, rgba(255, 255, 255, 0.62) 72%, rgba(255, 255, 255, 0.42));
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.74) 42%, rgba(255, 255, 255, 0.54) 72%, rgba(255, 255, 255, 0.34)),
+    radial-gradient(ellipse at 86% 32%, rgba(228, 5, 33, 0.08), transparent 38%);
   content: '';
   pointer-events: none;
 }
 
 .website-shell.website-template-wijaya-sport.site-mode-dark #home.wijaya-sport-hero::after {
-  background: linear-gradient(90deg, rgba(17, 21, 26, 0.94), rgba(17, 21, 26, 0.82) 42%, rgba(17, 21, 26, 0.62) 72%, rgba(17, 21, 26, 0.42));
+  background:
+    linear-gradient(90deg, rgba(17, 21, 26, 0.91), rgba(17, 21, 26, 0.76) 42%, rgba(17, 21, 26, 0.58) 72%, rgba(17, 21, 26, 0.38)),
+    radial-gradient(ellipse at 86% 32%, rgba(255, 48, 72, 0.15), transparent 38%);
 }
 
 .website-shell.website-template-wijaya-sport #home.astra-honda-hero::before {
@@ -823,6 +836,31 @@
   border-color: #fcd34d !important;
   background: #fef3c7 !important;
   color: #92400e !important;
+}
+
+.website-shell.website-template-wijaya-sport #promo .promo-card .promo-image-carousel {
+  margin-top: 18px;
+}
+
+.website-shell.website-template-wijaya-sport #promo .promo-image-carousel__image {
+  display: grid;
+  width: 100%;
+  height: clamp(220px, 26vw, 320px);
+  place-items: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--site-panel-effective);
+  padding: 0;
+}
+
+.website-shell.website-template-wijaya-sport #promo .promo-image-carousel__image img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .website-shell.website-template-wijaya-sport #kontak:not(.wijaya-enerjik-footer) {
