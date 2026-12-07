@@ -26,8 +26,18 @@ export const Navbar: React.FC<NavbarProps> = ({
   const whatsappUrl = createWhatsAppUrl(settings.phone, 'Halo Honda Wijaya Abadi, saya ingin konsultasi mengenai pembelian motor Honda terbaru.');
   const anchorPrefix = window.location.pathname.replace(/\/+$/, '') === '/promo' ? '/' : '';
   const isWijayaEnerjik = settings.websiteTemplate === 'wijaya-enerjik';
+  const isWijayaSport = settings.websiteTemplate === 'wijaya-sport';
 
-  const navLinks = isWijayaEnerjik
+  const navLinks = isWijayaSport
+    ? [
+        { label: 'Beranda', href: `${anchorPrefix}#home` },
+        { label: 'Katalog Motor', href: `${anchorPrefix}#katalog` },
+        { label: 'Simulasi Kredit', href: `${anchorPrefix}#simulasi` },
+        { label: 'Promo', href: `${anchorPrefix}#promo` },
+        { label: 'Syarat Kredit', href: `${anchorPrefix}#syarat-kredit` },
+        { label: 'Kontak', href: `${anchorPrefix}#kontak` },
+      ]
+    : isWijayaEnerjik
     ? [
         { label: 'Beranda', href: `${anchorPrefix}#home` },
         { label: 'Motor', href: `${anchorPrefix}#katalog` },
@@ -140,7 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="site-navbar-contact flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 border border-emerald-800 text-white hover:text-white text-xs font-semibold rounded-xl transition-colors"
             >
               <MessageSquare className="w-4 h-4 text-white" />
-                <span>{isWijayaEnerjik ? 'Chat Sales' : 'WhatsApp Sales'}</span>
+                <span>{isWijayaEnerjik || isWijayaSport ? 'Hubungi Sales' : 'WhatsApp Sales'}</span>
             </a>
 
           </div>

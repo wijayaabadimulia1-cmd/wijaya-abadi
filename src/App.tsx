@@ -15,6 +15,7 @@ import { TestimonialsSection } from './components/TestimonialsSection';
 import { ArticleSection } from './components/ArticleSection';
 import { FooterSection } from './components/FooterSection';
 import { InterestModal } from './components/InterestModal';
+import { WijayaSportCreditGuide } from './components/WijayaSportCreditGuide';
 import { DEFAULT_CATALOG_ANIMATION, DEFAULT_CATALOG_ANIMATION_SPEED } from './catalogAnimation';
 import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_ENERJIK_COLOR_PALETTES, WIJAYA_SPORT_COLOR_PALETTES } from './constants';
 import { createWhatsAppUrl, trackWhatsAppClick } from './utils/whatsapp';
@@ -1114,6 +1115,8 @@ export default function App() {
             onOpenInterest={handleOpenInterest}
           />
 
+          {isWijayaSport && <WijayaSportCreditGuide whatsappUrl={floatingWaUrl} />}
+
           <CreditSimulator
             motors={motors}
             priceList={fifPriceList}
@@ -1314,7 +1317,7 @@ export default function App() {
 
         {currentPath === '/' && rootSeoProfile && (
           <section
-            className={`relative isolate overflow-hidden px-4 py-12 sm:px-6 sm:py-14 lg:px-8 ${colorMode === 'light' ? 'bg-gradient-to-b from-stone-50 to-white' : 'bg-gradient-to-b from-zinc-950 to-zinc-900'}`}
+            className={`relative isolate overflow-hidden px-4 py-12 sm:px-6 sm:py-14 lg:px-8 ${isWijayaSport ? 'wijaya-sport-seo-focus' : ''} ${colorMode === 'light' ? 'bg-gradient-to-b from-stone-50 to-white' : 'bg-gradient-to-b from-zinc-950 to-zinc-900'}`}
             aria-labelledby="domain-focus-title"
           >
             <div
@@ -1507,6 +1510,8 @@ export default function App() {
           onOpenSimulator={handleOpenSimulator}
           onOpenInterest={handleOpenInterest}
         />
+
+        {isWijayaSport && <WijayaSportCreditGuide whatsappUrl={floatingWaUrl} />}
 
         {/* Interactive Credit Simulator */}
         <CreditSimulator
