@@ -165,6 +165,24 @@ export default function App() {
     : undefined;
   const isSalesCounterSite = Boolean(settings.seoPostHost && settings.seoPages?.some((page) => page.siteType === 'sales-counter'));
   const hostSeoPost = hostSeoPage ? findSeoLandingPost(hostSeoPage, currentPath) : undefined;
+  const isNotFoundPage = !isAdminRoute
+    && !directArticle
+    && !hostSeoPage
+    && ![
+      '/',
+      '/dealer-honda-bandung',
+      '/kredit-motor-honda-bandung',
+      '/simulasi-kredit-honda',
+      '/harga-motor-honda-bandung',
+      '/honda-beat-bandung',
+      '/honda-scoopy-bandung',
+      '/honda-vario-bandung',
+      '/honda-pcx-bandung',
+      '/honda-adv-bandung',
+      '/honda-stylo-bandung',
+      '/promo',
+      '/dashboard',
+    ].includes(currentPath);
   useEffect(() => {
     let hideTimeout: number | undefined;
     const showScrollbar = () => {
@@ -557,21 +575,27 @@ export default function App() {
     const homepageSeoKeywords = currentPath === '/' && rootSeoProfile && configuredSeoKeywords === DEFAULT_SEO_KEYWORDS
       ? undefined
       : configuredSeoKeywords;
+    const promoSeo = currentPath === '/promo' && hostname === 'kreditmotorhonda.id'
+      ? rootSeoProfile
+      : undefined;
     const title = hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
       ? hostSeoPost.title
       : activeArticle
         ? `${activeArticle.title} | ${settings.name || 'Honda Wijaya Abadi'}`
-        : hostSeoPage?.seoTitle?.trim() || activeLandingSeo?.title || homepageSeoTitle
+        : promoSeo?.promoTitle || hostSeoPage?.seoTitle?.trim() || activeLandingSeo?.title || homepageSeoTitle
           || (currentPath === '/' ? rootSeoProfile?.title : undefined) || DEFAULT_SEO_TITLE;
-    const description = hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
-      ? hostSeoPost.content.trim().slice(0, 160)
-      : activeArticle
-        ? activeArticle.excerpt || activeArticle.content.trim().slice(0, 160)
-        : hostSeoPage?.seoDescription?.trim() || activeLandingSeo?.description || homepageSeoDescription
-          || (currentPath === '/' ? rootSeoProfile?.description : undefined) || DEFAULT_SEO_DESCRIPTION;
+    const description = isNotFoundPage
+      ? 'Halaman yang Anda cari tidak tersedia. Kembali ke beranda Honda Wijaya Abadi Mulia Motor.'
+      : promoSeo?.promoDescription
+        || (hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
+          ? hostSeoPost.content.trim().slice(0, 160)
+          : activeArticle
+            ? activeArticle.excerpt || activeArticle.content.trim().slice(0, 160)
+            : hostSeoPage?.seoDescription?.trim() || activeLandingSeo?.description || homepageSeoDescription
+              || (currentPath === '/' ? rootSeoProfile?.description : undefined) || DEFAULT_SEO_DESCRIPTION);
     const keywords = activeArticle
       ? [activeArticle.title, activeArticle.category, settings.seoKeywords].filter(Boolean).join(', ')
-      : hostSeoPage?.seoKeywords?.trim() || activeLandingSeo?.keywords || homepageSeoKeywords
+      : promoSeo?.promoKeywords || hostSeoPage?.seoKeywords?.trim() || activeLandingSeo?.keywords || homepageSeoKeywords
         || (currentPath === '/' ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS;
     const canonicalPath = currentPath === '/' ? '/' : `${currentPath}/`;
     const canonicalUrl = hostSeoPage
@@ -579,8 +603,11 @@ export default function App() {
       : seoRootDomain
         ? `${currentSeoOrigin}${canonicalPath}`
         : settings.seoCanonicalUrl?.trim() || DEFAULT_SEO_CANONICAL_URL;
-    const robots = hostSeoPage?.seoRobots?.trim() || settings.seoRobots?.trim() || DEFAULT_SEO_ROBOTS;
-    document.title = title;
+    const pageTitle = isNotFoundPage ? 'Halaman Tidak Ditemukan | Honda Wijaya Abadi' : title;
+    const robots = isNotFoundPage
+      ? 'noindex, follow'
+      : hostSeoPage?.seoRobots?.trim() || settings.seoRobots?.trim() || DEFAULT_SEO_ROBOTS;
+    document.title = pageTitle;
 
     const setMeta = (attribute: 'name' | 'property', key: string, content: string) => {
       let meta = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
@@ -595,20 +622,20 @@ export default function App() {
     setMeta('name', 'description', description);
     setMeta('name', 'keywords', keywords);
     setMeta('name', 'robots', robots);
-    setMeta('property', 'og:title', title);
+    setMeta('property', 'og:title', pageTitle);
     setMeta('property', 'og:description', description);
     setMeta('property', 'og:type', activeArticle ? 'article' : 'website');
     setMeta('property', 'og:url', canonicalUrl);
-    setMeta('name', 'twitter:title', title);
+    setMeta('name', 'twitter:title', pageTitle);
     setMeta('name', 'twitter:description', description);
     const articleImage = activeArticle && (activeArticle.images?.[0] || activeArticle.image);
-    if (articleImage) {
-      const imageUrl = /^https?:\/\//i.test(articleImage)
+    const socialImageUrl = articleImage
+      ? /^https?:\/\//i.test(articleImage)
         ? articleImage
-        : new URL(articleImage, `${currentSeoOrigin}/`).href;
-      setMeta('property', 'og:image', imageUrl);
-      setMeta('name', 'twitter:image', imageUrl);
-    }
+        : new URL(articleImage, `${currentSeoOrigin}/`).href
+      : new URL('/uploads/og-image.jpg', `${currentSeoOrigin}/`).href;
+    setMeta('property', 'og:image', socialImageUrl);
+    setMeta('name', 'twitter:image', socialImageUrl);
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -617,7 +644,7 @@ export default function App() {
       document.head.appendChild(canonical);
     }
     canonical.href = canonicalUrl;
-  }, [isAdminOpen, articles, settings.name, settings.seoCanonicalUrl, settings.seoDescription, settings.seoKeywords, settings.seoRobots, settings.seoTitle, currentPath, currentSeoOrigin, seoRootDomain, hostSeoPage, hostSeoPost]);
+  }, [isAdminOpen, articles, settings.name, settings.seoCanonicalUrl, settings.seoDescription, settings.seoKeywords, settings.seoRobots, settings.seoTitle, currentPath, currentSeoOrigin, seoRootDomain, hostSeoPage, hostSeoPost, isNotFoundPage]);
 
   // Comparison toggle handler
   const handleToggleCompare = (motor: Motor) => {
@@ -1193,6 +1220,26 @@ export default function App() {
           initialInstallmentSummary={installmentSummary}
         />
       </div>
+    );
+  }
+
+  if (isNotFoundPage) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f7f7f8] px-6 py-12 text-center text-zinc-900">
+        <section className="w-full max-w-xl rounded-[28px] border border-zinc-200 bg-white px-7 py-12 shadow-2xl shadow-zinc-900/5 sm:px-12 sm:py-16">
+          <p aria-hidden="true" className="text-8xl font-black leading-none tracking-[-0.08em] text-red-600 sm:text-9xl">404</p>
+          <h1 className="mt-6 text-2xl font-black tracking-tight sm:text-3xl">Halaman tidak ditemukan</h1>
+          <p className="mx-auto mt-3 max-w-sm leading-7 text-zinc-600">
+            Maaf, halaman yang Anda cari mungkin sudah dipindahkan atau alamatnya tidak tersedia.
+          </p>
+          <a
+            href="/"
+            className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-red-600 px-6 font-bold text-white transition hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
+          >
+            Kembali ke Beranda <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        </section>
+      </main>
     );
   }
 

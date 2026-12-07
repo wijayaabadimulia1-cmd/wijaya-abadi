@@ -751,6 +751,11 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const normalizedHostname = normalizeAnalyticsHost(hostname);
   const rootSeoProfile = getSeoDomainHomeProfile(normalizedHostname);
   const isHomepage = (pathname.replace(/\/+$/, '') || '/') === '/';
+  const isKreditMotorPromoPage = (pathname.replace(/\/+$/, '') || '/') === '/promo'
+    && normalizedHostname === 'kreditmotorhonda.id';
+  const promoTitle = isKreditMotorPromoPage ? rootSeoProfile?.promoTitle : undefined;
+  const promoDescription = isKreditMotorPromoPage ? rootSeoProfile?.promoDescription : undefined;
+  const promoKeywords = isKreditMotorPromoPage ? rootSeoProfile?.promoKeywords : undefined;
   const fallbackTitle = isHomepage ? rootSeoProfile?.title || DEFAULT_SEO_TITLE : DEFAULT_SEO_TITLE;
   const fallbackDescription = isHomepage ? rootSeoProfile?.description || DEFAULT_SEO_DESCRIPTION : DEFAULT_SEO_DESCRIPTION;
   const configuredSeoTitle = String(pageSettings.seoTitle || '').trim();
@@ -767,15 +772,15 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     : configuredSeoKeywords || (isHomepage ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS;
   const rawTitle = String(article
     ? `${article.metaTitle || article.title} | ${pageSettings.name || 'Honda Wijaya Abadi Mulia'}`
-    : isHostPost ? hostPost?.title : hostPage?.seoTitle || hostPage?.title || page?.title || homepageTitle).trim();
+    : isHostPost ? hostPost?.title : promoTitle || hostPage?.seoTitle || hostPage?.title || page?.title || homepageTitle).trim();
   const title = fitSeoTitle(rawTitle);
   const rawDescription = String(article
     ? article.metaDescription || article.excerpt || articleContentDescription
-    : isHostPost ? hostPostDescription : hostPage?.seoDescription || page?.description || homepageDescription).trim();
+    : isHostPost ? hostPostDescription : promoDescription || hostPage?.seoDescription || page?.description || homepageDescription).trim();
   const description = article || isHostPost ? fitSeoDescription(rawDescription) : rawDescription;
   const keywords = String(article
     ? article.metaKeywords || [article.title, article.category, pageSettings.seoKeywords].filter(Boolean).join(', ')
-    : hostPage?.seoKeywords || page?.keywords || homepageKeywords).trim();
+    : promoKeywords || hostPage?.seoKeywords || page?.keywords || homepageKeywords).trim();
   const isRootSiteHost = SALES_COUNTER_ROOT_DOMAINS.has(normalizedHostname)
     || normalizedHostname === 'wijaya.kreditmotorhonda.tech';
   const siteOrigin = hostPage
@@ -791,6 +796,8 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const socialImageUrl = `${siteOrigin}/uploads/og-image.jpg`;
   const canonical = article
     ? `${articleOrigin}/artikel/${encodeURIComponent(article.slug)}/`
+    : isKreditMotorPromoPage
+    ? `${siteOrigin}/promo/`
     : hostPage
     ? `${siteOrigin}${hostPost ? getSeoLandingPostPath(hostPage, hostPost) : '/'}`
     : page
@@ -2153,6 +2160,7 @@ function renderDynamicSitemap(db: any, hostname = '') {
   const isPrimaryHost = isRootSiteHost || articleOrigin === origin;
   const staticPages: Array<{ path: string; changefreq: string; priority: string; lastmod?: string }> = [
     { path: '/', changefreq: 'daily', priority: '1.0' },
+    { path: '/promo/', changefreq: 'weekly', priority: '0.9' },
     { path: '/dealer-honda-bandung/', changefreq: 'weekly', priority: '0.9' },
     { path: '/kredit-motor-honda-bandung/', changefreq: 'weekly', priority: '0.9' },
     { path: '/simulasi-kredit-honda/', changefreq: 'weekly', priority: '0.9' },
@@ -5709,11 +5717,16 @@ async function startServer() {
     }
   });
 
-  app.get('/sitemap.xml', (req, res) => {
+  app.get('/sitemap.xml', async (req, res, next) => {
     res.set('Cache-Control', 'no-cache');
-    const db = readDb();
-    db.articles = getSiteArticles(readSiteDb(), req.hostname);
-    res.type('application/xml').send(renderDynamicSitemap(db, req.hostname));
+    try {
+      const db = readDb();
+      const initialData = await createSsrInitialData(db, req.hostname);
+      const sitemapDb = { ...db, motors: initialData.motors, articles: initialData.articles };
+      return res.type('application/xml').send(renderDynamicSitemap(sitemapDb, req.hostname));
+    } catch (error) {
+      return next(error);
+    }
   });
 
   app.get('/robots.txt', (req, res) => {
@@ -5766,7 +5779,8 @@ async function startServer() {
     const db = readDb();
     const productPage = getSeoMotorPages(db).find((page) => page.slug === req.params.slug);
     if (!productPage) {
-      return res.status(404).type('html').send('<!doctype html><html lang="id"><meta name="robots" content="noindex, follow"><title>Motor tidak tersedia</title><body><main><h1>Motor tidak tersedia</h1><p>Unit ini sudah tidak tercantum di katalog.</p><a href="/#katalog">Lihat katalog motor aktif</a></main></body></html>');
+      const notFoundPath = path.join(process.cwd(), process.env.NODE_ENV === 'production' ? 'dist' : 'public', '404.html');
+      return res.status(404).type('html').send(fs.readFileSync(notFoundPath, 'utf-8'));
     }
 
     res.set('Cache-Control', 'public, max-age=300');
@@ -5785,6 +5799,7 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const notFoundHtml = fs.readFileSync(path.join(process.cwd(), 'public', '404.html'), 'utf-8');
     app.use('/.well-known', express.static(path.join(process.cwd(), 'public', '.well-known'), {
       dotfiles: 'allow',
       index: false,
@@ -5826,7 +5841,7 @@ async function startServer() {
         db.articles = getSiteArticles(readSiteDb(), req.hostname);
         const initialData = await createSsrInitialData(db, req.hostname);
         const article = (initialData as any).articles?.find((item: any) => item.slug === req.params.slug && item.published === true);
-        if (!article) return res.status(404).type('html').send('<!doctype html><html lang="id"><meta name="robots" content="noindex, follow"><title>Artikel tidak ditemukan</title><body><main><h1>Artikel tidak ditemukan</h1><a href="/#artikel">Lihat artikel</a></main></body></html>');
+        if (!article) return res.status(404).type('html').send(notFoundHtml);
         res.set('Cache-Control', 'no-cache');
         res.type('html').send(renderSeoMetadata(transformedHtml, db.settings || {}, req.path, initialData, req.hostname));
       } catch (error) {
@@ -5837,6 +5852,7 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     const indexHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf-8');
+    const notFoundHtml = fs.readFileSync(path.join(distPath, '404.html'), 'utf-8');
     const seoLandingRoutes = [
       '/',
       '/dealer-honda-bandung',
@@ -5896,7 +5912,7 @@ async function startServer() {
         const initialData = createPublicInitialData(db, req.hostname);
         const articlePath = req.path.match(/^\/artikel\/([^/]+)\/?$/);
         if (articlePath && !initialData.articles.some((item: any) => item.slug === articlePath[1] && item.published === true)) {
-          return res.status(404).type('html').send('<!doctype html><html lang="id"><meta name="robots" content="noindex, follow"><title>Artikel tidak ditemukan</title><body><main><h1>Artikel tidak ditemukan</h1><a href="/#artikel">Lihat artikel</a></main></body></html>');
+          return res.status(404).type('html').send(notFoundHtml);
         }
 
         // Root domains have defined public route sets. Do not return the SPA
@@ -5915,6 +5931,7 @@ async function startServer() {
             '/honda-pcx-bandung',
             '/honda-adv-bandung',
             '/honda-stylo-bandung',
+            '/promo',
             '/owner-dashboard',
             '/admin',
             '/login',
@@ -5924,7 +5941,7 @@ async function startServer() {
           const isPublishedArticle = articlePath
             && initialData.articles.some((item: any) => item.slug === articlePath[1] && item.published === true);
           if (!knownLandingPaths.has(normalizedPath) && !isPublishedArticle) {
-            return res.status(404).type('html').send('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex, follow"><title>Halaman tidak ditemukan | Kredit Motor Honda</title><body><main><h1>Halaman tidak ditemukan</h1><p>Halaman yang Anda cari tidak tersedia.</p><a href="/">Kembali ke beranda</a></main></body></html>');
+            return res.status(404).type('html').send(notFoundHtml);
           }
         }
         return sendProductionPage(req, res, indexHtml, db, initialData);
