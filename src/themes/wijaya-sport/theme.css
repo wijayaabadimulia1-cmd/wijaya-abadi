@@ -843,10 +843,11 @@
 }
 
 .website-shell.website-template-wijaya-sport #promo .promo-image-carousel__image {
-  display: grid;
+  display: flex;
   width: 100%;
   height: clamp(220px, 26vw, 320px);
-  place-items: center;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   border: 0;
   border-radius: 14px;
@@ -859,7 +860,7 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 100%;
+  max-height: clamp(220px, 26vw, 320px);
   object-fit: contain;
 }
 
