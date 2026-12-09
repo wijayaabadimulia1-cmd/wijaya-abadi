@@ -120,6 +120,34 @@
   display: none;
 }
 
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--custom-background .astra-honda-hero__copy {
+  border: 1px solid rgba(220, 225, 231, 0.9);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: clamp(18px, 2.2vw, 30px);
+  color: #15191f;
+  --site-panel-effective: #ffffff;
+  --site-card-effective: #ffffff;
+  --site-text-effective: #15191f;
+  --site-muted-effective: #59616b;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.2);
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-dark #home.wijaya-sport-hero--custom-background .astra-honda-hero__copy {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(17, 21, 26, 0.96);
+  color: #f3f5f7;
+  --site-panel-effective: #1a2027;
+  --site-card-effective: #202831;
+  --site-text-effective: #f3f5f7;
+  --site-muted-effective: #b8c1cc;
+}
+
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--hover-reveal .astra-honda-hero__copy,
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--hover-reveal .astra-honda-featured {
+  transition: opacity 320ms ease, transform 320ms ease, visibility 0s linear 320ms;
+}
+
 .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero::before {
   z-index: 1;
   right: 0;
@@ -906,6 +934,47 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--hover-reveal:not(.wijaya-sport-hero--content-visible) .astra-honda-hero__copy,
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--hover-reveal:not(.wijaya-sport-hero--content-visible) .astra-honda-featured {
+    opacity: 0;
+    transform: translateY(14px);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy,
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-featured {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy > * {
+    animation: wijaya-sport-hero-reveal 420ms ease both;
+  }
+
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy > :nth-child(1) { animation-delay: 80ms; }
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy > :nth-child(2) { animation-delay: 180ms; }
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy > :nth-child(3) { animation-delay: 280ms; }
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy > :nth-child(4) { animation-delay: 380ms; }
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy > :nth-child(5) { animation-delay: 500ms; }
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-featured { transition-delay: 620ms; }
+}
+
+@keyframes wijaya-sport-hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 680px) {
   .website-shell.website-template-wijaya-sport #home.astra-honda-hero {
     padding: 40px 18px 50px !important;
@@ -1020,5 +1089,16 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy,
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-featured {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+
+  .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--content-visible .astra-honda-hero__copy > * {
+    animation: none !important;
   }
 }

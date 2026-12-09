@@ -111,6 +111,7 @@ export function AstraHondaHero({
   const hasCustomWijayaSportBackground = Boolean(
     settings.customization?.themeBackgroundImage || settings.wijayaSportBackgroundImage,
   );
+  const [isWijayaSportHeroRevealed, setIsWijayaSportHeroRevealed] = useState(false);
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
 
   useEffect(() => {
@@ -195,7 +196,28 @@ export function AstraHondaHero({
   }
 
   return (
-    <section id="home" className={`astra-honda-hero${isWijayaSport ? ` wijaya-sport-hero${hasCustomWijayaSportBackground ? ' wijaya-sport-hero--custom-background' : ''}` : ''}`}>
+    <section
+      id="home"
+      tabIndex={isWijayaSport ? 0 : undefined}
+      aria-label={isWijayaSport ? 'Fokuskan atau arahkan kursor ke banner untuk menampilkan konten' : undefined}
+      onPointerEnter={(event) => {
+        if (isWijayaSport && event.pointerType === 'mouse') setIsWijayaSportHeroRevealed(true);
+      }}
+      onPointerLeave={(event) => {
+        if (isWijayaSport && event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) {
+          setIsWijayaSportHeroRevealed(false);
+        }
+      }}
+      onFocusCapture={() => {
+        if (isWijayaSport) setIsWijayaSportHeroRevealed(true);
+      }}
+      onBlurCapture={(event) => {
+        if (isWijayaSport && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsWijayaSportHeroRevealed(false);
+        }
+      }}
+      className={`astra-honda-hero${isWijayaSport ? ` wijaya-sport-hero wijaya-sport-hero--hover-reveal${isWijayaSportHeroRevealed ? ' wijaya-sport-hero--content-visible' : ''}${hasCustomWijayaSportBackground ? ' wijaya-sport-hero--custom-background' : ''}` : ''}`}
+    >
       {isWijayaSport && heroBackground && (
         <div className="wijaya-sport-hero__background" aria-hidden="true">
           <img src={heroBackground} alt="" decoding="async" />
