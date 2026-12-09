@@ -182,7 +182,7 @@ const CatalogMotorImage: React.FC<CatalogMotorImageProps> = ({
   );
 };
 
-const INITIAL_CATALOG_BATCH_SIZE = 12;
+const INITIAL_CATALOG_BATCH_SIZE = 6;
 
 export const CatalogSection: React.FC<CatalogSectionProps> = ({
   motors,
