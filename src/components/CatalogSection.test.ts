@@ -67,6 +67,7 @@ test('responsive upload URLs optimize relative and first-party absolute upload p
     responsiveUploadImageSrcSet('https://solusikreditmotor.cloud/uploads/motor.png', [320, 640]),
     '/media/motor.png?width=320 320w, /media/motor.png?width=640 640w',
   );
+  assert.equal(responsiveUploadImageUrl('/uploads/motor.jpg', 240), '/media/motor.jpg?width=240');
 });
 
 test('responsive upload URLs leave external and unsupported paths unchanged', () => {

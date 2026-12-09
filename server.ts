@@ -20,6 +20,7 @@ import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
 import { fitSeoDescription, fitSeoTitle } from './src/utils/seoMetadata';
 import { getSitePromos, setSitePromos } from './src/utils/sitePromos';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './src/utils/seoPosts';
+import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from './src/utils/images';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -822,9 +823,27 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const googleTrackingScript = getGoogleTrackingScript(hostname);
   const initialSettings = JSON.stringify(publicSettings(pageSettings)).replace(/</g, '\\u003c');
   const initialPublicData = JSON.stringify(initialData).replace(/</g, '\\u003c');
-  const heroImagePreload = settings.websiteTemplate === 'wijaya-cool'
-    ? '<link rel="preload" as="image" href="/images/wijaya-cool-bandung-landscape-mobile.webp" media="(max-width: 640px)" fetchpriority="high"><link rel="preload" as="image" href="/images/wijaya-cool-bandung-landscape.webp" media="(min-width: 641px)" fetchpriority="high">'
+  const sportHeroBackground = pageSettings.websiteTemplate === 'wijaya-sport'
+    ? String(
+        pageSettings.customization?.themeBackgroundImage
+          || pageSettings.wijayaSportBackgroundImage
+          || pageSettings.heroImage
+          || (Array.isArray(pageSettings.heroImages) ? pageSettings.heroImages.find(Boolean) : '')
+          || '',
+      ).trim()
     : '';
+  const sportHeroImageUrl = sportHeroBackground
+    ? responsiveUploadImageUrl(sportHeroBackground, 1280)
+    : '';
+  const sportHeroImageSrcSet = sportHeroBackground
+    ? responsiveUploadImageSrcSet(sportHeroBackground, [640, 960, 1280])
+    : undefined;
+  const sportHeroImagePreload = /^\/(?:media|images|uploads)\//.test(sportHeroImageUrl)
+    ? `<link rel="preload" as="image" href="${escape(sportHeroImageUrl)}"${sportHeroImageSrcSet ? ` imagesrcset="${escape(sportHeroImageSrcSet)}" imagesizes="100vw"` : ''} fetchpriority="high">`
+    : '';
+  const heroImagePreload = pageSettings.websiteTemplate === 'wijaya-cool'
+    ? '<link rel="preload" as="image" href="/images/wijaya-cool-bandung-landscape-mobile.webp" media="(max-width: 640px)" fetchpriority="high"><link rel="preload" as="image" href="/images/wijaya-cool-bandung-landscape.webp" media="(min-width: 641px)" fetchpriority="high">'
+    : sportHeroImagePreload;
   const articleImages = article
     ? (Array.isArray(article.images) && article.images.length ? article.images : article.image ? [article.image] : [])
         .map((image: string) => /^https?:\/\//i.test(image) ? image : `${articleOrigin}${image.startsWith('/') ? '' : '/'}${image}`)
@@ -3098,7 +3117,7 @@ async function startServer() {
 
   // Serve uploaded files
   const imageCacheDirectory = path.join(process.cwd(), 'data', 'image-cache');
-  const supportedImageWidths = new Set([96, 160, 320, 400, 480, 640, 960, 1280]);
+  const supportedImageWidths = new Set([96, 160, 240, 320, 400, 480, 640, 960, 1280]);
   const webpQuality = 70;
   app.get('/article-media/:hostKey/:filename', (req, res, next) => {
     const hostKey = getArticleMediaHostKey(req.hostname);
