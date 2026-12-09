@@ -104,7 +104,13 @@ export function AstraHondaHero({
   const isWijayaSport = settings.websiteTemplate === 'wijaya-sport';
   const heroSlides = (settings.heroImages?.length ? settings.heroImages : [settings.heroImage])
     .filter((image): image is string => Boolean(image));
-  const heroBackground = settings.wijayaSportBackgroundImage || settings.heroImage || heroSlides[0];
+  const heroBackground = settings.customization?.themeBackgroundImage
+    || settings.wijayaSportBackgroundImage
+    || settings.heroImage
+    || heroSlides[0];
+  const hasCustomWijayaSportBackground = Boolean(
+    settings.customization?.themeBackgroundImage || settings.wijayaSportBackgroundImage,
+  );
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
 
   useEffect(() => {
@@ -189,7 +195,7 @@ export function AstraHondaHero({
   }
 
   return (
-    <section id="home" className={`astra-honda-hero${isWijayaSport ? ' wijaya-sport-hero' : ''}`}>
+    <section id="home" className={`astra-honda-hero${isWijayaSport ? ` wijaya-sport-hero${hasCustomWijayaSportBackground ? ' wijaya-sport-hero--custom-background' : ''}` : ''}`}>
       {isWijayaSport && heroBackground && (
         <div className="wijaya-sport-hero__background" aria-hidden="true">
           <img src={heroBackground} alt="" decoding="async" />

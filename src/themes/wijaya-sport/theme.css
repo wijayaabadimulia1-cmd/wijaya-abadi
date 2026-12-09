@@ -107,9 +107,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center right;
-  opacity: 0.9;
-  filter: brightness(1.04) saturate(0.8);
+  object-position: var(--theme-background-position, center right);
+}
+
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--custom-background .wijaya-sport-hero__background img {
+  opacity: 1;
+  filter: none;
+}
+
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--custom-background::before,
+.website-shell.website-template-wijaya-sport #home.wijaya-sport-hero--custom-background::after {
+  display: none;
 }
 
 .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero::before {

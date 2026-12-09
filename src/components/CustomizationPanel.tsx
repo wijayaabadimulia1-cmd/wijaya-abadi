@@ -35,12 +35,13 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
   const selectedHeroFont = resolveHeroFont(settings.customization?.heroTextFont || settings.customization?.font);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
-  const wijayaSportBackgroundInputRef = useRef<HTMLInputElement>(null);
   const backgroundInputRef = useRef<HTMLInputElement>(null);
   const categoryInputRef = useRef<HTMLInputElement>(null);
   const [categoryUploadId, setCategoryUploadId] = useState('');
 
   const customization = settings.customization || {};
+  const activeThemeBackgroundImage = customization.themeBackgroundImage
+    || (settings.websiteTemplate === 'wijaya-sport' ? settings.wijayaSportBackgroundImage : '');
   const defaultBackgroundPosition = getDefaultThemeBackgroundPosition(settings.websiteTemplate);
   const [backgroundPosition, setBackgroundPosition] = useState<ThemeBackgroundPosition>(
     () => customization.themeBackgroundPosition || defaultBackgroundPosition,
@@ -200,29 +201,12 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
       const imageUrl = await api.uploadImage(uploadFile);
       onSettingsChange({
         ...settings,
+        wijayaSportBackgroundImage: '',
         customization: { ...customization, themeBackgroundImage: imageUrl },
       });
     } catch (error) {
       console.error('Theme background upload error:', error);
       alert(error instanceof Error ? `Gagal upload background: ${error.message}` : 'Gagal upload background');
-    } finally {
-      setIsUploading(false);
-      setUploadStatus('');
-    }
-  };
-
-  const handleWijayaSportBackgroundUpload = async (file?: File) => {
-    if (!file) return;
-    setIsUploading(true);
-    setUploadStatus('Mengunggah background Wijaya Sport...');
-    try {
-      const extension = file.name.split('.').pop() || 'jpg';
-      const uploadFile = new File([file], `wijaya-sport-background-${Date.now()}.${extension}`, { type: file.type });
-      const imageUrl = await api.uploadImage(uploadFile);
-      onSettingsChange({ ...settings, wijayaSportBackgroundImage: imageUrl });
-    } catch (error) {
-      console.error('Wijaya Sport background upload error:', error);
-      alert(error instanceof Error ? `Gagal upload background Wijaya Sport: ${error.message}` : 'Gagal upload background Wijaya Sport');
     } finally {
       setIsUploading(false);
       setUploadStatus('');
@@ -293,7 +277,7 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
   };
 
   const handleBackgroundPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !customization.themeBackgroundImage) return;
+    if (event.button !== 0 || !activeThemeBackgroundImage) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     backgroundDragRef.current = {
@@ -561,70 +545,16 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
         </label>
       </div>
 
-      {settings.websiteTemplate === 'wijaya-sport' && (
-        <div className="space-y-3 rounded-lg border border-zinc-700 bg-zinc-950 p-4 text-zinc-100">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-semibold">Background Hero Wijaya Sport</h3>
-              <p className="mt-1 text-xs text-zinc-400">Ganti gambar latar hero tanpa mengubah foto motor atau foto banner.</p>
-            </div>
-            <div className="flex items-center gap-2">
-              {settings.wijayaSportBackgroundImage && (
-                <button
-                  type="button"
-                  disabled={isUploading}
-                  onClick={() => onSettingsChange({ ...settings, wijayaSportBackgroundImage: '' })}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/5 disabled:opacity-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Gunakan bawaan
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={isUploading}
-                onClick={() => wijayaSportBackgroundInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-md bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500 disabled:opacity-50"
-              >
-                <Upload className="h-4 w-4" />
-                {isUploading ? uploadStatus || 'Mengunggah...' : 'Pilih background'}
-              </button>
-              <input
-                ref={wijayaSportBackgroundInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(event) => {
-                  void handleWijayaSportBackgroundUpload(event.currentTarget.files?.[0]);
-                  event.currentTarget.value = '';
-                }}
-              />
-            </div>
-          </div>
-          {settings.wijayaSportBackgroundImage || settings.heroImage ? (
-            <img
-              src={settings.wijayaSportBackgroundImage || settings.heroImage}
-              alt="Pratinjau background hero Wijaya Sport"
-              className="h-36 w-full rounded-md border border-white/10 object-cover"
-            />
-          ) : (
-            <div className="flex h-24 items-center justify-center rounded-md border border-dashed border-zinc-700 text-xs text-zinc-400">
-              Background visual bawaan tema sedang digunakan.
-            </div>
-          )}
-        </div>
-      )}
-
       <div className="space-y-3 rounded-lg border border-zinc-700 bg-zinc-950 p-4 text-zinc-100">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold">Background Tema</h3>
             <p className="mt-1 text-xs text-zinc-400">
-              Ganti gambar latar Wijaya Cool, Wijaya Meriah, atau Showcase Wijaya 2. Seret pratinjau untuk mengatur posisinya.
+              Ganti gambar latar tema dan seret pratinjau untuk mengatur posisi. Untuk Wijaya Sport, gambar ini juga menjadi background hero.
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {customization.themeBackgroundImage && (
+            {activeThemeBackgroundImage && (
               <button
                 type="button"
                 onClick={() => {
@@ -637,6 +567,7 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
                       themeBackgroundPosition: undefined,
                       themeBackgroundZoom: undefined,
                     },
+                    wijayaSportBackgroundImage: '',
                   });
                 }}
                 className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/5"
@@ -666,7 +597,7 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
             />
           </div>
         </div>
-        {customization.themeBackgroundImage ? (
+        {activeThemeBackgroundImage ? (
           <div
             role="group"
             aria-label="Atur posisi gambar background"
@@ -678,7 +609,7 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
             className="h-36 w-full touch-none cursor-grab overflow-hidden rounded-md border border-white/10 active:cursor-grabbing"
           >
             <img
-              src={customization.themeBackgroundImage}
+              src={activeThemeBackgroundImage}
               alt="Pratinjau background tema. Seret gambar untuk mengatur posisi dan gunakan kontrol zoom."
               draggable={false}
               onDragStart={(event) => event.preventDefault()}
@@ -695,7 +626,7 @@ export function CustomizationPanel({ settings, onSettingsChange }: Customization
             Background bawaan tema sedang digunakan.
           </div>
         )}
-        {customization.themeBackgroundImage && (
+        {activeThemeBackgroundImage && (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-xs text-zinc-300">
               Posisi horizontal
