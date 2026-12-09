@@ -40,6 +40,10 @@
   backdrop-filter: blur(14px);
 }
 
+.website-shell.website-template-wijaya-sport main > [id] {
+  scroll-margin-top: 5rem;
+}
+
 .website-shell.website-template-wijaya-sport .site-navbar nav a:first-child {
   border-color: transparent;
   background: transparent;
@@ -104,7 +108,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center right;
-  opacity: 0.46;
+  opacity: 0.64;
   filter: saturate(0.7);
 }
 
@@ -122,7 +126,7 @@
   z-index: 1;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.74) 42%, rgba(255, 255, 255, 0.54) 72%, rgba(255, 255, 255, 0.34)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.66) 42%, rgba(255, 255, 255, 0.42) 72%, rgba(255, 255, 255, 0.2)),
     radial-gradient(ellipse at 86% 32%, rgba(228, 5, 33, 0.08), transparent 38%);
   content: '';
   pointer-events: none;
@@ -130,7 +134,7 @@
 
 .website-shell.website-template-wijaya-sport.site-mode-dark #home.wijaya-sport-hero::after {
   background:
-    linear-gradient(90deg, rgba(17, 21, 26, 0.91), rgba(17, 21, 26, 0.76) 42%, rgba(17, 21, 26, 0.58) 72%, rgba(17, 21, 26, 0.38)),
+    linear-gradient(90deg, rgba(17, 21, 26, 0.84), rgba(17, 21, 26, 0.68) 42%, rgba(17, 21, 26, 0.46) 72%, rgba(17, 21, 26, 0.24)),
     radial-gradient(ellipse at 86% 32%, rgba(255, 48, 72, 0.15), transparent 38%);
 }
 
