@@ -154,7 +154,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
               <Gift className="w-3.5 h-3.5" />
               <span>Penawaran Terbatas</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
               Promo Honda Bandung & Kredit Motor Honda Terbaik
             </h2>
             <p className="text-zinc-400 text-sm sm:text-base">

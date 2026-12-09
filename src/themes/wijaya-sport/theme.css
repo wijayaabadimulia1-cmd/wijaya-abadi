@@ -4,7 +4,7 @@
   --site-card: #ffffff;
   --site-text: #15191f;
   --site-muted: #59616b;
-  --site-accent: #e40521;
+  --site-accent: #b51224;
   --site-accent-soft: rgba(228, 5, 33, 0.1);
   --site-border: #dce1e7;
   --site-bg-effective: var(--custom-bg, var(--site-bg));
@@ -857,6 +857,32 @@
 
 .website-shell.website-template-wijaya-sport.site-mode-light #promo .text-center > p {
   color: #b8c1cc !important;
+}
+
+.website-shell.website-template-wijaya-sport #promo .text-center > .inline-flex {
+  border-color: #b51224 !important;
+  background: #7f1d1d !important;
+  color: #fff1f2 !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #katalog button[class~="bg-red-600/10"] {
+  border-color: #b51224 !important;
+  background: #fff1f2 !important;
+  color: #7f1d1d !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #simulasi .simulator-container button.bg-red-600.text-white {
+  border-color: #991b1b !important;
+  background: #b51224 !important;
+  color: #ffffff !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light #simulasi .simulator-container button.bg-red-600.text-white * {
+  color: #ffffff !important;
+}
+
+.website-shell.website-template-wijaya-sport.site-mode-light .astra-honda-hero__badge {
+  color: #991b1b !important;
 }
 
 .website-shell.website-template-wijaya-sport.site-mode-light #promo .promo-card .promo-title {

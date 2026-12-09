@@ -276,7 +276,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             <Tag className="w-3.5 h-3.5" />
             <span>Koleksi Terlengkap</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
             Katalog Motor Honda
           </h2>
           <p className="text-zinc-400 text-base sm:text-lg">
