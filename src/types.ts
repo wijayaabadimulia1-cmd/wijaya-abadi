@@ -207,6 +207,7 @@ export interface SeoPostSiteSettings {
   logo?: string;
   heroImage?: string;
   heroImages?: string[];
+  wijayaSportBackgroundImage?: string;
   heroTitle?: string;
   heroMainTitle?: string;
   heroTitleHighlight?: string;
@@ -293,6 +294,7 @@ export interface DealerSettings {
   logo: string;
   heroImage: string;
   heroImages?: string[];
+  wijayaSportBackgroundImage?: string;
   heroTitle: string;
   heroMainTitle?: string;
   heroTitleHighlight?: string;

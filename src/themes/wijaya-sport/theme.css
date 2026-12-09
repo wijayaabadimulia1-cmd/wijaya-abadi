@@ -80,7 +80,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(48px, 7vw, 88px) 24px clamp(58px, 7vw, 92px) !important;
+  padding: 8px 24px clamp(58px, 7vw, 92px) !important;
   background:
     radial-gradient(ellipse at 82% 52%, rgba(228, 5, 33, 0.09), transparent 34%),
     linear-gradient(118deg, #fff 0%, #f7f8fa 60%, #eef1f4 100%);
@@ -108,8 +108,8 @@
   height: 100%;
   object-fit: cover;
   object-position: center right;
-  opacity: 0.64;
-  filter: saturate(0.7);
+  opacity: 0.9;
+  filter: brightness(1.04) saturate(0.8);
 }
 
 .website-shell.website-template-wijaya-sport #home.wijaya-sport-hero::before {
@@ -126,7 +126,7 @@
   z-index: 1;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.66) 42%, rgba(255, 255, 255, 0.42) 72%, rgba(255, 255, 255, 0.2)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.54) 42%, rgba(255, 255, 255, 0.3) 72%, rgba(255, 255, 255, 0.14)),
     radial-gradient(ellipse at 86% 32%, rgba(228, 5, 33, 0.08), transparent 38%);
   content: '';
   pointer-events: none;
@@ -880,6 +880,10 @@
 }
 
 @media (max-width: 900px) {
+  .website-shell.website-template-wijaya-sport #home.astra-honda-hero {
+    padding: 28px 20px 56px !important;
+  }
+
   .website-shell.website-template-wijaya-sport .astra-honda-hero__inner {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 0.85fr);
     gap: 28px;

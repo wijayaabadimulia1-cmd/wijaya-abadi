@@ -104,7 +104,7 @@ export function AstraHondaHero({
   const isWijayaSport = settings.websiteTemplate === 'wijaya-sport';
   const heroSlides = (settings.heroImages?.length ? settings.heroImages : [settings.heroImage])
     .filter((image): image is string => Boolean(image));
-  const heroBackground = settings.heroImage || heroSlides[0];
+  const heroBackground = settings.wijayaSportBackgroundImage || settings.heroImage || heroSlides[0];
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
 
   useEffect(() => {

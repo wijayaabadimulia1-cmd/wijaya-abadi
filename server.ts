@@ -3271,7 +3271,7 @@ async function startServer() {
     }
     if (!isGlobalAdmin) {
       const editableFields = new Set([
-        'name', 'tagline', 'phone', 'address', 'email', 'workingHours', 'logo', 'heroImage', 'heroImages',
+        'name', 'tagline', 'phone', 'address', 'email', 'workingHours', 'logo', 'heroImage', 'heroImages', 'wijayaSportBackgroundImage',
         'heroTitle', 'heroMainTitle', 'heroTitleHighlight', 'heroSubtitle', 'heroBadge', 'heroCaption', 'footerText',
         'websiteTemplate', 'catalogAnimation', 'catalogAnimationSpeed', 'catalogMotorOrder', 'customization', 'socialLinks', 'seoCanonicalUrl',
         ...(isPosAdmin ? ['seoTitle', 'seoDescription', 'seoKeywords', 'seoRobots'] : []),
@@ -3318,7 +3318,7 @@ async function startServer() {
     if (hasExternalImage) return res.status(400).json({ error: 'Unggah gambar melalui panel admin agar tersimpan di server.' });
     if (hostPage) {
       const siteSettingFields = [
-        'name', 'tagline', 'phone', 'address', 'email', 'workingHours', 'logo', 'heroImage', 'heroImages',
+        'name', 'tagline', 'phone', 'address', 'email', 'workingHours', 'logo', 'heroImage', 'heroImages', 'wijayaSportBackgroundImage',
         'heroTitle', 'heroMainTitle', 'heroTitleHighlight', 'heroSubtitle', 'heroBadge', 'heroCaption', 'footerText',
         'websiteTemplate', 'catalogAnimation', 'catalogAnimationSpeed', 'catalogMotorOrder', 'featuredMotorRotationInterval', 'customization', 'socialLinks',
       ];
