@@ -414,7 +414,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                       {/* Price Section */}
                       <div className="mt-6 pt-4 border-t border-white/10">
                         <span className="catalog-price-label text-[11px] uppercase tracking-wider block">
-                          Mulai dari OTR Bandung
+                          Harga OTR
                         </span>
                         <div className="catalog-price-value text-2xl font-black mt-0.5">
                           {formatRupiah(getMotorOtrPrice(motor, priceList))}

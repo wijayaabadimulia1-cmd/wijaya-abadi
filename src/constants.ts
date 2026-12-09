@@ -23,6 +23,7 @@ export interface SeoDomainHomeProfile {
 	title: string;
 	description: string;
 	keywords: string;
+	focusKeyword: string;
 	promoTitle?: string;
 	promoDescription?: string;
 	promoKeywords?: string;
@@ -38,9 +39,10 @@ export interface SeoDomainHomeProfile {
 
 export const SEO_DOMAIN_HOME_PROFILES: Record<string, SeoDomainHomeProfile> = {
 	'kreditmotorhonda.tech': {
-		title: DEFAULT_SEO_TITLE,
-		description: DEFAULT_SEO_DESCRIPTION,
-		keywords: 'dealer motor Honda Bandung, katalog motor Honda, harga motor Honda Bandung, promo Honda Bandung',
+		title: 'Dealer Motor Honda Bandung | Harga, Promo & Kredit',
+		description: 'Temukan dealer motor Honda di Bandung. Lihat katalog, harga OTR, promo Honda Bandung, dan pilihan kredit motor Honda; konfirmasi stok serta ketentuan terbaru dengan tim sales.',
+		keywords: 'dealer motor Honda Bandung, harga motor Honda Bandung, promo Honda Bandung, kredit motor Honda, katalog motor Honda Bandung',
+		focusKeyword: 'dealer motor Honda Bandung',
 		heading: 'Dealer Motor Honda Bandung',
 		heroMainTitle: 'Dealer Motor Honda',
 		heroTitleHighlight: 'Bandung',
@@ -52,8 +54,9 @@ export const SEO_DOMAIN_HOME_PROFILES: Record<string, SeoDomainHomeProfile> = {
 	},
 	'kreditmotorhonda.id': {
 		title: 'Kredit Motor Honda Bandung 2026 | DP Ringan & Promo Resmi',
-		description: 'Dealer Honda Bandung Wijaya Abadi Mulia. Cek harga OTR, simulasi DP dan cicilan, ketersediaan unit, serta promo aktif. Konsultasi pembelian via WhatsApp.',
+		description: 'Kredit motor Honda Bandung dari dealer resmi Wijaya Abadi Mulia. Cek harga OTR, simulasi DP dan cicilan, stok unit, serta promo Honda Bandung; konsultasikan syarat kredit terbaru via WhatsApp.',
 		keywords: 'kredit motor Honda Bandung, dealer resmi Honda Bandung, harga motor Honda Bandung 2026, promo kredit motor Honda Bandung, simulasi kredit Vario 160 Bandung, harga PCX 160 OTR Bandung, DP Scoopy Bandung',
+		focusKeyword: 'kredit motor Honda Bandung',
 		promoTitle: 'Promo Kredit Motor Honda Bandung | Penawaran Terbaru',
 		promoDescription: 'Lihat promo motor Honda di Bandung yang tersedia. Cek ketentuan program, pilihan unit, estimasi DP dan cicilan, lalu konsultasikan detailnya melalui WhatsApp.',
 		promoKeywords: 'promo motor Honda Bandung, promo kredit Honda Bandung, promo motor Honda terbaru, DP motor Honda Bandung',
@@ -68,8 +71,9 @@ export const SEO_DOMAIN_HOME_PROFILES: Record<string, SeoDomainHomeProfile> = {
 	},
 	'solusikreditmotor.cloud': {
 		title: 'Simulasi Kredit Motor Honda Bandung | DP & Cicilan',
-		description: 'Hitung estimasi DP dan cicilan motor Honda di Bandung. Bandingkan pilihan motor dan tenor, lalu konsultasikan simulasi terbaru dengan Honda Wijaya Abadi Mulia.',
+		description: 'Gunakan simulasi kredit motor Honda Bandung untuk membandingkan estimasi DP, cicilan, dan tenor. Pilih tipe motor, tinjau perhitungan, lalu konfirmasikan harga serta ketersediaan unit dengan sales.',
 		keywords: 'simulasi kredit motor Honda Bandung, hitung cicilan motor, estimasi DP Honda, tenor kredit motor',
+		focusKeyword: 'simulasi kredit motor Honda Bandung',
 		heading: 'Simulasi Kredit Motor Honda Bandung',
 		heroMainTitle: 'Simulasi Kredit Motor Honda',
 		heroTitleHighlight: 'Bandung',
@@ -88,7 +92,7 @@ export function getSeoDomainHomeProfile(hostname: string): SeoDomainHomeProfile 
 		.replace(/^www\./, '');
 	return SEO_DOMAIN_HOME_PROFILES[normalizedHostname];
 }
-export const DEFAULT_SEO_FOCUS_KEYWORD = 'Honda Bandung';
+export const DEFAULT_SEO_FOCUS_KEYWORD = 'kredit motor Honda Bandung';
 export const DEFAULT_SEO_KEYWORDS = 'dealer motor Honda Bandung, harga motor Honda Bandung, kredit motor Honda Bandung, simulasi kredit Honda, promo motor Honda Bandung, DP motor Honda, tenor motor Honda, Honda Beat Bandung, Honda Scoopy Bandung, Honda Vario Bandung, Honda PCX Bandung, Honda ADV Bandung, dealer Honda Bandung, Honda Wijaya Abadi Mulia Motor';
 export const DEFAULT_SEO_CANONICAL_URL = 'https://kreditmotorhonda.tech/';
 export const DEFAULT_SEO_ROBOTS = 'index, follow';

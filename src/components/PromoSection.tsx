@@ -4,6 +4,7 @@ import { Promo, DealerSettings } from '../types';
 import { DEFAULT_CATALOG_ANIMATION } from '../catalogAnimation';
 import { MAX_PROMO_IMAGES } from '../constants';
 import { createWhatsAppUrl } from '../utils/whatsapp';
+import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from '../utils/images';
 
 interface PromoImageCarouselProps {
   images: string[];
@@ -41,7 +42,9 @@ function PromoImageCarousel({ images, title, animation, isPaused, onOpen }: Prom
       >
         <img
           key={activeImage}
-          src={activeImage}
+          src={responsiveUploadImageUrl(activeImage, 960)}
+          srcSet={responsiveUploadImageSrcSet(activeImage, [320, 640, 960])}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 960px"
           alt={`${title} - foto ${activeIndex + 1}`}
           loading="lazy"
           data-catalog-animation={animation || DEFAULT_CATALOG_ANIMATION}
@@ -125,7 +128,16 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
                       {promo.discountValue && <small>{promo.discountValue}</small>}
                     </span>
                     <span className="showcase-promo-preview__image">
-                      {image && <img src={image} alt="" loading="lazy" />}
+                      {image && (
+                        <img
+                          src={responsiveUploadImageUrl(image, 480)}
+                          srcSet={responsiveUploadImageSrcSet(image, [320, 400, 480])}
+                          sizes="(max-width: 640px) 90vw, 30vw"
+                          alt={`Foto promo motor Honda: ${promo.title}`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
                     </span>
                   </a>
                 );

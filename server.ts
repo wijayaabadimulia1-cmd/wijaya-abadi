@@ -912,6 +912,9 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
         String(pageSettings.heroMainTitle || '').trim(),
         String(pageSettings.heroTitleHighlight || '').trim(),
       ].filter(Boolean).join(' ') || DEFAULT_SEO_TITLE.split(/[|–—]/)[0].trim());
+  const homepageSeoFallback = isHomepage && rootSeoProfile
+    ? `<p>${escape(rootSeoProfile.heroSubtitle)}</p><section><h2>${escape(rootSeoProfile.focusTitle)}</h2><p>${escape(rootSeoProfile.focusDescription)}</p><a href="${escape(rootSeoProfile.focusLinkHref)}">${escape(rootSeoProfile.focusLinkLabel)}</a></section>`
+    : '';
   const shouldAddH1Fallback = normalizedSeoPath === '/' || Boolean(page) || Boolean(hostPage) || Boolean(article);
   const htmlWithH1Fallback =
     shouldAddH1Fallback &&
@@ -919,7 +922,7 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     !/<h1\b/i.test(html)
       ? html.replace(
           '<div id="root"></div>',
-          '<div id="root"><main><h1>' + escape(fallbackHeading) + '</h1>' + articleVideoFallback + '</main></div>'
+          '<div id="root"><main><h1>' + escape(fallbackHeading) + '</h1>' + homepageSeoFallback + articleVideoFallback + '</main></div>'
         )
       : html;
 

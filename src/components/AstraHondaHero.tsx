@@ -5,6 +5,7 @@ import { getMotorOtrPrice } from '../services/fifPriceList';
 import { formatRupiah } from '../services/api';
 import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, normalizeFeaturedMotorRotationInterval } from '../constants';
 import { createWhatsAppUrl } from '../utils/whatsapp';
+import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from '../utils/images';
 
 interface AstraHondaHeroProps {
   settings: DealerSettings;
@@ -144,7 +145,7 @@ export function AstraHondaHero({
       <section id="home" className="wijaya-enerjik-hero">
         <div className="wijaya-enerjik-hero__image" aria-hidden="true">
           {heroSlides.map((image, index) => (
-            <img key={image} src={image} alt="" className={index === activeHeroSlide ? 'is-active' : ''} />
+            <img key={image} src={responsiveUploadImageUrl(image, 1280)} srcSet={responsiveUploadImageSrcSet(image, [640, 960, 1280])} sizes="100vw" alt="Pilihan motor Honda di dealer Bandung" loading={index === activeHeroSlide ? 'eager' : 'lazy'} fetchPriority={index === activeHeroSlide ? 'high' : 'auto'} decoding="async" className={index === activeHeroSlide ? 'is-active' : ''} />
           ))}
         </div>
         <div className="wijaya-enerjik-hero__shade" aria-hidden="true" />
@@ -220,7 +221,14 @@ export function AstraHondaHero({
     >
       {isWijayaSport && heroBackground && (
         <div className="wijaya-sport-hero__background" aria-hidden="true">
-          <img src={heroBackground} alt="" decoding="async" />
+          <img
+            src={responsiveUploadImageUrl(heroBackground, 1280)}
+            srcSet={responsiveUploadImageSrcSet(heroBackground, [640, 960, 1280])}
+            sizes="100vw"
+            alt="Latar pilihan motor Honda di Bandung"
+            fetchPriority="high"
+            decoding="async"
+          />
         </div>
       )}
       <div className="astra-honda-hero__inner">
@@ -265,7 +273,14 @@ export function AstraHondaHero({
           <span className="astra-honda-featured__ribbon">{featuredPromo?.badge || 'Pilihan Motor Honda'}</span>
           {motorImage ? (
             <div className="astra-honda-featured__image-wrap">
-              <img src={motorImage} alt={featuredMotor?.name || 'Motor Honda pilihan'} fetchPriority="high" decoding="async" />
+              <img
+                src={responsiveUploadImageUrl(motorImage, 960)}
+                srcSet={responsiveUploadImageSrcSet(motorImage, [320, 480, 640, 960])}
+                sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 900px) 42vw, 460px"
+                alt={featuredMotor?.name || 'Motor Honda pilihan'}
+                fetchPriority="high"
+                decoding="async"
+              />
             </div>
           ) : (
             <div className="astra-honda-featured__image-wrap astra-honda-featured__empty">

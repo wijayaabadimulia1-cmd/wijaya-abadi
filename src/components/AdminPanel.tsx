@@ -49,7 +49,7 @@ import {
   MIN_FEATURED_MOTOR_ROTATION_INTERVAL,
   normalizeFeaturedMotorRotationInterval,
 } from '../constants';
-import { DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_FOCUS_KEYWORD, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_SPORT_COLOR_PALETTES } from '../constants';
+import { DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_FOCUS_KEYWORD, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_SPORT_COLOR_PALETTES } from '../constants';
 import {
   CATALOG_ANIMATION_OPTIONS,
   DEFAULT_CATALOG_ANIMATION,
@@ -1195,11 +1195,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
       ];
   const currentTemplate = activeTemplate || visibleTemplateOptions[0];
 
-  const seoTitle = settings?.seoTitle || DEFAULT_SEO_TITLE;
-  const seoDescription = normalizeSeoDescription(settings?.seoDescription || DEFAULT_SEO_DESCRIPTION);
-  const seoFocusKeyword = settings?.seoFocusKeyword || DEFAULT_SEO_FOCUS_KEYWORD;
-  const seoKeywords = settings?.seoKeywords || DEFAULT_SEO_KEYWORDS;
-  const seoCanonicalUrl = settings?.seoCanonicalUrl || DEFAULT_SEO_CANONICAL_URL;
+  const activeSeoProfile = getSeoDomainHomeProfile(window.location.hostname);
+  const seoTitle = settings?.seoTitle || activeSeoProfile?.title || DEFAULT_SEO_TITLE;
+  const seoDescription = normalizeSeoDescription(settings?.seoDescription || activeSeoProfile?.description || DEFAULT_SEO_DESCRIPTION);
+  const seoFocusKeyword = settings?.seoFocusKeyword || activeSeoProfile?.focusKeyword || DEFAULT_SEO_FOCUS_KEYWORD;
+  const seoKeywords = settings?.seoKeywords || activeSeoProfile?.keywords || DEFAULT_SEO_KEYWORDS;
+  const seoCanonicalUrl = settings?.seoCanonicalUrl || getAdminCanonicalUrl() || DEFAULT_SEO_CANONICAL_URL;
   const seoRobots = settings?.seoRobots || DEFAULT_SEO_ROBOTS;
   const focusKeywordMatch = matchFocusKeyword(seoFocusKeyword, seoTitle, seoDescription);
   const focusKeywordInMetadata = focusKeywordMatch.passed;

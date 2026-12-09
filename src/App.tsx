@@ -19,6 +19,7 @@ import { WijayaSportCreditGuide } from './components/WijayaSportCreditGuide';
 import { DEFAULT_CATALOG_ANIMATION, DEFAULT_CATALOG_ANIMATION_SPEED } from './catalogAnimation';
 import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_ENERJIK_COLOR_PALETTES, WIJAYA_SPORT_COLOR_PALETTES } from './constants';
 import { createWhatsAppUrl, trackWhatsAppClick } from './utils/whatsapp';
+import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from './utils/images';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './utils/seoPosts';
 
 const AdminPanel = lazy(() => import('./components/AdminPanel').then(({ AdminPanel: panel }) => ({ default: panel })));
@@ -1369,7 +1370,16 @@ export default function App() {
                 {motors.slice(0, 5).map((motor) => (
                   <a key={motor.id} href="#katalog" className="wijaya-enerjik-showcase__motor">
                     <span className="wijaya-enerjik-showcase__image">
-                      {motor.image && <img src={motor.image} alt={motor.name} loading="lazy" />}
+                      {motor.image && (
+                        <img
+                          src={responsiveUploadImageUrl(motor.image, 320)}
+                          srcSet={responsiveUploadImageSrcSet(motor.image, [160, 320, 480])}
+                          sizes="(max-width: 680px) 40vw, 220px"
+                          alt={motor.name}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
                     </span>
                     <strong>{motor.name}</strong>
                     <small>{motor.category}</small>
@@ -1383,7 +1393,7 @@ export default function App() {
               <a
                 href="#promo"
                 className="wijaya-enerjik-promo-banner"
-                style={promos[0].images?.[0] ? { '--enerjik-promo-image': `url("${promos[0].images[0].replace(/"/g, '')}")` } as React.CSSProperties : undefined}
+                style={promos[0].images?.[0] ? { '--enerjik-promo-image': `url("${responsiveUploadImageUrl(promos[0].images[0], 960).replace(/"/g, '')}")` } as React.CSSProperties : undefined}
               >
                 <span className="wijaya-enerjik-promo-banner__copy">
                   <small>{promos[0].badge || 'PROMO HONDA'}</small>
@@ -1438,7 +1448,16 @@ export default function App() {
                   <div className="wijaya-meriah-category-grid">
                     {meriahCategoryPreviews.map((category) => (
                       <a key={category.id} href="#katalog" className="wijaya-meriah-category">
-                        {category.image && <img src={category.image} alt={`Kategori Motor Honda ${category.name}`} loading="lazy" />}
+                        {category.image && (
+                          <img
+                            src={responsiveUploadImageUrl(category.image, 320)}
+                            srcSet={responsiveUploadImageSrcSet(category.image, [160, 320, 480])}
+                            sizes="(max-width: 680px) 40vw, 220px"
+                            alt={`Kategori Motor Honda ${category.name}`}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        )}
                         <span>{category.name}</span>
                       </a>
                     ))}
@@ -1446,7 +1465,16 @@ export default function App() {
                 </div>
                 {promos[0] && (
                   <a href="#promo" className="wijaya-meriah-featured-promo">
-                    {promos[0].images?.[0] && <img src={promos[0].images[0]} alt={promos[0].title || 'Promo motor Honda'} loading="lazy" />}
+                    {promos[0].images?.[0] && (
+                      <img
+                        src={responsiveUploadImageUrl(promos[0].images[0], 640)}
+                        srcSet={responsiveUploadImageSrcSet(promos[0].images[0], [320, 480, 640])}
+                        sizes="(max-width: 680px) 90vw, 320px"
+                        alt={`Promo motor Honda: ${promos[0].title || 'penawaran terbaru'}`}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                     <span>{promos[0].title}</span>
                   </a>
                 )}
