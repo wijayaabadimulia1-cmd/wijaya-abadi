@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { MAX_HERO_IMAGES } from '../constants';
 import { FIF_DP_PERCENTAGES } from '../services/fifPriceList';
+import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from '../utils/images';
 import { filterCatalogMotors } from './CatalogSection';
 
 test('new dp percentages and hero upload limit are configured', () => {
@@ -54,4 +55,23 @@ test('default catalog order follows admin configuration and leaves new motors at
   const filtered = filterCatalogMotors(motors, 'Semua', '', 'default', ['motor-3', 'motor-1', 'deleted-motor']);
 
   assert.deepEqual(filtered.map((motor) => motor.id), ['motor-3', 'motor-1', 'motor-2']);
+});
+
+test('responsive upload URLs optimize relative and first-party absolute upload paths', () => {
+  assert.equal(responsiveUploadImageUrl('/uploads/motor.jpg', 640), '/media/motor.jpg?width=640');
+  assert.equal(
+    responsiveUploadImageUrl('https://kreditmotorhonda.tech/uploads/motor.jpg?version=1', 640),
+    '/media/motor.jpg?width=640',
+  );
+  assert.equal(
+    responsiveUploadImageSrcSet('https://solusikreditmotor.cloud/uploads/motor.png', [320, 640]),
+    '/media/motor.png?width=320 320w, /media/motor.png?width=640 640w',
+  );
+});
+
+test('responsive upload URLs leave external and unsupported paths unchanged', () => {
+  const externalImage = 'https://images.example.com/motor.jpg';
+  assert.equal(responsiveUploadImageUrl(externalImage, 640), externalImage);
+  assert.equal(responsiveUploadImageSrcSet(externalImage, [320, 640]), undefined);
+  assert.equal(responsiveUploadImageUrl('/uploads/nested/motor.jpg', 640), '/uploads/nested/motor.jpg');
 });

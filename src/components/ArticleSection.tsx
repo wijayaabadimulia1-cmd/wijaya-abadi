@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock3, 
 import type { Article } from '../types';
 import { DEFAULT_CATALOG_ANIMATION, DEFAULT_CATALOG_ANIMATION_SPEED } from '../catalogAnimation';
 import { getYouTubeEmbedUrl, isHttpUrl } from '../utils/articleVideo';
+import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from '../utils/images';
 
 interface ArticleSectionProps {
   articles: Article[];
@@ -191,7 +192,7 @@ export function ArticleSection({ articles, whatsappNumber = '' }: ArticleSection
                 <article id={`artikel-${article.slug}`} key={article.id} className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-[0_8px_30px_rgba(41,37,36,0.045)] transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_48px_rgba(41,37,36,0.10)]">
                     {coverImage ? (
                       <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
-                        <img src={coverImage} alt={article.title} loading="lazy" decoding="async" className="catalog-photo-animation block h-full w-full object-cover transition duration-700 group-hover:scale-105" data-catalog-animation={article.animation || DEFAULT_CATALOG_ANIMATION} style={getImageStyle(article)} />
+                        <img src={responsiveUploadImageUrl(coverImage, 640)} srcSet={responsiveUploadImageSrcSet(coverImage, [320, 480, 640])} sizes="(max-width: 640px) 100vw, 33vw" alt={article.title} loading="lazy" decoding="async" className="catalog-photo-animation block h-full w-full object-cover transition duration-700 group-hover:scale-105" data-catalog-animation={article.animation || DEFAULT_CATALOG_ANIMATION} style={getImageStyle(article)} />
                         <div className="absolute inset-0 bg-gradient-to-t from-stone-950/35 via-transparent to-stone-950/10" aria-hidden="true" />
                         {article.category && <span className="absolute left-4 top-4 max-w-[calc(100%-5rem)] truncate rounded-full border border-white/30 bg-stone-950/55 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-sm backdrop-blur-md">{article.category}</span>}
                       </div>

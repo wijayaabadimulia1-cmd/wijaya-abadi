@@ -1920,7 +1920,7 @@ function publicSeoPage(page: any) {
 }
 
 function publicSettings(settings: any = {}) {
-  const { ownerDashboard: _ownerDashboard, ...publicValues } = settings;
+  const { ownerDashboard: _ownerDashboard, email: _email, ...publicValues } = settings;
   return {
     ...publicValues,
     seoPages: (Array.isArray(settings.seoPages) ? settings.seoPages : [])
@@ -2930,10 +2930,22 @@ async function startServer() {
   app.use(compression());
   app.use(express.json({ limit: '100mb' }));
   app.use(express.urlencoded({ extended: true, limit: '20mb' }));
+  const canonicalHosts: Record<string, string> = {
+    'www.kreditmotorhonda.tech': 'kreditmotorhonda.tech',
+    'www.kreditmotorhonda.id': 'kreditmotorhonda.id',
+    'www.solusikreditmotor.cloud': 'solusikreditmotor.cloud',
+  };
   app.use((req, res, next) => {
-    if (req.hostname.toLowerCase() === 'www.kreditmotorhonda.tech') {
-      return res.redirect(301, `https://kreditmotorhonda.tech${req.originalUrl}`);
+    const forwardedProto = String(req.get('x-forwarded-proto') || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+    if (req.secure || forwardedProto === 'https') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     }
+
+    const canonicalHost = canonicalHosts[req.hostname.toLowerCase()];
+    if (canonicalHost) return res.redirect(301, `https://${canonicalHost}${req.originalUrl}`);
     next();
   });
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, Phone, Mail, Clock, MessageSquare, Bike, ArrowUp, Facebook, Instagram, Linkedin, Music2, Youtube } from 'lucide-react';
+import { MapPin, Phone, Clock, MessageSquare, Bike, ArrowUp, Facebook, Instagram, Linkedin, Music2, Youtube } from 'lucide-react';
 import { DealerSettings } from '../types';
 import { createWhatsAppUrl, normalizeWhatsAppNumber } from '../utils/whatsapp';
 
@@ -104,11 +104,6 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ settings }) => {
                 <div className="flex items-center gap-3">
                   <Phone className="w-5 h-5 text-red-500 shrink-0" />
                   <span className="text-zinc-200">{settings.phone || '+62 821-2935-8899'}</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Mail className="w-5 h-5 text-red-500 shrink-0" />
-                  <span className="text-zinc-200">{settings.email || 'wijayaabadimulia1@gmail.com'}</span>
                 </div>
 
                 <div className="flex items-center gap-3">

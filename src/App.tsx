@@ -53,7 +53,7 @@ export default function App() {
     tagline: 'Partner Terpercaya Berkendara Anda',
     phone: '6282129358899',
     address: 'Jl. Gegerkalong Hilir No.68, Gegerkalong, Kec. Sukasari, Kota Bandung, Jawa Barat 40152',
-    email: 'wijayaabadimulia1@gmail.com',
+    email: '',
     workingHours: 'Senin - Sabtu: 08.00 - 17.00 WIB',
     logo: '/uploads/logo.jpeg',
     heroImage: '/uploads/hero.jpeg',
@@ -959,7 +959,7 @@ export default function App() {
     '--custom-text': activePalette.textColor || undefined,
     '--custom-muted': activePalette.mutedColor || undefined,
     '--theme-background-image': customization.themeBackgroundImage
-      ? `url("${customization.themeBackgroundImage.replace(/"/g, '\\"')}")`
+      ? `url("${responsiveUploadImageUrl(customization.themeBackgroundImage, 1280).replace(/"/g, '\\"')}")`
       : undefined,
     '--theme-background-position': customization.themeBackgroundPosition
       ? `${Math.max(0, Math.min(100, customization.themeBackgroundPosition.x))}% ${Math.max(0, Math.min(100, customization.themeBackgroundPosition.y))}%`
