@@ -542,6 +542,13 @@ function createPublicInitialData(db: any, hostname?: string) {
   };
 }
 
+function requiresSharedCatalogApi(hostname: string) {
+  if (process.env.NODE_ENV !== 'production') return false;
+  const rawHost = String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (rawHost === 'localhost' || rawHost === '::1' || rawHost.startsWith('127.')) return false;
+  return normalizeAdminHost(rawHost) !== 'kreditmotorhonda.tech';
+}
+
 function sendProductionPage(
   req: express.Request,
   res: express.Response,
@@ -573,7 +580,7 @@ function sendProductionPage(
 
 async function createSsrInitialData(db: any, hostname?: string) {
   if (!CATALOG_API_URL) {
-    if (process.env.NODE_ENV === 'production' && normalizeAdminHost(hostname || '') !== 'kreditmotorhonda.tech') {
+    if (requiresSharedCatalogApi(hostname || '')) {
       throw Object.assign(new Error('CATALOG_API_URL wajib dikonfigurasi untuk website katalog konsumen.'), { status: 503 });
     }
     return createPublicInitialData(readCatalogDb(), hostname);
@@ -2987,7 +2994,7 @@ async function startServer() {
   app.use((req, res, next) => {
     if (!isSharedCatalogRequest(req)) return next();
     if (!CATALOG_API_URL) {
-      if (process.env.NODE_ENV === 'production' && normalizeAdminHost(req.hostname) !== 'kreditmotorhonda.tech') {
+      if (requiresSharedCatalogApi(req.hostname)) {
         return res.status(503).json({ error: 'API katalog pusat belum dikonfigurasi untuk website ini.' });
       }
       return next();
