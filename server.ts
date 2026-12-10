@@ -18,6 +18,7 @@ import { DEFAULT_CATALOG_ANIMATION, isCatalogAnimation, normalizeCatalogAnimatio
 import { getYouTubeVideoId, isHttpUrl } from './src/utils/articleVideo';
 import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
 import { fitSeoDescription, fitSeoTitle } from './src/utils/seoMetadata';
+import { shouldIncludeProductSchema } from './src/utils/productSchemaVisibility';
 import { getSitePromos, setSitePromos } from './src/utils/sitePromos';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './src/utils/seoPosts';
 import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from './src/utils/images';
@@ -2130,7 +2131,7 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
   );
   const whatsappUrl = `https://wa.me/${phone}?text=${whatsappText}`;
   const seoTitle = fitSeoTitle(`${name} Bandung | Harga & Kredit Honda`);
-  const productSchema = productImage && price > 0 ? {
+  const productSchema = shouldIncludeProductSchema(hostname) && productImage && price > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name,
