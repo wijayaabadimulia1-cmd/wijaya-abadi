@@ -66,7 +66,7 @@ Sebelum mengubah route Nginx atau me-reload PM2:
 2. Salin database situs utama ke `/var/lib/honda-wijaya-abadi/data/db.json`.
 3. Salin database situs `wijaya` ke `/var/lib/honda-wijaya-abadi/sites/wijaya/data/db.json`.
 4. Salin database `solusikreditmotor.cloud` ke `/var/lib/honda-wijaya-abadi/sites/solusi/data/db.json`.
-5. Salin database `kreditmotorhonda.id` ke `/var/lib/honda-wijaya-abadi/sites/id/data/db.json`.
+5. Salin database `kreditmotorhonda.id` ke `/var/lib/honda-wijaya-abadi/sites/kreditmotorhonda-id/data/db.json`.
 6. Salin semua folder uploads lama ke `/var/lib/honda-wijaya-abadi/uploads/` tanpa menimpa nama file yang sudah ada.
 
 Jangan gunakan satu `db.json` untuk semua situs: file per situs tetap menyimpan tema, promo, identitas, prospek, dan analitik masing-masing. Semua proses memakai `OWNER_ANALYTICS_ROOT_DIR=/var/lib/honda-wijaya-abadi` agar Dashboard Owner dapat menemukan database lintas situs.
@@ -107,18 +107,18 @@ sudo mkdir -p /var/lib/honda-wijaya-abadi/data \
     /var/lib/honda-wijaya-abadi/uploads \
     /var/lib/honda-wijaya-abadi/sites/wijaya/data \
     /var/lib/honda-wijaya-abadi/sites/solusi/data \
-    /var/lib/honda-wijaya-abadi/sites/id/data
+    /var/lib/honda-wijaya-abadi/sites/kreditmotorhonda-id/data
 sudo chown -R "$USER:$USER" /var/lib/honda-wijaya-abadi
 test -s /var/lib/honda-wijaya-abadi/data/db.json
 test -s /var/lib/honda-wijaya-abadi/sites/wijaya/data/db.json
 test -s /var/lib/honda-wijaya-abadi/sites/solusi/data/db.json
-test -s /var/lib/honda-wijaya-abadi/sites/id/data/db.json
+test -s /var/lib/honda-wijaya-abadi/sites/kreditmotorhonda-id/data/db.json
 pm2 startOrReload ecosystem.config.cjs --update-env
 pm2 save
 pm2 status
 ```
 
-Proses `honda-wijaya-abadi` (3000) memiliki API katalog; `wijaya-kreditmotor` (3001), `solusi-kreditmotor` (3002), dan `kreditmotorhonda-id` (3003) mem-proxy operasi katalog melalui `http://127.0.0.1:3000` agar komunikasi tetap di loopback VPS. Tiap situs memiliki database admin dan pengaturan sendiri. Semua proses memakai satu `UPLOADS_DIR` dan root analytics bersama.
+Proses `honda-wijaya-abadi` (3000) memiliki API katalog; `wijaya-kreditmotor` (3001), `solusi-kreditmotor` (3002), dan `kreditmotorhonda-id` (3003) mem-proxy operasi katalog melalui `http://127.0.0.1:3000` agar komunikasi tetap di loopback VPS. Rendering halaman, halaman produk, dan sitemap situs konsumen juga mengambil motor serta price list FIF dari API tersebut; jika API tidak tersedia atau `CATALOG_API_URL` tidak dikonfigurasi, request gagal dengan 503 dan tidak memakai katalog lokal yang mungkin usang. Database tiap situs tetap menyimpan pengaturan, konten, leads, dan administrasinya sendiri. Semua proses memakai satu `UPLOADS_DIR` dan root analytics bersama.
 
 ## 8. Konfigurasi Nginx
 

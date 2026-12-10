@@ -509,7 +509,7 @@ function replaceFirstJsonLdScript(html: string, replaceJson: (jsonText: string) 
 function createPublicInitialData(db: any, hostname?: string) {
   const hostPage = hostname ? getSeoPageForHost(db.settings || {}, hostname) : undefined;
   const siteArticles = getSiteArticles(readSiteDb(), hostname || '');
-  const canonicalHost = normalizeAdminHost(new URL(getSiteOrigin(db.settings || {})).hostname);
+  const canonicalHost = normalizeAdminHost(new URL(getSiteOrigin(db.settings || {}, hostname)).hostname);
   const testimonials = (Array.isArray(db.testimonials) ? db.testimonials : [])
     .filter((item: any) => item.approved !== false)
     .map((item: any) => ({
@@ -562,19 +562,22 @@ function sendProductionPage(
     res.set('Cache-Control', 'no-cache');
     res.type('html').send(renderSeoMetadata(indexHtml, pageDb.settings || {}, req.path, pageInitialData, req.hostname));
   } catch (error) {
-    console.error('SEO page rendering failed; serving the client-rendered app shell.', {
+    console.error('SEO page rendering failed.', {
       host: req.hostname,
       url: req.originalUrl,
       error,
     });
-    res.set('Cache-Control', 'no-cache');
-    res.set('X-SEO-Render-Fallback', 'client');
-    res.type('html').send(indexHtml);
+    return res.status(500).type('text/plain').send('Halaman gagal dirender.');
   }
 }
 
 async function createSsrInitialData(db: any, hostname?: string) {
-  if (!CATALOG_API_URL) return createPublicInitialData(readCatalogDb(), hostname);
+  if (!CATALOG_API_URL) {
+    if (process.env.NODE_ENV === 'production' && normalizeAdminHost(hostname || '') !== 'kreditmotorhonda.tech') {
+      throw Object.assign(new Error('CATALOG_API_URL wajib dikonfigurasi untuk website katalog konsumen.'), { status: 503 });
+    }
+    return createPublicInitialData(readCatalogDb(), hostname);
+  }
 
   const catalogApiUrl = CATALOG_API_URL;
   const options = { cache: 'no-store' as RequestCache, signal: AbortSignal.timeout(5000) };
@@ -585,16 +588,22 @@ async function createSsrInitialData(db: any, hostname?: string) {
       fetch(`${catalogApiUrl}/api/fif-price-list`, options),
     ]);
     if (!motorsResponse.ok) throw new Error(`Catalog API returned HTTP ${motorsResponse.status}`);
+    if (!priceListResponse.ok) throw new Error(`FIF price-list API returned HTTP ${priceListResponse.status}`);
 
     const motors = await motorsResponse.json();
     if (!Array.isArray(motors)) throw new Error('Catalog API returned invalid motor data');
 
+    const fifPriceList = await priceListResponse.json();
+    if (!fifPriceList || typeof fifPriceList !== 'object' || Array.isArray(fifPriceList)) {
+      throw new Error('Catalog API returned invalid FIF price-list data');
+    }
+
     const catalogDb = { ...db, motors };
-    if (priceListResponse.ok) catalogDb.fifPriceList = await priceListResponse.json();
+    catalogDb.fifPriceList = fifPriceList;
     return createPublicInitialData(catalogDb, hostname);
   } catch (error) {
     console.error('Shared catalog SSR fetch failed:', error);
-    return createPublicInitialData(readCatalogDb(), hostname);
+    throw Object.assign(new Error('Katalog bersama sementara tidak tersedia.'), { status: 503 });
   }
 }
 
@@ -2964,12 +2973,25 @@ async function startServer() {
     }
 
     const canonicalHost = canonicalHosts[req.hostname.toLowerCase()];
-    if (canonicalHost) return res.redirect(301, `https://${canonicalHost}${req.originalUrl}`);
+    const indexPageMatch = req.path.match(/^(.*\/)index\.html$/i);
+    if (canonicalHost || indexPageMatch) {
+      const targetHost = canonicalHost || normalizeAdminHost(req.hostname);
+      const targetPath = indexPageMatch ? indexPageMatch[1] || '/' : req.path;
+      const queryStart = req.originalUrl.indexOf('?');
+      const query = queryStart >= 0 ? req.originalUrl.slice(queryStart) : '';
+      return res.redirect(301, `https://${targetHost}${targetPath}${query}`);
+    }
     next();
   });
 
   app.use((req, res, next) => {
-    if (!CATALOG_API_URL || !isSharedCatalogRequest(req)) return next();
+    if (!isSharedCatalogRequest(req)) return next();
+    if (!CATALOG_API_URL) {
+      if (process.env.NODE_ENV === 'production' && normalizeAdminHost(req.hostname) !== 'kreditmotorhonda.tech') {
+        return res.status(503).json({ error: 'API katalog pusat belum dikonfigurasi untuk website ini.' });
+      }
+      return next();
+    }
     const requestPath = req.originalUrl.split('?')[0];
     const needsAdmin = !['GET', 'HEAD'].includes(req.method)
       || requestPath === '/api/motors/export.xlsx'
@@ -5816,18 +5838,24 @@ async function startServer() {
       .send(robots);
   });
 
-  app.get('/motor/:slug', (req, res) => {
-    const db = readDb();
-    const productPage = getSeoMotorPages(db).find((page) => page.slug === req.params.slug);
-    if (!productPage) {
-      const notFoundPath = path.join(process.cwd(), process.env.NODE_ENV === 'production' ? 'dist' : 'public', '404.html');
-      return res.status(404).type('html').send(fs.readFileSync(notFoundPath, 'utf-8'));
-    }
+  app.get('/motor/:slug', async (req, res, next) => {
+    try {
+      const db = readDb();
+      const initialData = await createSsrInitialData(db, req.hostname);
+      const productPage = getSeoMotorPages({ ...db, motors: initialData.motors })
+        .find((page) => page.slug === req.params.slug);
+      if (!productPage) {
+        const notFoundPath = path.join(process.cwd(), process.env.NODE_ENV === 'production' ? 'dist' : 'public', '404.html');
+        return res.status(404).type('html').send(fs.readFileSync(notFoundPath, 'utf-8'));
+      }
 
-    res.set('Cache-Control', 'public, max-age=300');
-    const hostPage = getSeoPageForHost(db.settings || {}, req.hostname);
-    const hostSettings = hostPage ? getSettingsForSeoPage(db.settings || {}, hostPage) : db.settings || {};
-    return res.type('html').send(renderMotorSeoPage(productPage.motor, productPage.slug, hostSettings, req.hostname));
+      res.set('Cache-Control', 'public, max-age=300');
+      const hostPage = getSeoPageForHost(db.settings || {}, req.hostname);
+      const hostSettings = hostPage ? getSettingsForSeoPage(db.settings || {}, hostPage) : db.settings || {};
+      return res.type('html').send(renderMotorSeoPage(productPage.motor, productPage.slug, hostSettings, req.hostname));
+    } catch (error) {
+      return next(error);
+    }
   });
 
   // Vite middleware in dev or static files in production
@@ -5934,11 +5962,13 @@ async function startServer() {
       }
       return next();
     });
-    app.get(seoLandingRoutes, (req, res, next) => {
+    app.get(seoLandingRoutes, async (req, res, next) => {
       try {
-        return sendProductionPage(req, res, indexHtml);
+        const db = readDb();
+        const initialData = await createSsrInitialData(db, req.hostname);
+        return sendProductionPage(req, res, indexHtml, db, initialData);
       } catch (error) {
-        next(error);
+        return next(error);
       }
     });
     app.use('/.well-known', express.static(path.join(distPath, '.well-known'), {
@@ -5946,13 +5976,13 @@ async function startServer() {
       index: false,
     }));
     app.use(staticFiles);
-    app.get('*', (req, res, next) => {
+    app.get('*', async (req, res, next) => {
       if (path.extname(req.path)) return res.sendStatus(404);
       try {
         const db = readDb();
-        const initialData = createPublicInitialData(db, req.hostname);
+        const siteInitialData = createPublicInitialData(db, req.hostname);
         const articlePath = req.path.match(/^\/artikel\/([^/]+)\/?$/);
-        if (articlePath && !initialData.articles.some((item: any) => item.slug === articlePath[1] && item.published === true)) {
+        if (articlePath && !siteInitialData.articles.some((item: any) => item.slug === articlePath[1] && item.published === true)) {
           return res.status(404).type('html').send(notFoundHtml);
         }
 
@@ -5980,25 +6010,20 @@ async function startServer() {
             '/dashboard',
           ]);
           const isPublishedArticle = articlePath
-            && initialData.articles.some((item: any) => item.slug === articlePath[1] && item.published === true);
+            && siteInitialData.articles.some((item: any) => item.slug === articlePath[1] && item.published === true);
           if (!knownLandingPaths.has(normalizedPath) && !isPublishedArticle) {
             return res.status(404).type('html').send(notFoundHtml);
           }
         }
+        const initialData = await createSsrInitialData(db, req.hostname);
         return sendProductionPage(req, res, indexHtml, db, initialData);
       } catch (error) {
-        console.error('Public page routing failed; serving the client-rendered app shell.', {
+        console.error('Public page routing failed.', {
           host: req.hostname,
           url: req.originalUrl,
           error,
         });
-        try {
-          res.set('Cache-Control', 'no-cache');
-          res.set('X-SEO-Render-Fallback', 'client');
-          res.type('html').send(indexHtml);
-        } catch (fallbackError) {
-          next(fallbackError);
-        }
+        return next(error);
       }
     });
   }
