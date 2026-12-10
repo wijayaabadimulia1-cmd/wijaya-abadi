@@ -14,4 +14,4 @@ Disallow: /api/
 Disallow: /tmp
 Disallow: /tmp/
 
-Sitemap: https://kreditmotorhonda.tech/sitemap.xml
+Sitemap: https://kreditmotorhonda.id/sitemap.xml
