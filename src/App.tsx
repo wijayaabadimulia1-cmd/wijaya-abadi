@@ -73,7 +73,7 @@ export default function App() {
     catalogAnimationSpeed: DEFAULT_CATALOG_ANIMATION_SPEED,
     featuredMotorRotationInterval: DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL,
     ...initialSettings,
-    websiteTemplate: initialSettings?.websiteTemplate || 'wijaya-enerjik',
+    websiteTemplate: initialSettings?.websiteTemplate || 'wijaya-abadi-modern',
     customization: {
       primaryColor: '#e60012',
       accentColor: '#ff2638',
@@ -710,11 +710,12 @@ export default function App() {
 
   const templateClass = `website-template-${settings.websiteTemplate || 'classic'}`;
   const isWijayaEnerjik = settings.websiteTemplate === 'wijaya-enerjik';
+  const isWijayaAbadiModern = settings.websiteTemplate === 'wijaya-abadi-modern';
   const isWijayaSport = settings.websiteTemplate === 'wijaya-sport';
   const isTokyoRacingEdition = settings.websiteTemplate === 'honda-tokyo-racing-edition';
   const isNovemberEdition = settings.websiteTemplate === 'astra-honda-november-edition';
   const isElectricFlameEdition = settings.websiteTemplate === 'astra-honda-electric-flame-edition';
-  const usesAstraHondaHero = settings.websiteTemplate === 'astra-honda-red-white' || isWijayaEnerjik || isWijayaSport || isTokyoRacingEdition || isNovemberEdition || isElectricFlameEdition;
+  const usesAstraHondaHero = settings.websiteTemplate === 'astra-honda-red-white' || isWijayaEnerjik || isWijayaSport || isWijayaAbadiModern || isTokyoRacingEdition || isNovemberEdition || isElectricFlameEdition;
   const campaignHeroContent = isWijayaSport ? {
     badge: settings.heroBadge || 'KREDIT MOTOR HONDA • BANDUNG',
     headline: settings.heroMainTitle || 'Kredit Motor Honda',
@@ -725,6 +726,11 @@ export default function App() {
     headline: settings.heroMainTitle || 'Satu Klik Dapat',
     highlight: settings.heroTitleHighlight || 'Sepeda Motor Impian!',
     subtitle: settings.heroSubtitle || 'Bersama Honda Wijaya Abadi, wujudkan impian Anda memiliki motor Honda dengan mudah dan cepat.',
+  } : isWijayaAbadiModern ? {
+    badge: settings.heroBadge || 'DEALER HONDA RESMI • BANDUNG',
+    headline: settings.heroMainTitle || 'Temukan Motor Honda',
+    highlight: settings.heroTitleHighlight || 'Pilihan Anda',
+    subtitle: settings.heroSubtitle || 'Katalog lengkap, harga transparan, promo terkini, dan simulasi kredit mudah untuk pembelian motor Honda di Bandung dan sekitarnya.',
   } : isTokyoRacingEdition ? {
     badge: settings.heroBadge || 'TOKYO RACING & STREETWEAR CREDIT 2026',
     headline: settings.heroMainTitle || 'STREET RIDE.',
@@ -1520,6 +1526,24 @@ export default function App() {
                 <div key={stat.label} className="flex flex-col items-center justify-center text-center">
                   <span className="text-2xl font-black sm:text-3xl">{stat.value}</span>
                   <span className="mt-1 text-xs font-semibold uppercase">{stat.label}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {isWijayaAbadiModern && (
+          <section className="wijaya-modern-stats" aria-label="Statistik layanan Honda Wijaya Abadi">
+            <div className="wijaya-modern-stats__grid">
+              {[
+                { value: '500+', label: 'Pilihan Unit & Stok' },
+                { value: '10+', label: 'Tahun Pengalaman' },
+                { value: '100%', label: 'Layanan AHASS' },
+                { value: '24/7', label: 'Respons WhatsApp' },
+              ].map((stat) => (
+                <div key={stat.label} className="wijaya-modern-stat">
+                  <strong>{stat.value}</strong>
+                  <span>{stat.label}</span>
                 </div>
               ))}
             </div>

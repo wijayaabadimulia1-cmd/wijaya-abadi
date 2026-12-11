@@ -182,8 +182,6 @@ const CatalogMotorImage: React.FC<CatalogMotorImageProps> = ({
   );
 };
 
-const INITIAL_CATALOG_BATCH_SIZE = 6;
-
 export const CatalogSection: React.FC<CatalogSectionProps> = ({
   motors,
   priceList,
@@ -198,7 +196,6 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   const [activeCategory, setActiveCategory] = useState<string>('Semua');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<CatalogSortBy>('default');
-  const [visibleMotorCount, setVisibleMotorCount] = useState(INITIAL_CATALOG_BATCH_SIZE);
   const [selectedGallery, setSelectedGallery] = useState<{ images: string[]; index: number; alt: string } | null>(null);
   const galleryTouchStartX = useRef<number | null>(null);
 
@@ -235,12 +232,6 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
     () => filterCatalogMotors(motors, activeCategory, searchQuery, sortBy, catalogOrder),
     [motors, activeCategory, searchQuery, sortBy, catalogOrder],
   );
-  const visibleMotors = filteredMotors.slice(0, visibleMotorCount);
-
-  useEffect(() => {
-    setVisibleMotorCount(INITIAL_CATALOG_BATCH_SIZE);
-  }, [activeCategory, catalogOrder, motors, searchQuery, sortBy]);
-
   useEffect(() => {
     const keyword = searchQuery.trim().replace(/\s+/g, ' ');
     if (keyword.length < 2) return;
@@ -374,7 +365,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {visibleMotors.map((motor, index) => {
+            {filteredMotors.map((motor, index) => {
               const selectedForCompare = isCompared(motor.id);
 
               return (
@@ -472,20 +463,6 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                 </div>
               );
             })}
-          </div>
-        )}
-        {filteredMotors.length > visibleMotors.length && (
-          <div className="mt-8 flex flex-col items-center gap-3">
-            <p className="text-center text-sm text-zinc-400">
-              Menampilkan {visibleMotors.length} dari {filteredMotors.length} motor
-            </p>
-            <button
-              type="button"
-              onClick={() => setVisibleMotorCount((count) => Math.min(count + INITIAL_CATALOG_BATCH_SIZE, filteredMotors.length))}
-              className="rounded-xl border border-red-500/40 bg-red-600/10 px-5 py-3 text-sm font-bold text-red-100 transition hover:bg-red-600/20"
-            >
-              Tampilkan motor berikutnya
-            </button>
           </div>
         )}
       </div>

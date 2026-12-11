@@ -1161,6 +1161,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
     { value: 'signature', label: 'Signature', accent: 'bg-gradient-to-r from-red-600 to-amber-500', description: 'Branding premium dengan sentuhan eksklusif dan elegan.' },
     { value: 'urban', label: 'Urban', accent: 'bg-gradient-to-r from-slate-700 to-zinc-900', description: 'Modern urban untuk tampilan dealer yang lebih fresh dan stylish.' },
     { value: 'mulia-cerah', label: 'Mulia Cerah', accent: 'bg-gradient-to-r from-blue-600 to-cyan-400', description: 'Tema otomotif modern dengan palette biru-cyan yang konsisten di mode terang dan gelap.' },
+    { value: 'wijaya-abadi-modern', label: 'Wijaya Abadi Modern', accent: 'bg-gradient-to-r from-red-700 via-red-500 to-zinc-900', description: 'Tema premium Honda dengan banner responsif, kartu motor konsisten, navigasi modern, dan CTA WhatsApp.' },
     { value: 'wijaya-enerjik', label: 'Wijaya Enerjik', accent: 'bg-gradient-to-r from-red-600 via-orange-500 to-amber-300', description: 'Tema utama Wijaya dengan gaya enerjik, aksen Honda merah, dan layout showroom modern.' },
     { value: 'wijaya-sport', label: 'Wijaya Sport', accent: 'bg-gradient-to-r from-red-600 via-zinc-900 to-lime-400', description: 'Showroom Honda bergaya sport dengan aksen racing, katalog, simulasi, dan CTA mobile.' },
     { value: 'honda-wijaya', label: 'Honda Wijaya', accent: 'bg-red-600', description: 'Showroom Honda dengan tampilan merah-putih yang tegas dan elegan.' },

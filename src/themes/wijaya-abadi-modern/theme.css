@@ -1,0 +1,370 @@
+.website-shell.website-template-wijaya-abadi-modern {
+  --site-bg: #f4f5f7;
+  --site-panel: #ffffff;
+  --site-card: #ffffff;
+  --site-text: #17191d;
+  --site-muted: #626a73;
+  --site-accent: #d71920;
+  --site-accent-soft: rgba(215, 25, 32, 0.1);
+  --site-border: #e4e7eb;
+  --custom-primary: #d71920;
+  --custom-secondary: #17191d;
+  --custom-accent: #ed2939;
+  --custom-bg: #f4f5f7;
+  --custom-panel: #ffffff;
+  --custom-card: #ffffff;
+  --custom-elevated: #ffffff;
+  --custom-border: #e4e7eb;
+  --custom-text: #17191d;
+  --custom-muted: #626a73;
+  background: #f4f5f7;
+  color: #17191d;
+}
+
+.website-shell.website-template-wijaya-abadi-modern.site-mode-dark {
+  --site-bg: #111317;
+  --site-panel: #181b20;
+  --site-card: #1d2127;
+  --site-text: #f6f7f8;
+  --site-muted: #bdc4cc;
+  --site-accent: #ff3948;
+  --site-accent-soft: rgba(255, 57, 72, 0.15);
+  --site-border: #343941;
+  --custom-primary: #ff3948;
+  --custom-secondary: #f6f7f8;
+  --custom-accent: #ff5a66;
+  --custom-bg: #111317;
+  --custom-panel: #181b20;
+  --custom-card: #1d2127;
+  --custom-elevated: #242931;
+  --custom-border: #343941;
+  --custom-text: #f6f7f8;
+  --custom-muted: #bdc4cc;
+  background: #111317;
+  color: #f6f7f8;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-topbar {
+  background: #17191d;
+  border-bottom: 3px solid #d71920;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-topbar__official {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #d71920;
+}
+
+.website-template-wijaya-abadi-modern .site-navbar {
+  min-height: 80px;
+  border-bottom: 1px solid var(--site-border);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 28px rgba(23, 25, 29, 0.06);
+  backdrop-filter: blur(18px);
+}
+
+.website-template-wijaya-abadi-modern.site-mode-dark .site-navbar {
+  background: rgba(17, 19, 23, 0.96);
+}
+
+.website-template-wijaya-abadi-modern .site-navbar nav a {
+  border-radius: 8px;
+  padding: 8px 6px;
+  font-weight: 700;
+}
+
+.website-template-wijaya-abadi-modern .site-navbar nav a:first-child {
+  color: #d71920;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-hero {
+  position: relative;
+  min-height: 580px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(215, 25, 32, 0.13), transparent 24%),
+    linear-gradient(135deg, #ffffff 0%, #f4f5f7 68%, #eceef1 100%);
+}
+
+.website-template-wijaya-abadi-modern.site-mode-dark .astra-honda-hero {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255, 57, 72, 0.16), transparent 24%),
+    linear-gradient(135deg, #15181d 0%, #111317 68%, #1b1f25 100%);
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-hero::after {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -180px;
+  bottom: -260px;
+  border: 80px solid rgba(215, 25, 32, 0.07);
+  border-radius: 50%;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-hero__inner {
+  width: min(100% - 48px, 1360px);
+  min-height: 580px;
+  margin: 0 auto;
+  gap: 40px;
+  position: relative;
+  z-index: 2;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-hero__copy {
+  max-width: 650px;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-hero__badge {
+  border: 1px solid rgba(215, 25, 32, 0.18);
+  background: rgba(215, 25, 32, 0.07);
+  color: #b5121b;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-hero__copy h1 {
+  color: #17191d;
+  font-size: clamp(42px, 5vw, 68px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.website-template-wijaya-abadi-modern.site-mode-dark .astra-honda-hero__copy h1 {
+  color: #f6f7f8;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-hero__copy h1 span {
+  color: #d71920;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-hero__description {
+  color: #626a73;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.website-template-wijaya-abadi-modern.site-mode-dark .astra-honda-hero__description {
+  color: #bdc4cc;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-button--primary,
+.website-template-wijaya-abadi-modern .astra-honda-featured__cta {
+  border: 0;
+  background: #d71920;
+  box-shadow: 0 14px 30px rgba(215, 25, 32, 0.22);
+  border-radius: 12px;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-button--outline {
+  border: 1px solid #d7dbe0;
+  background: #ffffff;
+  color: #17191d;
+  border-radius: 12px;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-featured {
+  border: 1px solid rgba(23, 25, 29, 0.08);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 24px 64px rgba(23, 25, 29, 0.13);
+  overflow: hidden;
+}
+
+.website-template-wijaya-abadi-modern.site-mode-dark .astra-honda-featured {
+  border-color: #343941;
+  background: #1d2127;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-featured__ribbon {
+  background: #d71920;
+  border-radius: 999px;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-featured__image-wrap {
+  height: 300px;
+  background: linear-gradient(145deg, #f7f8fa, #eceef1);
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-featured__details {
+  border-top: 1px solid #e7e9ec;
+  background: #ffffff;
+}
+
+.website-template-wijaya-abadi-modern.site-mode-dark .astra-honda-featured__details {
+  border-color: #343941;
+  background: #1d2127;
+}
+
+.website-template-wijaya-abadi-modern .astra-honda-featured__price strong {
+  color: #d71920;
+}
+
+.wijaya-modern-stats {
+  background: #17191d;
+  color: #ffffff;
+  border-top: 4px solid #d71920;
+}
+
+.wijaya-modern-stats__grid {
+  width: min(100% - 32px, 1360px);
+  min-height: 128px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+}
+
+.wijaya-modern-stat {
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+}
+
+.wijaya-modern-stat:last-child {
+  border-right: 0;
+}
+
+.wijaya-modern-stat strong {
+  color: #ff4a58;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1;
+}
+
+.wijaya-modern-stat span {
+  margin-top: 8px;
+  color: #dfe3e8;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.website-template-wijaya-abadi-modern #katalog,
+.website-template-wijaya-abadi-modern #promo,
+.website-template-wijaya-abadi-modern #simulasi,
+.website-template-wijaya-abadi-modern #manifesto,
+.website-template-wijaya-abadi-modern #testimoni,
+.website-template-wijaya-abadi-modern #artikel,
+.website-template-wijaya-abadi-modern #kontak {
+  scroll-margin-top: 104px;
+}
+
+.website-template-wijaya-abadi-modern .catalog-card {
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  box-shadow: 0 14px 38px rgba(23, 25, 29, 0.08);
+  overflow: hidden;
+}
+
+.website-template-wijaya-abadi-modern.site-mode-dark .catalog-card {
+  border-color: #343941;
+  background: #1d2127;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
+}
+
+.website-template-wijaya-abadi-modern .catalog-photo-frame {
+  background: linear-gradient(145deg, #f7f8fa, #eef0f3);
+}
+
+.website-template-wijaya-abadi-modern .catalog-cta-primary {
+  border-radius: 10px;
+  background: #d71920;
+  box-shadow: 0 12px 24px rgba(215, 25, 32, 0.18);
+}
+
+.website-template-wijaya-abadi-modern .floating-wa-button,
+.website-template-wijaya-abadi-modern [class*="floating"][class*="whatsapp"] {
+  border-radius: 999px;
+  box-shadow: 0 16px 36px rgba(22, 163, 74, 0.28);
+}
+
+@media (max-width: 1023px) {
+  .website-template-wijaya-abadi-modern .astra-honda-hero,
+  .website-template-wijaya-abadi-modern .astra-honda-hero__inner {
+    min-height: auto;
+  }
+
+  .website-template-wijaya-abadi-modern .astra-honda-hero__inner {
+    width: min(100% - 32px, 760px);
+    padding: 48px 0 44px;
+  }
+
+  .website-template-wijaya-abadi-modern .astra-honda-featured__image-wrap {
+    height: 280px;
+  }
+
+  .wijaya-modern-stats__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wijaya-modern-stat:nth-child(2) {
+    border-right: 0;
+  }
+
+  .wijaya-modern-stat {
+    min-height: 104px;
+  }
+}
+
+@media (max-width: 639px) {
+  .website-template-wijaya-abadi-modern .astra-honda-topbar__inner {
+    width: calc(100% - 24px);
+  }
+
+  .website-template-wijaya-abadi-modern .astra-honda-topbar__hours,
+  .website-template-wijaya-abadi-modern .astra-honda-topbar__official {
+    display: none;
+  }
+
+  .website-template-wijaya-abadi-modern .site-navbar {
+    min-height: 68px;
+  }
+
+  .website-template-wijaya-abadi-modern .astra-honda-hero__inner {
+    width: calc(100% - 28px);
+    padding: 36px 0;
+  }
+
+  .website-template-wijaya-abadi-modern .astra-honda-hero__copy h1 {
+    font-size: clamp(36px, 12vw, 52px);
+  }
+
+  .website-template-wijaya-abadi-modern .astra-honda-hero__description {
+    font-size: 14px;
+  }
+
+  .website-template-wijaya-abadi-modern .astra-honda-featured {
+    border-radius: 18px;
+  }
+
+  .website-template-wijaya-abadi-modern .astra-honda-featured__image-wrap {
+    height: 220px;
+  }
+
+  .wijaya-modern-stats__grid {
+    width: calc(100% - 24px);
+  }
+
+  .wijaya-modern-stat {
+    min-height: 92px;
+  }
+
+  .wijaya-modern-stat strong {
+    font-size: 24px;
+  }
+
+  .wijaya-modern-stat span {
+    max-width: 120px;
+    font-size: 10px;
+  }
+}

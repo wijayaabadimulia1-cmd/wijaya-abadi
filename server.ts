@@ -840,7 +840,8 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const googleTrackingScript = getGoogleTrackingScript(hostname);
   const initialSettings = JSON.stringify(publicSettings(pageSettings)).replace(/</g, '\\u003c');
   const initialPublicData = JSON.stringify(initialData).replace(/</g, '\\u003c');
-  const sportHeroBackground = pageSettings.websiteTemplate === 'wijaya-sport'
+  const heroTemplate = pageSettings.websiteTemplate;
+  const responsiveHeroBackground = heroTemplate === 'wijaya-sport' || heroTemplate === 'wijaya-abadi-modern'
     ? String(
         pageSettings.customization?.themeBackgroundImage
           || pageSettings.wijayaSportBackgroundImage
@@ -849,18 +850,18 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
           || '',
       ).trim()
     : '';
-  const sportHeroImageUrl = sportHeroBackground
-    ? responsiveUploadImageUrl(sportHeroBackground, 1280)
+  const responsiveHeroImageUrl = responsiveHeroBackground
+    ? responsiveUploadImageUrl(responsiveHeroBackground, 1280)
     : '';
-  const sportHeroImageSrcSet = sportHeroBackground
-    ? responsiveUploadImageSrcSet(sportHeroBackground, [640, 960, 1280])
+  const responsiveHeroImageSrcSet = responsiveHeroBackground
+    ? responsiveUploadImageSrcSet(responsiveHeroBackground, [640, 960, 1280])
     : undefined;
-  const sportHeroImagePreload = /^\/(?:media|images|uploads)\//.test(sportHeroImageUrl)
-    ? `<link rel="preload" as="image" href="${escape(sportHeroImageUrl)}"${sportHeroImageSrcSet ? ` imagesrcset="${escape(sportHeroImageSrcSet)}" imagesizes="100vw"` : ''} fetchpriority="high">`
+  const responsiveHeroImagePreload = /^\/(?:media|images|uploads)\//.test(responsiveHeroImageUrl)
+    ? `<link rel="preload" as="image" href="${escape(responsiveHeroImageUrl)}"${responsiveHeroImageSrcSet ? ` imagesrcset="${escape(responsiveHeroImageSrcSet)}" imagesizes="100vw"` : ''} fetchpriority="high">`
     : '';
   const heroImagePreload = pageSettings.websiteTemplate === 'wijaya-cool'
     ? '<link rel="preload" as="image" href="/images/wijaya-cool-bandung-landscape-mobile.webp" media="(max-width: 640px)" fetchpriority="high"><link rel="preload" as="image" href="/images/wijaya-cool-bandung-landscape.webp" media="(min-width: 641px)" fetchpriority="high">'
-    : sportHeroImagePreload;
+    : responsiveHeroImagePreload;
   const articleImages = article
     ? (Array.isArray(article.images) && article.images.length ? article.images : article.image ? [article.image] : [])
         .map((image: string) => /^https?:\/\//i.test(image) ? image : `${articleOrigin}${image.startsWith('/') ? '' : '/'}${image}`)
@@ -5392,7 +5393,7 @@ async function startServer() {
         heroTitleHighlight: 'Pengajuan Kredit Motor Honda',
         heroSubtitle: `Konsultasikan kebutuhan motor Honda, harga, promo, dan simulasi kredit bersama ${name}.`,
         footerText: `Hubungi ${name}, Sales Counter Honda Wijaya Abadi, untuk konsultasi motor dan pengajuan kredit.`,
-        websiteTemplate: sourceSettings.websiteTemplate || 'wijaya-enerjik',
+        websiteTemplate: sourceSettings.websiteTemplate || 'wijaya-abadi-modern',
       },
       sslStatus: 'pending',
       updated_at: now,
