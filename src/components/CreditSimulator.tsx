@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Calculator, CheckCircle2, MessageSquare, ArrowRight, Info, Percent, Search, X } from 'lucide-react';
+import { ArrowRight, Bike, CalendarDays, Calculator, Check, CheckCircle2, Handshake, Info, Percent, Search, ShieldCheck, X, Zap } from 'lucide-react';
 import { Motor, DealerSettings, FIFPriceList } from '../types';
 import { formatRupiah } from '../services/api';
 import { getFIFPriceListModel, getMotorOtrPrice } from '../services/fifPriceList';
@@ -16,6 +16,13 @@ export function filterSimulatorMotors(motors: Motor[], searchQuery: string): Mot
       .toLocaleLowerCase('id-ID');
     return searchTerms.every((term) => searchableText.includes(term));
   });
+}
+
+function formatCompactInstallment(amount: number) {
+  if (amount >= 1_000_000) {
+    return `${(amount / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} Jt/bln`;
+  }
+  return `${Math.round(amount / 1_000)} Rb/bln`;
 }
 
 interface CreditSimulatorProps {
@@ -66,10 +73,10 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
     return getMotorOtrPrice(activeMotor, priceList) || 20000000;
   }, [activeMotor, priceList]);
 
-  // DP percentage (default 20%)
-  const [dpPercent, setDpPercent] = useState<number>(20);
+  // Match the featured example while keeping all presets selectable.
+  const [dpPercent, setDpPercent] = useState<number>(25);
   const dpPresetOptions = [10, 13, 15, 20, 25];
-  // Tenor options follow the FIF price list.
+  const tenorOptions = priceList.tenors.length ? priceList.tenors : [11, 17, 23, 29, 35];
   const [tenorMonths, setTenorMonths] = useState<number>(35);
   // Flat annual interest rate estimate (typical 8.5% - 11%)
   const [annualRate, setAnnualRate] = useState<number>(9.5);
@@ -94,6 +101,14 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
     ? listedInstallment! * tenorMonths
     : estimatedTotalLoanRepay;
   const totalCustomerSpend = dpAmount + totalLoanRepay;
+  const installmentForTenor = (months: number) => {
+    const index = priceList.tenors.indexOf(months) + 1;
+    const listedAmount = index > 0 ? priceListOption?.[index] : undefined;
+    if (listedAmount) return listedAmount;
+    const fallbackDp = Math.min(motorPrice, Math.ceil((motorPrice * dpPercent / 100) / 100_000) * 100_000);
+    const principal = Math.max(0, motorPrice - fallbackDp);
+    return Math.round((principal * (1 + annualRate / 100 * months / 12)) / months);
+  };
 
   const handleApply = () => {
     if (!activeMotor) return;
@@ -124,16 +139,17 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
         </div>
 
         {/* Simulator Container */}
-        <div className="simulator-container mt-12 bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl max-w-5xl mx-auto">
+        <div className="simulator-container mt-12 bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
             
             {/* Left Column: Form Controls */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="simulator-controls lg:col-span-7 space-y-6">
+              <div className="simulator-unit-heading">
+                <Bike aria-hidden="true" />
+                <span>Pilih Unit Motor <strong>Honda</strong></span>
+              </div>
               {/* Select Motor */}
               <div>
-                <label htmlFor="simulator-motor" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2">
-                  Pilih Unit Motor Honda
-                </label>
                 <div className="relative mb-2">
                   <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                   <input
@@ -211,7 +227,7 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
               {/* Down Payment (DP) */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label htmlFor="simulator-dp-percent" className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                  <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
                     Uang Muka (DP)
                   </label>
                   <span className="text-sm font-bold text-red-400">
@@ -219,24 +235,12 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
                   </span>
                 </div>
 
-                {/* Range Slider */}
-                <input
-                  id="simulator-dp-percent"
-                  type="range"
-                  min="10"
-                  max="25"
-                  step="1"
-                  value={dpPercent}
-                  onChange={(e) => setDpPercent(Number(e.target.value))}
-                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-red-600"
-                />
-
-                {/* Quick DP Preset Buttons */}
-                <div className="grid grid-cols-5 gap-2 mt-3">
+                <div className="simulator-option-grid grid grid-cols-5 gap-2 mt-3" role="group" aria-label="Pilih persentase uang muka">
                   {dpPresetOptions.map((pct) => (
                     <button
                       key={pct}
                       type="button"
+                      aria-pressed={dpPercent === pct}
                       onClick={() => setDpPercent(pct)}
                       className={`py-1.5 text-xs font-semibold rounded-lg border transition-all ${
                         dpPercent === pct
@@ -244,7 +248,9 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
                           : 'bg-zinc-950 text-zinc-400 border-white/10 hover:text-white hover:border-white/20'
                       }`}
                     >
+                      {dpPercent === pct && <Check aria-hidden="true" />}
                       {pct}%
+                      {dpPercent === pct && <Check aria-hidden="true" />}
                     </button>
                   ))}
                 </div>
@@ -259,11 +265,12 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
                   <span className="text-sm font-bold text-zinc-200">{tenorMonths} Bulan</span>
                 </div>
 
-                <div className="grid grid-cols-5 gap-2">
-                  {[11, 17, 23, 29, 35].map((months) => (
+                <div className="simulator-tenor-options grid grid-cols-5 gap-2">
+                  {tenorOptions.map((months) => (
                     <button
                       key={months}
                       type="button"
+                      aria-pressed={tenorMonths === months}
                       onClick={() => setTenorMonths(months)}
                       className={`py-3 px-2 rounded-xl text-center border transition-all ${
                         tenorMonths === months
@@ -273,7 +280,7 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
                     >
                       <div className="text-sm">{months} bln</div>
                       <div className={`text-[10px] font-normal ${tenorMonths === months ? 'text-white' : 'text-zinc-500'}`}>
-                        {months === 11 ? '1 Tahun' : months === 17 ? '1,5 Tahun' : months === 23 ? '2 Tahun' : months === 29 ? '2,5 Tahun' : '3 Tahun'}
+                        {formatCompactInstallment(installmentForTenor(months))}
                       </div>
                     </button>
                   ))}
@@ -290,18 +297,19 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
             </div>
 
             {/* Right Column: Calculation Result Card */}
-            <div className="simulator-result lg:col-span-5 flex flex-col justify-between bg-gradient-to-b from-zinc-950 to-zinc-900/90 rounded-2xl p-6 sm:p-7 border border-red-500/20 shadow-xl relative overflow-hidden">
+            <div className="simulator-result lg:col-span-5 flex flex-col justify-between bg-gradient-to-b from-zinc-950 to-zinc-900/90 rounded-2xl border border-red-500/20 shadow-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-red-600/10 rounded-full blur-2xl pointer-events-none" />
 
               <div>
-                <span className="site-accent-label text-xs font-bold text-red-400 uppercase tracking-wider">
+                <div className="simulator-result-heading">
+                  <CheckCircle2 aria-hidden="true" />
                   Hasil Perhitungan Cicilan
-                </span>
+                </div>
                 
                 {/* Active Motor Preview */}
                 {activeMotor && (
-                  <div className="mt-4 flex items-center gap-3 pb-4 border-b border-white/10">
-                    <div className="w-14 h-14 bg-zinc-900 rounded-xl p-1 flex items-center justify-center border border-white/10 shrink-0">
+                  <div className="simulator-motor-preview">
+                    <div className="simulator-motor-image">
                       <img
                         src={responsiveUploadImageUrl(activeMotor.image, 96)}
                         alt={activeMotor.name}
@@ -313,31 +321,36 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
                       />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-white">{activeMotor.name}</h3>
-                      <p className="text-xs text-zinc-400">{activeMotor.category}</p>
+                      <h3>{activeMotor.name}</h3>
+                      <p>{activeMotor.category}</p>
                     </div>
                   </div>
                 )}
 
                 {/* Big Monthly Estimate */}
-                <div className="my-6">
-                  <span className="text-xs text-zinc-400 block font-medium">Estimasi Cicilan per Bulan</span>
-                  <div className="text-3xl sm:text-4xl font-black text-white mt-1 tracking-tight">
+                <div className="simulator-monthly-estimate">
+                  <span>Estimasi Cicilan per Bulan</span>
+                  <div>
                     {formatRupiah(monthlyInstallment)}
-                    <span className="text-xs sm:text-sm font-normal text-zinc-400 ml-1">/bulan</span>
+                    <span>/Bulan</span>
                   </div>
                 </div>
 
                 {/* Breakdown details */}
-                <div className="space-y-3 pt-4 border-t border-white/10 text-xs">
-                  <div className="flex justify-between text-zinc-400">
-                    <span>Uang Muka (DP {dpPercent}%)</span>
-                    <span className="text-zinc-200 font-semibold">{formatRupiah(dpAmount)}</span>
+                <div className="simulator-breakdown">
+                  <div>
+                    <span><Percent aria-hidden="true" /> Uang Muka (DP) ({dpPercent}%)</span>
+                    <strong>{formatRupiah(dpAmount)}</strong>
                   </div>
-                  <div className="flex justify-between text-zinc-400">
-                    <span>Tenor Cicilan</span>
-                    <span className="text-zinc-200 font-semibold">{tenorMonths} Bulan</span>
+                  <div>
+                    <span><CalendarDays aria-hidden="true" /> Tenor Cicilan</span>
+                    <strong>{tenorMonths} Bulan</strong>
                   </div>
+                </div>
+                <div className="simulator-benefits" aria-label="Keunggulan layanan">
+                  <div><ShieldCheck aria-hidden="true" /><span>Proses<br />Mudah</span></div>
+                  <div><Zap aria-hidden="true" /><span>DP Fleksibel</span></div>
+                  <div><Handshake aria-hidden="true" /><span>Banyak<br />Pilihan Leasing</span></div>
                 </div>
               </div>
 
@@ -345,9 +358,10 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
               <div className="mt-8 pt-4">
                 <button
                   onClick={handleApply}
+                  disabled={!activeMotor}
                   className="w-full py-3.5 px-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-red-900/40 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  <span>Lanjut Ambil Motor Ini</span>
+                  <span>Lanjutkan Ambil Motor Ini</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
