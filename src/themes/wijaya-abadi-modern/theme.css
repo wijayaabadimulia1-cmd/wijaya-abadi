@@ -369,16 +369,16 @@
   }
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi.simulator-section {
+.website-shell #simulasi.simulator-section {
   background: #f4f5f7;
   color: #141824;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi > .max-w-7xl {
+.website-shell #simulasi > .max-w-7xl {
   max-width: 1320px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-container {
+.website-shell #simulasi .simulator-container {
   padding: 28px;
   border: 1px solid #e4e6ed;
   border-radius: 26px;
@@ -386,11 +386,11 @@
   box-shadow: 0 18px 48px rgba(25, 32, 48, 0.1);
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-controls {
+.website-shell #simulasi .simulator-controls {
   color: #141824;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-unit-heading {
+.website-shell #simulasi .simulator-unit-heading {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -401,7 +401,7 @@
   text-transform: uppercase;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-unit-heading svg {
+.website-shell #simulasi .simulator-unit-heading svg {
   width: 42px;
   height: 42px;
   flex: none;
@@ -409,13 +409,13 @@
   stroke-width: 2.5;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-unit-heading strong {
+.website-shell #simulasi .simulator-unit-heading strong {
   color: #e60026;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-controls input:not([type="range"]),
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-controls select,
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-price {
+.website-shell #simulasi .simulator-controls input:not([type="range"]),
+.website-shell #simulasi .simulator-controls select,
+.website-shell #simulasi .simulator-price {
   min-height: 58px;
   border: 1px solid #d9dce6;
   border-radius: 18px;
@@ -424,43 +424,43 @@
   box-shadow: inset 0 1px 2px rgba(20, 24, 36, 0.025);
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-controls input::placeholder {
+.website-shell #simulasi .simulator-controls input::placeholder {
   color: #687083;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-controls > div > p {
+.website-shell #simulasi .simulator-controls > div > p {
   color: #687083;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-price {
+.website-shell #simulasi .simulator-price {
   padding: 12px 18px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-price span:first-child {
+.website-shell #simulasi .simulator-price span:first-child {
   color: #343a49;
   font-size: 15px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-price span:last-child {
+.website-shell #simulasi .simulator-price span:last-child {
   color: #141824;
   font-size: clamp(19px, 2.2vw, 28px);
   font-weight: 900;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-controls label {
+.website-shell #simulasi .simulator-controls label {
   color: #171b28;
   font-size: 15px;
   font-weight: 850;
   text-transform: uppercase;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-controls label + span,
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-controls .text-red-400 {
+.website-shell #simulasi .simulator-controls label + span,
+.website-shell #simulasi .simulator-controls .text-red-400 {
   color: #d90024;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-option-grid button,
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-tenor-options button {
+.website-shell #simulasi .simulator-option-grid button,
+.website-shell #simulasi .simulator-tenor-options button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -473,7 +473,7 @@
   font-size: 14px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-tenor-options button {
+.website-shell #simulasi .simulator-tenor-options button {
   min-height: 68px;
   flex-direction: column;
   gap: 3px;
@@ -481,30 +481,30 @@
   font-size: 14px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-option-grid button svg {
+.website-shell #simulasi .simulator-option-grid button svg {
   width: 15px;
   height: 15px;
   stroke-width: 3;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-option-grid button[aria-pressed="true"],
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-tenor-options button[aria-pressed="true"] {
+.website-shell #simulasi .simulator-option-grid button[aria-pressed="true"],
+.website-shell #simulasi .simulator-tenor-options button[aria-pressed="true"] {
   border-color: #e00024;
   background: linear-gradient(135deg, #f31337, #c90020);
   color: #ffffff;
   box-shadow: 0 8px 18px rgba(217, 0, 36, 0.22);
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-tenor-options button > div:last-child {
+.website-shell #simulasi .simulator-tenor-options button > div:last-child {
   color: #687083;
   font-size: 11px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-tenor-options button[aria-pressed="true"] > div:last-child {
+.website-shell #simulasi .simulator-tenor-options button[aria-pressed="true"] > div:last-child {
   color: #ffffff;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-disclaimer {
+.website-shell #simulasi .simulator-disclaimer {
   border: 1px solid #d8ccff;
   border-radius: 18px;
   background: #f5f1ff;
@@ -513,11 +513,11 @@
   line-height: 1.55;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-disclaimer svg {
+.website-shell #simulasi .simulator-disclaimer svg {
   color: #7736e8;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result {
+.website-shell #simulasi .simulator-result {
   min-height: 100%;
   padding: 0 0 22px;
   border: 1px solid #f2cbd3;
@@ -526,7 +526,7 @@
   box-shadow: 0 18px 42px rgba(190, 18, 50, 0.13);
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result-heading {
+.website-shell #simulasi .simulator-result-heading {
   position: relative;
   z-index: 1;
   display: flex;
@@ -542,7 +542,7 @@
   box-shadow: 0 7px 16px rgba(202, 0, 36, 0.2);
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result-heading svg {
+.website-shell #simulasi .simulator-result-heading svg {
   width: 32px;
   height: 32px;
   padding: 5px;
@@ -552,7 +552,7 @@
   stroke-width: 3;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-motor-preview {
+.website-shell #simulasi .simulator-motor-preview {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -561,7 +561,7 @@
   border-bottom: 1px solid #edcbd2;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-motor-image {
+.website-shell #simulasi .simulator-motor-image {
   display: grid;
   width: 92px;
   height: 92px;
@@ -574,32 +574,32 @@
   background: #ffffff;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-motor-preview h3 {
+.website-shell #simulasi .simulator-motor-preview h3 {
   color: #141824;
   font-size: clamp(21px, 2.5vw, 31px);
   font-weight: 900;
   line-height: 1.15;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-motor-preview p {
+.website-shell #simulasi .simulator-motor-preview p {
   margin-top: 3px;
   color: #141824;
   font-size: 17px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-monthly-estimate {
+.website-shell #simulasi .simulator-monthly-estimate {
   margin: 18px 24px 0;
   padding-bottom: 16px;
   border-bottom: 1px solid #f0d9de;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-monthly-estimate > span {
+.website-shell #simulasi .simulator-monthly-estimate > span {
   display: block;
   color: #343a49;
   font-size: 15px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-monthly-estimate > div {
+.website-shell #simulasi .simulator-monthly-estimate > div {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -611,13 +611,13 @@
   white-space: nowrap;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-monthly-estimate > div span {
+.website-shell #simulasi .simulator-monthly-estimate > div span {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-breakdown {
+.website-shell #simulasi .simulator-breakdown {
   display: grid;
   gap: 12px;
   margin: 14px 24px 18px;
@@ -625,31 +625,31 @@
   font-size: 14px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-breakdown > div,
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-breakdown > div > span {
+.website-shell #simulasi .simulator-breakdown > div,
+.website-shell #simulasi .simulator-breakdown > div > span {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-breakdown > div {
+.website-shell #simulasi .simulator-breakdown > div {
   justify-content: space-between;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-breakdown svg {
+.website-shell #simulasi .simulator-breakdown svg {
   width: 18px;
   height: 18px;
   color: #e00024;
   stroke-width: 2.8;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-breakdown strong {
+.website-shell #simulasi .simulator-breakdown strong {
   color: #141824;
   font-size: 15px;
   white-space: nowrap;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-benefits {
+.website-shell #simulasi .simulator-benefits {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: 0 24px;
@@ -659,7 +659,7 @@
   color: #681125;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-benefits > div {
+.website-shell #simulasi .simulator-benefits > div {
   display: flex;
   min-height: 64px;
   flex-direction: column;
@@ -673,11 +673,11 @@
   line-height: 1.25;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-benefits > div:last-child {
+.website-shell #simulasi .simulator-benefits > div:last-child {
   border-right: 0;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-benefits svg {
+.website-shell #simulasi .simulator-benefits svg {
   width: 24px;
   height: 24px;
   color: #dc0028;
@@ -686,13 +686,13 @@
   stroke-width: 1.8;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result > div:last-child {
+.website-shell #simulasi .simulator-result > div:last-child {
   margin: 18px 24px 0;
   padding: 0;
   border: 0;
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result > div:last-child button {
+.website-shell #simulasi .simulator-result > div:last-child button {
   min-height: 64px;
   border: 2px solid #ff647b;
   border-radius: 999px;
@@ -702,132 +702,132 @@
   box-shadow: 0 12px 25px rgba(205, 0, 34, 0.28);
 }
 
-.website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result > div:last-child button:disabled {
+.website-shell #simulasi .simulator-result > div:last-child button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi.simulator-section {
+.website-shell.site-mode-dark #simulasi.simulator-section {
   background: #111317;
   color: #f6f7f8;
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-container {
+.website-shell.site-mode-dark #simulasi .simulator-container {
   border-color: #343941;
   background: #181b20;
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-unit-heading,
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-controls label,
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-price span:last-child {
+.website-shell.site-mode-dark #simulasi .simulator-unit-heading,
+.website-shell.site-mode-dark #simulasi .simulator-controls label,
+.website-shell.site-mode-dark #simulasi .simulator-price span:last-child {
   color: #f6f7f8;
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-controls input:not([type="range"]),
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-controls select,
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-price {
+.website-shell.site-mode-dark #simulasi .simulator-controls input:not([type="range"]),
+.website-shell.site-mode-dark #simulasi .simulator-controls select,
+.website-shell.site-mode-dark #simulasi .simulator-price {
   border-color: #424852;
   background: #111317;
   color: #f6f7f8;
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-option-grid button,
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-tenor-options button {
+.website-shell.site-mode-dark #simulasi .simulator-option-grid button,
+.website-shell.site-mode-dark #simulasi .simulator-tenor-options button {
   border-color: #424852;
   background: #111317;
   color: #e6e9ed;
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-option-grid button[aria-pressed="true"],
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-tenor-options button[aria-pressed="true"] {
+.website-shell.site-mode-dark #simulasi .simulator-option-grid button[aria-pressed="true"],
+.website-shell.site-mode-dark #simulasi .simulator-tenor-options button[aria-pressed="true"] {
   border-color: #e00024;
   background: linear-gradient(135deg, #f31337, #c90020);
   color: #ffffff;
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-result {
+.website-shell.site-mode-dark #simulasi .simulator-result {
   border-color: #563039;
   background: linear-gradient(155deg, #1d2127 0%, #251b20 100%);
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-motor-preview h3,
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-motor-preview p,
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-monthly-estimate > div,
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-breakdown strong {
+.website-shell.site-mode-dark #simulasi .simulator-motor-preview h3,
+.website-shell.site-mode-dark #simulasi .simulator-motor-preview p,
+.website-shell.site-mode-dark #simulasi .simulator-monthly-estimate > div,
+.website-shell.site-mode-dark #simulasi .simulator-breakdown strong {
   color: #f6f7f8;
 }
 
-.website-shell.website-template-wijaya-abadi-modern.site-mode-dark #simulasi .simulator-motor-image {
+.website-shell.site-mode-dark #simulasi .simulator-motor-image {
   border-color: #424852;
   background: #ffffff;
 }
 
 @media (max-width: 639px) {
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-container {
+  .website-shell #simulasi .simulator-container {
     padding: 14px;
     border-radius: 20px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-unit-heading {
+  .website-shell #simulasi .simulator-unit-heading {
     gap: 9px;
     font-size: 17px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-unit-heading svg {
+  .website-shell #simulasi .simulator-unit-heading svg {
     width: 32px;
     height: 32px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-tenor-options {
+  .website-shell #simulasi .simulator-tenor-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result {
+  .website-shell #simulasi .simulator-result {
     border-radius: 22px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result-heading {
+  .website-shell #simulasi .simulator-result-heading {
     min-height: 54px;
     padding: 10px 14px;
     border-radius: 20px 20px 16px 16px;
     font-size: 16px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-motor-preview,
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-monthly-estimate {
+  .website-shell #simulasi .simulator-motor-preview,
+  .website-shell #simulasi .simulator-monthly-estimate {
     margin-right: 16px;
     margin-left: 16px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-motor-image {
+  .website-shell #simulasi .simulator-motor-image {
     width: 72px;
     height: 72px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-monthly-estimate > div {
+  .website-shell #simulasi .simulator-monthly-estimate > div {
     font-size: clamp(26px, 8vw, 38px);
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-monthly-estimate > div span {
+  .website-shell #simulasi .simulator-monthly-estimate > div span {
     font-size: 13px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-breakdown {
+  .website-shell #simulasi .simulator-breakdown {
     margin-right: 16px;
     margin-left: 16px;
     font-size: 12px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-breakdown strong {
+  .website-shell #simulasi .simulator-breakdown strong {
     font-size: 13px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-benefits {
+  .website-shell #simulasi .simulator-benefits {
     margin-right: 16px;
     margin-left: 16px;
   }
 
-  .website-shell.website-template-wijaya-abadi-modern #simulasi .simulator-result > div:last-child {
+  .website-shell #simulasi .simulator-result > div:last-child {
     margin-right: 16px;
     margin-left: 16px;
   }
