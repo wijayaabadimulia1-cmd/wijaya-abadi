@@ -370,44 +370,39 @@
 }
 
 .website-shell #simulasi.simulator-section {
-  padding: 12px 0;
+  padding: 24px 0;
   overflow: visible;
-  background: #f4f5f7;
+  background: #f5f5f7;
   color: #141824;
 }
 
 .website-shell #simulasi .simulator-page-frame {
-  width: min(1320px, calc(100% - 30px));
+  width: min(1440px, calc(100% - 30px));
   margin: 0 auto;
-}
-
-.website-shell #simulasi .simulator-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 40px;
-}
-
-.website-shell #simulasi .simulator-layout > .simulator-controls {
-  grid-column: 1;
 }
 
 .website-shell #simulasi .simulator-container {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(480px, 1fr);
+  gap: 40px;
   width: 100%;
   max-width: none;
-  padding: 28px 42px 52px 43px;
+  margin: 0 auto;
+  padding: 40px 32px 40px 43px;
   border: 1px solid #e2e5ed;
-  border-radius: 27px;
+  border-radius: 24px;
   background: #ffffff;
   box-shadow: 0 18px 48px rgba(25, 32, 48, 0.1);
 }
 
-.website-shell #simulasi .simulator-container > .grid {
-  align-items: stretch;
+.website-shell #simulasi .simulator-layout {
+  display: contents;
 }
 
 .website-shell #simulasi .simulator-controls {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 0;
   color: #141824;
@@ -639,126 +634,122 @@
 }
 
 .website-shell #simulasi .simulator-result {
-  position: absolute;
-  top: 10px;
-  right: 32px;
-  width: 38.5%;
-  height: 650px;
-  min-height: 0;
-  padding: 18px 0 7px;
-  border: 1px solid #f2cbd3;
-  border-radius: 28px;
-  background: linear-gradient(155deg, #fff 0%, #fff5f7 55%, #ffe9ee 100%);
-  box-shadow: 0 18px 42px rgba(190, 18, 50, 0.13);
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 650px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px;
+  border: 1px solid #ffb8c0;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 85% 10%, #ffe6eb, transparent 40%),
+    linear-gradient(145deg, #ffffff, #fff5f6);
+  box-shadow: 0 18px 40px rgba(190, 12, 38, 0.09);
 }
 
 .website-shell #simulasi .simulator-result-heading {
   position: relative;
   z-index: 1;
   display: flex;
-  min-height: 60px;
+  min-height: 40px;
   align-items: center;
-  gap: 21px;
-  margin: 0 4px 0 14px;
-  padding: 12px 22px 12px 38px;
-  border-radius: 999px;
-  background: linear-gradient(105deg, #ff3d5a, #c90024);
-  color: #ffffff;
-  font-size: clamp(17px, 1.8vw, 23px);
-  font-weight: 900;
-  box-shadow: 0 7px 16px rgba(202, 0, 36, 0.2);
+  gap: 14px;
+  margin: 0 0 22px;
+  padding: 0;
+  color: #bd1028;
+  font-size: 18px;
+  font-weight: 850;
+  text-transform: uppercase;
 }
 
 .website-shell #simulasi .simulator-result-heading svg {
-  width: 32px;
-  height: 32px;
-  padding: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 9px;
   border-radius: 50%;
-  background: #ffffff;
-  color: #e00024;
+  background: #c20d26;
+  color: #ffffff;
   stroke-width: 3;
 }
 
 .website-shell #simulasi .simulator-motor-preview {
   display: flex;
   align-items: center;
-  gap: 24px;
-  margin: 18px 24px 0 41px;
-  padding: 0 0 17px;
-  border-top: 0 !important;
-  border-right: 0 !important;
-  border-left: 0 !important;
-  border-radius: 0 !important;
-  border-bottom: 1px solid #edcbd2;
+  gap: 18px;
+  margin: 0;
+  padding: 0 0 22px;
+  border-bottom: 1px solid #ecd5d9;
 }
 
 .website-shell #simulasi .simulator-motor-image {
   display: grid;
-  width: 112px;
-  height: 112px;
+  width: 85px;
+  height: 85px;
   flex: none;
   place-items: center;
-  padding: 8px;
   overflow: hidden;
-  border: 1px solid #e5dce0;
+  border: 1px solid #e4d5d8;
   border-radius: 50%;
   background: #ffffff;
 }
 
 .website-shell #simulasi .simulator-motor-preview h3 {
   color: #141824;
-  font-size: clamp(21px, 2.5vw, 31px);
-  font-weight: 900;
-  line-height: 1.15;
+  font-size: 25px;
+  font-weight: 850;
+  line-height: 1.2;
 }
 
 .website-shell #simulasi .simulator-motor-preview p {
-  margin-top: 3px;
-  color: #141824;
-  font-size: 17px;
+  margin-top: 0;
+  color: #666666;
+  font-size: 14px;
 }
 
 .website-shell #simulasi .simulator-monthly-estimate {
-  margin: 10px 24px 0 41px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #f0d9de;
-  border-top: 0 !important;
-  border-right: 0 !important;
-  border-left: 0 !important;
-  border-radius: 0 !important;
+  margin: 0;
+  padding: 24px 0;
+  border-bottom: 1px solid #ecd5d9;
 }
 
 .website-shell #simulasi .simulator-monthly-estimate > span {
   display: block;
-  color: #343a49;
-  font-size: 20px;
+  margin-bottom: 8px;
+  color: #444444;
+  font-size: 14px;
 }
 
 .website-shell #simulasi .simulator-monthly-estimate > div {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-top: -3px;
+  gap: 6px;
+  margin-top: 0;
   color: #141824;
-  font-size: clamp(30px, 4vw, 49px);
-  font-weight: 950;
+  font-size: clamp(25px, 3vw, 38px);
+  font-weight: 850;
   letter-spacing: -0.04em;
   line-height: 1.15;
   white-space: nowrap;
 }
 
 .website-shell #simulasi .simulator-monthly-estimate > div span {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 400;
   letter-spacing: 0;
+  margin-left: 6px;
 }
 
 .website-shell #simulasi .simulator-breakdown {
-  display: grid;
-  gap: 12px;
-  margin: 16px 24px 27px 42px;
-  color: #303645;
-  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 20px 0;
+  color: #333333;
+  font-size: 13px;
 }
 
 .website-shell #simulasi .simulator-breakdown > div,
@@ -801,32 +792,32 @@
 
 .website-shell #simulasi .simulator-breakdown strong {
   color: #141824;
-  font-size: 19px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
 .website-shell #simulasi .simulator-benefits {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin: 0 24px 0 40px;
-  padding: 12px 4px;
-  border-radius: 15px;
-  background: #ffe1e7;
-  color: #681125;
+  margin: auto 0 22px;
+  padding: 18px 5px;
+  border-radius: 18px;
+  background: #ffe6eb;
+  color: #171717;
 }
 
 .website-shell #simulasi .simulator-benefits > div {
   display: flex;
-  min-height: 79px;
+  min-height: 72px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border-right: 1px solid #f2b9c5;
+  border-right: 1px solid #eebbc5;
   text-align: center;
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 .website-shell #simulasi .simulator-benefits > div:last-child {
@@ -842,17 +833,17 @@
   stroke-width: 1.8;
 }
 
-.website-shell #simulasi .simulator-result > div:last-child {
+.website-shell #simulasi .simulator-cta-action {
   position: relative;
-  margin: 18px 8px 0 39px;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 
 .website-shell #simulasi .simulator-cta-rays {
   position: absolute;
-  top: -45px;
-  right: -30px;
+  top: -35px;
+  right: -36px;
   width: 50px;
   height: 50px;
   overflow: visible;
@@ -863,15 +854,15 @@
 }
 
 .website-shell #simulasi .simulator-result > div:last-child button {
-  min-height: 72px;
-  border: 3px solid #ff647b;
-  border-radius: 999px;
-  background: linear-gradient(105deg, #fa1238, #c80020);
+  min-height: 62px;
+  border: 0;
+  border-radius: 40px;
+  background: linear-gradient(135deg, #ed233e, #bd001e);
   color: #ffffff;
-  font-size: clamp(16px, 1.875vw, 24px);
-  box-shadow: 0 12px 25px rgba(205, 0, 34, 0.28);
-  background: linear-gradient(105deg, #fa1238, #c80020) !important;
-  border-color: #ff647b !important;
+  font-size: 17px;
+  box-shadow: 0 9px 20px rgba(190, 0, 30, 0.25);
+  background: linear-gradient(135deg, #ed233e, #bd001e) !important;
+  border: 0 !important;
   color: #ffffff !important;
 }
 
@@ -889,32 +880,32 @@
 .website-shell #simulasi .simulator-cta-annotation,
 .website-shell #simulasi .simulator-click-indicator {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   pointer-events: none;
 }
 
 .website-shell #simulasi .simulator-cta-annotation {
-  left: 46.7%;
-  bottom: 2px;
-  width: 220px;
-  height: 108px;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
 }
 
 .website-shell #simulasi .simulator-cta-annotation span {
   position: absolute;
   z-index: 2;
-  top: 0;
+  top: 43px;
   right: auto;
-  left: 12px;
+  left: -210px;
   display: block;
-  width: 140px;
-  padding: 4px 14px;
+  width: 164px;
+  padding: 7px 12px;
   transform: rotate(-10deg);
   border: 2px solid #ff91a4;
   border-radius: 999px;
   background: #ffe8ed;
   color: #a00020;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 950;
   line-height: 1.05;
   text-align: center;
@@ -924,23 +915,23 @@
 .website-shell #simulasi .simulator-annotation-arrow {
   position: absolute;
   right: auto;
-  left: 76px;
-  bottom: 10px;
-  width: 165px;
-  height: 100px;
+  top: 53px;
+  left: -134px;
+  width: 190px;
+  height: 90px;
   overflow: visible;
   fill: none;
   stroke: #e00024;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 6px;
+  stroke-width: 8px;
 }
 
 .website-shell #simulasi .simulator-annotation-rays {
   position: absolute;
   z-index: 3;
-  top: -20px;
-  left: 128px;
+  top: 5px;
+  left: -76px;
   width: 28px;
   height: 24px;
   overflow: visible;
@@ -951,8 +942,8 @@
 }
 
 .website-shell #simulasi .simulator-click-indicator {
-  right: 7.4%;
-  bottom: -5px;
+  top: 66px;
+  right: 12%;
   display: grid;
   width: 68px;
   height: 90px;
@@ -963,26 +954,27 @@
 
 .website-shell #simulasi .simulator-click-indicator span {
   position: absolute;
-  top: -20px;
+  top: -23px;
   left: 0;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 4px solid #fa2443;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 0 0 7px #fa2443;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 0 0 8px #fa2443;
 }
 
 .website-shell #simulasi .simulator-click-indicator svg {
   position: relative;
   overflow: visible;
-  width: 68px;
-  height: 80px;
+  width: 76px;
+  height: 88px;
   fill: #ffffff;
   stroke: #11151e;
   stroke-width: 3px;
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: drop-shadow(0 4px 2px rgba(17, 21, 30, 0.22));
+  transform: translateY(10px);
 }
 
 .website-shell #simulasi .simulator-click-indicator .simulator-hand-detail {
@@ -1052,24 +1044,13 @@ html.credit-simulator-visible .website-shell aside[aria-label="Floating Actions"
 
 @media (max-width: 1023px) {
   .website-shell #simulasi .simulator-container {
-    padding: 24px;
-  }
-
-  .website-shell #simulasi .simulator-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  .website-shell #simulasi .simulator-layout > .simulator-controls {
-    grid-column: auto;
+    padding: 24px;
   }
 
   .website-shell #simulasi .simulator-result {
     position: relative;
-    top: auto;
-    right: auto;
     width: 100%;
-    height: auto;
     min-height: 600px;
     padding-bottom: 24px;
   }
@@ -1084,6 +1065,11 @@ html.credit-simulator-visible .website-shell aside[aria-label="Floating Actions"
   .website-shell #simulasi .simulator-container {
     padding: 14px;
     border-radius: 20px;
+  }
+
+  .website-shell #simulasi .simulator-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
   }
 
   .website-shell #simulasi .simulator-page-frame {

@@ -140,16 +140,15 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
   };
 
   return (
-    <section id="simulasi" className="simulator-section relative overflow-hidden">
+    <section id="simulasi" className="credit-page simulator-section relative overflow-hidden">
       <h2 className="sr-only">Simulasi Kredit Motor Honda</h2>
       <div className="simulator-page-frame relative z-10">
 
         {/* Simulator Container */}
-        <div className="simulator-container bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl shadow-2xl max-w-7xl mx-auto">
-          <div className="simulator-layout grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-            
+        <div className="simulator-container credit-wrapper">
+          <div className="simulator-layout">
             {/* Left Column: Form Controls */}
-            <div className="simulator-controls lg:col-span-7">
+            <div className="simulator-controls calculator-panel">
               <div className="simulator-unit-heading">
                 <span className="simulator-honda-logo"><img src="/favicon-honda.png" alt="" aria-hidden="true" /></span>
                 <span>Pilih Unit Motor <strong>Honda</strong></span>
@@ -303,7 +302,7 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
             </div>
 
             {/* Right Column: Calculation Result Card */}
-            <div className="simulator-result lg:col-span-5 flex flex-col justify-between bg-gradient-to-b from-zinc-950 to-zinc-900/90 rounded-2xl border border-red-500/20 shadow-xl relative overflow-hidden">
+            <div className="simulator-result result-panel">
               <div className="absolute top-0 right-0 w-32 h-32 bg-red-600/10 rounded-full blur-2xl pointer-events-none" />
 
               <div>
@@ -353,18 +352,36 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
                     <strong>{tenorMonths} Bulan</strong>
                   </div>
                 </div>
-                <div className="simulator-benefits" aria-label="Keunggulan layanan">
-                  <div><ShieldCheck aria-hidden="true" /><span>Proses<br />Mudah</span></div>
-                  <div><Zap aria-hidden="true" /><span>DP Fleksibel</span></div>
-                  <div><Handshake aria-hidden="true" /><span>Banyak<br />Pilihan Leasing</span></div>
-                </div>
+              </div>
+
+              <div className="simulator-benefits" aria-label="Keunggulan layanan">
+                <div><ShieldCheck aria-hidden="true" /><span>Proses<br />Mudah</span></div>
+                <div><Zap aria-hidden="true" /><span>DP Fleksibel</span></div>
+                <div><Handshake aria-hidden="true" /><span>Banyak<br />Pilihan Leasing</span></div>
               </div>
 
               {/* Action Button */}
-              <div className="mt-8 pt-4">
+              <div className="simulator-cta-action">
                 <svg className="simulator-cta-rays" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
                   <path d="M12 38l10-18 M28 20l6-17 M40 38l12-18" />
                 </svg>
+                <div className="simulator-cta-annotation" aria-hidden="true">
+                  <svg className="simulator-annotation-rays" viewBox="0 0 28 24" focusable="false">
+                    <path d="m3 20 5-9m5 5 2-11m5 14 6-9" />
+                  </svg>
+                  <svg className="simulator-annotation-arrow" viewBox="0 0 190 90" focusable="false">
+                    <path d="M5 40C38 45 42 71 91 75c27 1 52 0 73-29" />
+                    <path d="m145 28 19 18-15 13" />
+                  </svg>
+                  <span>Klik untuk<br />melanjutkan</span>
+                </div>
+                <div className="simulator-click-indicator" aria-hidden="true">
+                  <span />
+                  <svg viewBox="0 0 76 80" focusable="false">
+                    <path d="M22 52V-20a8 8 0 0 1 16 0v61l2-10a6 6 0 0 1 12 2l-2 11 3-8a6 6 0 0 1 11 4l-3 11 3-5a6 6 0 0 1 10 5l-7 17a14 14 0 0 1-13 9H31a15 15 0 0 1-12-6L6 54a6 6 0 0 1 10-8l6 6Z" />
+                    <path className="simulator-hand-detail" d="m37 42-2 12m15-11-4 12m15-7-5 11" />
+                  </svg>
+                </div>
                 <button
                   onClick={handleApply}
                   disabled={!activeMotor}
@@ -374,29 +391,11 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-
             </div>
 
           </div>
-          <div className="simulator-cta-annotation" aria-hidden="true">
-            <svg className="simulator-annotation-rays" viewBox="0 0 28 24" focusable="false">
-              <path d="m3 20 5-9m5 5 2-11m5 14 6-9" />
-            </svg>
-            <svg className="simulator-annotation-arrow" viewBox="0 0 190 90" focusable="false">
-              <path d="M5 40C38 45 42 71 91 75c27 1 52 0 73-29" />
-              <path d="m145 28 19 18-15 13" />
-            </svg>
-            <span>Klik untuk<br />melanjutkan</span>
-          </div>
-          <div className="simulator-click-indicator" aria-hidden="true">
-            <span />
-            <svg viewBox="0 0 76 80" focusable="false">
-              <path d="M22 52V-20a8 8 0 0 1 16 0v61l2-10a6 6 0 0 1 12 2l-2 11 3-8a6 6 0 0 1 11 4l-3 11 3-5a6 6 0 0 1 10 5l-7 17a14 14 0 0 1-13 9H31a15 15 0 0 1-12-6L6 54a6 6 0 0 1 10-8l6 6Z" />
-              <path className="simulator-hand-detail" d="m37 42-2 12m15-11-4 12m15-7-5 11" />
-            </svg>
           </div>
         </div>
-      </div>
     </section>
   );
 };
