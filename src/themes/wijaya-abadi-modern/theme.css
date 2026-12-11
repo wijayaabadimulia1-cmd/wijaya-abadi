@@ -436,11 +436,11 @@
 
 .website-shell #simulasi .simulator-honda-logo img {
   display: block;
-  width: 77px;
-  height: 77px;
-  object-fit: cover;
-  object-position: center top;
-  transform: translate(3px, -17px);
+  width: 74px;
+  height: 59px;
+  object-fit: fill;
+  object-position: center;
+  transform: translateY(-5px);
 }
 
 .website-shell #simulasi .simulator-unit-heading strong {
@@ -851,10 +851,10 @@
 
 .website-shell #simulasi .simulator-cta-rays {
   position: absolute;
-  top: -35px;
-  right: -3px;
-  width: 42px;
-  height: 42px;
+  top: -45px;
+  right: -30px;
+  width: 50px;
+  height: 50px;
   overflow: visible;
   fill: none;
   stroke: #f21435;
@@ -902,6 +902,7 @@
 
 .website-shell #simulasi .simulator-cta-annotation span {
   position: absolute;
+  z-index: 2;
   top: 0;
   right: auto;
   left: 12px;
@@ -920,12 +921,12 @@
   box-shadow: 0 5px 12px rgba(225, 0, 40, 0.13);
 }
 
-.website-shell #simulasi .simulator-cta-annotation svg {
+.website-shell #simulasi .simulator-annotation-arrow {
   position: absolute;
   right: auto;
   left: 76px;
   bottom: 10px;
-  width: 175px;
+  width: 165px;
   height: 100px;
   overflow: visible;
   fill: none;
@@ -933,6 +934,20 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 6px;
+}
+
+.website-shell #simulasi .simulator-annotation-rays {
+  position: absolute;
+  z-index: 3;
+  top: -20px;
+  left: 128px;
+  width: 28px;
+  height: 24px;
+  overflow: visible;
+  fill: none;
+  stroke: #f21435;
+  stroke-linecap: round;
+  stroke-width: 3.5px;
 }
 
 .website-shell #simulasi .simulator-click-indicator {
@@ -950,8 +965,8 @@
   position: absolute;
   top: -20px;
   left: 0;
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
   border: 4px solid #fa2443;
   border-radius: 50%;
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 0 0 7px #fa2443;
@@ -960,7 +975,7 @@
 .website-shell #simulasi .simulator-click-indicator svg {
   position: relative;
   overflow: visible;
-  width: 64px;
+  width: 68px;
   height: 80px;
   fill: #ffffff;
   stroke: #11151e;
@@ -1091,7 +1106,8 @@ html.credit-simulator-visible .website-shell aside[aria-label="Floating Actions"
 
   .website-shell #simulasi .simulator-honda-logo img {
     width: 50px;
-    height: 50px;
+    height: 40px;
+    transform: translateY(-3px);
   }
 
   .website-shell #simulasi .simulator-tenor-options {
