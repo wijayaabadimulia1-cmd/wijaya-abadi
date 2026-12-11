@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import type { Motor } from '../types';
-import { filterSimulatorMotors } from './CreditSimulator';
+import { filterSimulatorMotors, getDefaultSimulatorMotorId } from './CreditSimulator';
 
 const motors: Motor[] = [
   {
@@ -36,4 +36,11 @@ test('simulator search matches unit names, types, and multiple terms case-insens
 test('simulator search returns all units when empty and none when unmatched', () => {
   assert.deepEqual(filterSimulatorMotors(motors, '  '), motors);
   assert.deepEqual(filterSimulatorMotors(motors, 'scoopy'), []);
+});
+
+test('simulator defaults to ICON e when available, while honoring an explicit selection', () => {
+  const iconE = { ...motors[0], id: 'icon-e', name: 'ICON E' };
+  assert.equal(getDefaultSimulatorMotorId([motors[0], iconE]), 'icon-e');
+  assert.equal(getDefaultSimulatorMotorId([motors[0], iconE], motors[1].id), motors[1].id);
+  assert.equal(getDefaultSimulatorMotorId(motors), motors[0].id);
 });

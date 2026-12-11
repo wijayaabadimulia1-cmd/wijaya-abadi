@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, Bike, CalendarDays, Calculator, Check, CheckCircle2, Handshake, Info, Percent, Search, ShieldCheck, X, Zap } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, CheckCircle2, Handshake, Info, Percent, Search, ShieldCheck, X, Zap } from 'lucide-react';
 import { Motor, DealerSettings, FIFPriceList } from '../types';
 import { formatRupiah } from '../services/api';
 import { getFIFPriceListModel, getMotorOtrPrice } from '../services/fifPriceList';
@@ -16,6 +16,13 @@ export function filterSimulatorMotors(motors: Motor[], searchQuery: string): Mot
       .toLocaleLowerCase('id-ID');
     return searchTerms.every((term) => searchableText.includes(term));
   });
+}
+
+export function getDefaultSimulatorMotorId(motors: Motor[], preferredMotorId?: string): string {
+  return preferredMotorId
+    || motors.find((motor) => /\bicon\s*e\b/i.test(motor.name))?.id
+    || motors[0]?.id
+    || '';
 }
 
 function formatCompactInstallment(amount: number) {
@@ -41,16 +48,31 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
   onApplyCredit,
 }) => {
   const [currentMotorId, setCurrentMotorId] = useState<string>(
-    selectedMotor ? selectedMotor.id : motors[0]?.id || ''
+    getDefaultSimulatorMotorId(motors, selectedMotor?.id)
   );
   const [motorSearch, setMotorSearch] = useState('');
+
+  useEffect(() => {
+    const section = document.getElementById('simulasi');
+    if (!section || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      document.documentElement.classList.toggle('credit-simulator-visible', Boolean(entry?.isIntersecting));
+    });
+    observer.observe(section);
+
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove('credit-simulator-visible');
+    };
+  }, []);
 
   // Sync when selectedMotor changes from outside
   useEffect(() => {
     if (selectedMotor) {
       setCurrentMotorId(selectedMotor.id);
     } else if (motors.length > 0 && !currentMotorId) {
-      setCurrentMotorId(motors[0].id);
+      setCurrentMotorId(getDefaultSimulatorMotorId(motors));
     }
   }, [selectedMotor, motors]);
 
@@ -118,38 +140,22 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
   };
 
   return (
-    <section id="simulasi" className="simulator-section py-24 bg-black relative overflow-hidden">
-      {/* Glow Effects */}
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-96 h-96 bg-red-600/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-1/4 right-0 w-80 h-80 bg-orange-600/10 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/10 border border-red-500/20 text-red-400 text-xs font-bold uppercase tracking-wider">
-            <Calculator className="w-3.5 h-3.5" />
-            <span>Kalkulator Transparan</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Simulasi Kredit Motor Honda
-          </h2>
-          <p className="text-zinc-400 text-sm sm:text-base">
-            Hitung perkiraan uang muka (DP) dan angsuran bulanan yang sesuai dengan anggaran Anda.
-          </p>
-        </div>
+    <section id="simulasi" className="simulator-section relative overflow-hidden">
+      <h2 className="sr-only">Simulasi Kredit Motor Honda</h2>
+      <div className="simulator-page-frame relative z-10">
 
         {/* Simulator Container */}
-        <div className="simulator-container mt-12 bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+        <div className="simulator-container bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-3xl shadow-2xl max-w-7xl mx-auto">
+          <div className="simulator-layout grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
             
             {/* Left Column: Form Controls */}
-            <div className="simulator-controls lg:col-span-7 space-y-6">
+            <div className="simulator-controls lg:col-span-7">
               <div className="simulator-unit-heading">
-                <Bike aria-hidden="true" />
+                <span className="simulator-honda-logo"><img src="/favicon-honda.png" alt="" aria-hidden="true" /></span>
                 <span>Pilih Unit Motor <strong>Honda</strong></span>
               </div>
               {/* Select Motor */}
-              <div>
+              <div className="simulator-motor-picker">
                 <div className="relative mb-2">
                   <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                   <input
@@ -225,7 +231,7 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
               </div>
 
               {/* Down Payment (DP) */}
-              <div>
+              <div className="simulator-dp-controls">
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
                     Uang Muka (DP)
@@ -257,7 +263,7 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
               </div>
 
               {/* Tenor (Bulan) */}
-              <div>
+              <div className="simulator-tenor-controls">
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
                     Tenor (Jangka Waktu)
@@ -291,7 +297,7 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
               <div className="simulator-disclaimer flex items-start gap-2 text-[11px] text-zinc-500 bg-zinc-950/40 p-3 rounded-xl border border-white/5">
                 <Info className="w-4 h-4 shrink-0 mt-0.5 text-zinc-400" />
                 <span>
-                  Simulasi ini bersifat estimasi. Bunga dan cicilan resmi disesuaikan dengan ketentuan leasing rekanan (FIFGROUP, OTO, ADIRA Finance, dll) saat verifikasi berkas.
+                  Simulasi ini bersifat estimasi. Bunga dan cicilan resmi disesuaikan dengan ketentuan leasing tertentu. (FIFGROUP, OTO, ADIRA Finance, dll).
                 </span>
               </div>
             </div>
@@ -311,7 +317,7 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
                   <div className="simulator-motor-preview">
                     <div className="simulator-motor-image">
                       <img
-                        src={responsiveUploadImageUrl(activeMotor.image, 96)}
+                        src={responsiveUploadImageUrl(activeMotor.images?.[0] || activeMotor.image, 96)}
                         alt={activeMotor.name}
                         width={96}
                         height={96}
@@ -356,10 +362,13 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
 
               {/* Action Button */}
               <div className="mt-8 pt-4">
+                <svg className="simulator-cta-rays" viewBox="0 0 42 42" aria-hidden="true" focusable="false">
+                  <path d="M18 27l8-10 M29 15l4-10 M34 27l7-10" />
+                </svg>
                 <button
                   onClick={handleApply}
                   disabled={!activeMotor}
-                  className="w-full py-3.5 px-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-red-900/40 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="simulator-apply-button w-full py-3.5 px-4 bg-red-600 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-red-900/40 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <span>Lanjutkan Ambil Motor Ini</span>
                   <ArrowRight className="w-4 h-4" />
@@ -368,6 +377,20 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
 
             </div>
 
+          </div>
+          <div className="simulator-cta-annotation" aria-hidden="true">
+            <span>Klik untuk<br />melanjutkan</span>
+            <svg viewBox="0 0 190 90" focusable="false">
+              <path d="M5 22C38 29 42 57 91 60c27 4 52 1 73-14" />
+              <path d="m145 28 19 18-15 13" />
+            </svg>
+          </div>
+          <div className="simulator-click-indicator" aria-hidden="true">
+            <span />
+            <svg viewBox="0 0 76 80" focusable="false">
+              <path d="M22 52V-20a8 8 0 0 1 16 0v61l2-10a6 6 0 0 1 12 2l-2 11 3-8a6 6 0 0 1 11 4l-3 11 3-5a6 6 0 0 1 10 5l-7 17a14 14 0 0 1-13 9H31a15 15 0 0 1-12-6L6 54a6 6 0 0 1 10-8l6 6Z" />
+              <path className="simulator-hand-detail" d="m37 42-2 12m15-11-4 12m15-7-5 11" />
+            </svg>
           </div>
         </div>
       </div>
