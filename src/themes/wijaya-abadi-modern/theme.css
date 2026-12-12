@@ -370,7 +370,7 @@
 }
 
 .website-shell #simulasi.simulator-section {
-  padding: 24px 0;
+  padding: 12px 0;
   overflow: visible;
   background: #f5f5f7;
   color: #141824;
@@ -384,12 +384,12 @@
 .website-shell #simulasi .simulator-container {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(480px, 1fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(469px, 1fr);
+  gap: 51px;
   width: 100%;
   max-width: none;
   margin: 0 auto;
-  padding: 40px 32px 40px 43px;
+  padding: 28px 30px 52px 44px;
   border: 1px solid #e2e5ed;
   border-radius: 24px;
   background: #ffffff;
@@ -418,15 +418,15 @@
   font-weight: 900;
   line-height: 1.2;
   text-transform: uppercase;
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 
 .website-shell #simulasi .simulator-honda-logo {
   display: block;
   width: 74px;
-  height: 49px;
+  height: 59px;
   flex: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .website-shell #simulasi .simulator-honda-logo img {
@@ -435,7 +435,6 @@
   height: 59px;
   object-fit: fill;
   object-position: center;
-  transform: translateY(-5px);
 }
 
 .website-shell #simulasi .simulator-unit-heading strong {
@@ -641,7 +640,7 @@
   min-height: 650px;
   flex-direction: column;
   justify-content: space-between;
-  padding: 28px;
+  padding: 28px 27px 28px 26px;
   border: 1px solid #ffb8c0;
   border-radius: 20px;
   background:
@@ -654,72 +653,76 @@
   position: relative;
   z-index: 1;
   display: flex;
-  min-height: 40px;
+  min-height: 60px;
   align-items: center;
-  gap: 14px;
-  margin: 0 0 22px;
-  padding: 0;
-  color: #bd1028;
-  font-size: 18px;
-  font-weight: 850;
-  text-transform: uppercase;
+  gap: 18px;
+  margin: -28px -26px 16px;
+  padding: 9px 28px 9px 38px;
+  border: 3px solid #ff647b;
+  border-radius: 999px;
+  background: linear-gradient(105deg, #ff3d5a, #c90024);
+  color: #ffffff;
+  font-size: clamp(17px, 1.8vw, 23px);
+  font-weight: 900;
+  box-shadow: 0 7px 16px rgba(202, 0, 36, 0.2);
 }
 
 .website-shell #simulasi .simulator-result-heading svg {
   width: 40px;
   height: 40px;
-  padding: 9px;
+  flex: none;
+  padding: 5px;
   border-radius: 50%;
-  background: #c20d26;
-  color: #ffffff;
+  background: #ffffff;
+  color: #e00024;
   stroke-width: 3;
 }
 
 .website-shell #simulasi .simulator-motor-preview {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
   margin: 0;
-  padding: 0 0 22px;
-  border-bottom: 1px solid #ecd5d9;
+  padding: 0 0 17px;
+  border-bottom: 1px solid #edcbd2;
 }
 
 .website-shell #simulasi .simulator-motor-image {
   display: grid;
-  width: 85px;
-  height: 85px;
+  width: 112px;
+  height: 112px;
   flex: none;
   place-items: center;
   overflow: hidden;
-  border: 1px solid #e4d5d8;
+  border: 1px solid #e5dce0;
   border-radius: 50%;
   background: #ffffff;
 }
 
 .website-shell #simulasi .simulator-motor-preview h3 {
   color: #141824;
-  font-size: 25px;
-  font-weight: 850;
+  font-size: clamp(21px, 2.5vw, 31px);
+  font-weight: 900;
   line-height: 1.2;
 }
 
 .website-shell #simulasi .simulator-motor-preview p {
-  margin-top: 0;
-  color: #666666;
-  font-size: 14px;
+  margin-top: 3px;
+  color: #141824;
+  font-size: 17px;
 }
 
 .website-shell #simulasi .simulator-monthly-estimate {
   margin: 0;
-  padding: 24px 0;
-  border-bottom: 1px solid #ecd5d9;
+  padding: 18px 0;
+  border-bottom: 1px solid #f0d9de;
 }
 
 .website-shell #simulasi .simulator-monthly-estimate > span {
   display: block;
-  margin-bottom: 8px;
-  color: #444444;
-  font-size: 14px;
+  margin-bottom: 5px;
+  color: #343a49;
+  font-size: 18px;
 }
 
 .website-shell #simulasi .simulator-monthly-estimate > div {
@@ -728,15 +731,15 @@
   gap: 6px;
   margin-top: 0;
   color: #141824;
-  font-size: clamp(25px, 3vw, 38px);
-  font-weight: 850;
+  font-size: clamp(32px, 4vw, 49px);
+  font-weight: 950;
   letter-spacing: -0.04em;
   line-height: 1.15;
   white-space: nowrap;
 }
 
 .website-shell #simulasi .simulator-monthly-estimate > div span {
-  font-size: 13px;
+  font-size: 20px;
   font-weight: 400;
   letter-spacing: 0;
   margin-left: 6px;
@@ -745,11 +748,11 @@
 .website-shell #simulasi .simulator-breakdown {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   margin: 0;
   padding: 20px 0;
   color: #333333;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .website-shell #simulasi .simulator-breakdown > div,
@@ -792,7 +795,7 @@
 
 .website-shell #simulasi .simulator-breakdown strong {
   color: #141824;
-  font-size: 13px;
+  font-size: 18px;
   white-space: nowrap;
 }
 
@@ -835,14 +838,14 @@
 
 .website-shell #simulasi .simulator-cta-action {
   position: relative;
-  margin: 0;
+  margin: 0 -18px 0 0;
   padding: 0;
   border: 0;
 }
 
 .website-shell #simulasi .simulator-cta-rays {
   position: absolute;
-  top: -35px;
+  top: -22px;
   right: -36px;
   width: 50px;
   height: 50px;
@@ -851,19 +854,32 @@
   stroke: #f21435;
   stroke-linecap: round;
   stroke-width: 5px;
+  animation: simulator-cta-sparkle 3.2s ease-in-out infinite;
 }
 
-.website-shell #simulasi .simulator-result > div:last-child button {
-  min-height: 62px;
-  border: 0;
-  border-radius: 40px;
-  background: linear-gradient(135deg, #ed233e, #bd001e);
+.website-shell #simulasi .simulator-cta-rays .simulator-ray-outline {
+  stroke: #ffffff;
+  stroke-width: 11px;
+}
+
+.website-shell #simulasi .simulator-cta-rays .simulator-ray-inner {
+  stroke: #f21435;
+  stroke-width: 6px;
+}
+
+.website-shell #simulasi .simulator-cta-action .simulator-apply-button {
+  min-height: 72px;
+  border: 3px solid #ff647b;
+  border-radius: 999px;
+  background: linear-gradient(105deg, #fa1238, #c80020);
   color: #ffffff;
-  font-size: 17px;
-  box-shadow: 0 9px 20px rgba(190, 0, 30, 0.25);
-  background: linear-gradient(135deg, #ed233e, #bd001e) !important;
-  border: 0 !important;
+  font-size: clamp(16px, 1.875vw, 24px);
+  box-shadow: 0 12px 25px rgba(205, 0, 34, 0.28);
+  background: linear-gradient(105deg, #fa1238, #c80020) !important;
+  border-color: #ff647b !important;
   color: #ffffff !important;
+  transform-origin: center;
+  animation: simulator-cta-press 3.2s ease-in-out infinite;
 }
 
 .website-shell #simulasi .simulator-apply-button > svg {
@@ -872,7 +888,7 @@
   stroke-width: 2.5;
 }
 
-.website-shell #simulasi .simulator-result > div:last-child button:disabled {
+.website-shell #simulasi .simulator-cta-action .simulator-apply-button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
@@ -894,11 +910,11 @@
 .website-shell #simulasi .simulator-cta-annotation span {
   position: absolute;
   z-index: 2;
-  top: 43px;
+  top: 37px;
   right: auto;
-  left: -210px;
+  left: clamp(-210px, -14.6vw, -150px);
   display: block;
-  width: 164px;
+  width: clamp(140px, 12.1vw, 174px);
   padding: 7px 12px;
   transform: rotate(-10deg);
   border: 2px solid #ff91a4;
@@ -915,16 +931,13 @@
 .website-shell #simulasi .simulator-annotation-arrow {
   position: absolute;
   right: auto;
-  top: 53px;
-  left: -134px;
-  width: 190px;
-  height: 90px;
-  overflow: visible;
-  fill: none;
-  stroke: #e00024;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 8px;
+  top: 71px;
+  left: -139px;
+  width: 174px;
+  height: 50px;
+  max-width: none;
+  object-fit: fill;
+  filter: drop-shadow(0 4px 3px rgba(100, 0, 15, 0.22));
 }
 
 .website-shell #simulasi .simulator-annotation-rays {
@@ -938,6 +951,16 @@
   fill: none;
   stroke: #f21435;
   stroke-linecap: round;
+  stroke-width: 3.5px;
+}
+
+.website-shell #simulasi .simulator-annotation-rays .simulator-ray-outline {
+  stroke: #ffffff;
+  stroke-width: 7px;
+}
+
+.website-shell #simulasi .simulator-annotation-rays .simulator-ray-inner {
+  stroke: #f21435;
   stroke-width: 3.5px;
 }
 
@@ -961,25 +984,55 @@
   border: 4px solid #fa2443;
   border-radius: 50%;
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 0 0 8px #fa2443;
+  transform-origin: center;
+  animation: simulator-click-ripple 3.2s ease-in-out infinite;
 }
 
-.website-shell #simulasi .simulator-click-indicator svg {
+.website-shell #simulasi .simulator-click-indicator .simulator-click-hand {
   position: relative;
   overflow: visible;
-  width: 76px;
-  height: 88px;
-  fill: #ffffff;
-  stroke: #11151e;
-  stroke-width: 3px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 68px;
+  height: 91px;
+  max-width: none;
+  object-fit: contain;
   filter: drop-shadow(0 4px 2px rgba(17, 21, 30, 0.22));
-  transform: translateY(10px);
+  transform: translateY(-2px);
+  animation: simulator-finger-press 3.2s ease-in-out infinite;
 }
 
-.website-shell #simulasi .simulator-click-indicator .simulator-hand-detail {
-  fill: none;
-  stroke-width: 2.4px;
+@keyframes simulator-finger-press {
+  0%, 46%, 100% { transform: translateY(-2px); }
+  52% { transform: translateY(7px); }
+  58%, 63% { transform: translateY(12px); }
+  70% { transform: translateY(-2px); }
+}
+
+@keyframes simulator-cta-press {
+  0%, 52%, 100% { transform: scale(1); filter: brightness(1); }
+  58%, 64% { transform: scale(0.97); filter: brightness(0.94); }
+  71% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes simulator-click-ripple {
+  0%, 52%, 100% { opacity: 0.65; transform: scale(0.86); }
+  58% { opacity: 1; transform: scale(1.05); }
+  66% { opacity: 0.55; transform: scale(1.18); }
+  72% { opacity: 0.65; transform: scale(0.86); }
+}
+
+@keyframes simulator-cta-sparkle {
+  0%, 52%, 100% { opacity: 0.65; transform: scale(0.92); }
+  58%, 66% { opacity: 1; transform: scale(1.12); }
+  72% { opacity: 0.65; transform: scale(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .website-shell #simulasi .simulator-cta-rays,
+  .website-shell #simulasi .simulator-cta-action .simulator-apply-button,
+  .website-shell #simulasi .simulator-click-indicator span,
+  .website-shell #simulasi .simulator-click-indicator .simulator-click-hand {
+    animation: none;
+  }
 }
 
 .website-shell.site-mode-dark #simulasi.simulator-section {
@@ -1045,6 +1098,7 @@ html.credit-simulator-visible .website-shell aside[aria-label="Floating Actions"
 @media (max-width: 1023px) {
   .website-shell #simulasi .simulator-container {
     grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
     padding: 24px;
   }
 
@@ -1058,6 +1112,11 @@ html.credit-simulator-visible .website-shell aside[aria-label="Floating Actions"
   .website-shell #simulasi .simulator-cta-annotation,
   .website-shell #simulasi .simulator-click-indicator {
     display: none;
+  }
+
+  .website-shell #simulasi .simulator-cta-rays,
+  .website-shell #simulasi .simulator-cta-action .simulator-apply-button {
+    animation: none;
   }
 }
 
@@ -1083,17 +1142,17 @@ html.credit-simulator-visible .website-shell aside[aria-label="Floating Actions"
   .website-shell #simulasi .simulator-unit-heading {
     gap: 9px;
     font-size: 17px;
+    margin-bottom: 6px;
   }
 
   .website-shell #simulasi .simulator-honda-logo {
     width: 50px;
-    height: 36px;
+    height: 40px;
   }
 
   .website-shell #simulasi .simulator-honda-logo img {
     width: 50px;
     height: 40px;
-    transform: translateY(-3px);
   }
 
   .website-shell #simulasi .simulator-tenor-options {

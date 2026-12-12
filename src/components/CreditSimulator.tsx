@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, CalendarDays, Check, CheckCircle2, Handshake, Info, Percent, Search, ShieldCheck, X, Zap } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, Handshake, Info, Percent, Search, ShieldCheck, X, Zap } from 'lucide-react';
 import { Motor, DealerSettings, FIFPriceList } from '../types';
 import { formatRupiah } from '../services/api';
 import { getFIFPriceListModel, getMotorOtrPrice } from '../services/fifPriceList';
@@ -307,7 +307,7 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
 
               <div>
                 <div className="simulator-result-heading">
-                  <CheckCircle2 aria-hidden="true" />
+                  <Check aria-hidden="true" />
                   Hasil Perhitungan Cicilan
                 </div>
                 
@@ -363,29 +363,25 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
               {/* Action Button */}
               <div className="simulator-cta-action">
                 <svg className="simulator-cta-rays" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
-                  <path d="M12 38l10-18 M28 20l6-17 M40 38l12-18" />
+                  <path className="simulator-ray-outline" d="M12 38l10-18 M28 20l6-17 M40 38l12-18" />
+                  <path className="simulator-ray-inner" d="M12 38l10-18 M28 20l6-17 M40 38l12-18" />
                 </svg>
                 <div className="simulator-cta-annotation" aria-hidden="true">
                   <svg className="simulator-annotation-rays" viewBox="0 0 28 24" focusable="false">
-                    <path d="m3 20 5-9m5 5 2-11m5 14 6-9" />
+                    <path className="simulator-ray-outline" d="m3 20 5-9m5 5 2-11m5 14 6-9" />
+                    <path className="simulator-ray-inner" d="m3 20 5-9m5 5 2-11m5 14 6-9" />
                   </svg>
-                  <svg className="simulator-annotation-arrow" viewBox="0 0 190 90" focusable="false">
-                    <path d="M5 40C38 45 42 71 91 75c27 1 52 0 73-29" />
-                    <path d="m145 28 19 18-15 13" />
-                  </svg>
+                  <img className="simulator-annotation-arrow" src="/images/simulator-arrow.png" alt="" draggable="false" />
                   <span>Klik untuk<br />melanjutkan</span>
                 </div>
                 <div className="simulator-click-indicator" aria-hidden="true">
                   <span />
-                  <svg viewBox="0 0 76 80" focusable="false">
-                    <path d="M22 52V-20a8 8 0 0 1 16 0v61l2-10a6 6 0 0 1 12 2l-2 11 3-8a6 6 0 0 1 11 4l-3 11 3-5a6 6 0 0 1 10 5l-7 17a14 14 0 0 1-13 9H31a15 15 0 0 1-12-6L6 54a6 6 0 0 1 10-8l6 6Z" />
-                    <path className="simulator-hand-detail" d="m37 42-2 12m15-11-4 12m15-7-5 11" />
-                  </svg>
+                  <img className="simulator-click-hand" src="/images/simulator-hand.png" alt="" draggable="false" />
                 </div>
                 <button
                   onClick={handleApply}
                   disabled={!activeMotor}
-                  className="simulator-apply-button w-full py-3.5 px-4 bg-red-600 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-red-900/40 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="simulator-apply-button w-full py-3.5 px-4 bg-red-600 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-red-900/40 flex items-center justify-center gap-2 transition-all"
                 >
                   <span>Lanjutkan Ambil Motor Ini</span>
                   <ArrowRight className="w-4 h-4" />
