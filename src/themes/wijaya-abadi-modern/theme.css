@@ -845,10 +845,10 @@
 
 .website-shell #simulasi .simulator-cta-rays {
   position: absolute;
-  top: -22px;
-  right: -36px;
-  width: 50px;
-  height: 50px;
+  top: -25px;
+  right: -39px;
+  width: 58px;
+  height: 58px;
   overflow: visible;
   fill: none;
   stroke: #f21435;
@@ -859,12 +859,12 @@
 
 .website-shell #simulasi .simulator-cta-rays .simulator-ray-outline {
   stroke: #ffffff;
-  stroke-width: 11px;
+  stroke-width: 15px;
 }
 
 .website-shell #simulasi .simulator-cta-rays .simulator-ray-inner {
   stroke: #f21435;
-  stroke-width: 6px;
+  stroke-width: 9px;
 }
 
 .website-shell #simulasi .simulator-cta-action .simulator-apply-button {
@@ -943,10 +943,10 @@
 .website-shell #simulasi .simulator-annotation-rays {
   position: absolute;
   z-index: 3;
-  top: 5px;
-  left: -76px;
-  width: 28px;
-  height: 24px;
+  top: 2px;
+  left: -77px;
+  width: 32px;
+  height: 28px;
   overflow: visible;
   fill: none;
   stroke: #f21435;
@@ -956,12 +956,12 @@
 
 .website-shell #simulasi .simulator-annotation-rays .simulator-ray-outline {
   stroke: #ffffff;
-  stroke-width: 7px;
+  stroke-width: 8px;
 }
 
 .website-shell #simulasi .simulator-annotation-rays .simulator-ray-inner {
   stroke: #f21435;
-  stroke-width: 3.5px;
+  stroke-width: 4px;
 }
 
 .website-shell #simulasi .simulator-click-indicator {
