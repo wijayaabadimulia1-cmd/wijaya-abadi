@@ -846,9 +846,9 @@
 .website-shell #simulasi .simulator-cta-rays {
   position: absolute;
   top: -34px;
-  right: -14px;
-  width: 54px;
-  height: 58px;
+  right: -36px;
+  width: 64px;
+  height: 64px;
   overflow: visible;
   fill: none;
   stroke: #f21435;
@@ -860,12 +860,12 @@
 
 .website-shell #simulasi .simulator-cta-rays .simulator-ray-outline {
   stroke: #ffffff;
-  stroke-width: 15px;
+  stroke-width: 13px;
 }
 
 .website-shell #simulasi .simulator-cta-rays .simulator-ray-inner {
   stroke: #f21435;
-  stroke-width: 9px;
+  stroke-width: 7px;
 }
 
 .website-shell #simulasi .simulator-cta-action .simulator-apply-button {
