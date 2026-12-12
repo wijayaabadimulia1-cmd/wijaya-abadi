@@ -845,8 +845,8 @@
 
 .website-shell #simulasi .simulator-cta-rays {
   position: absolute;
-  top: -49px;
-  right: -32px;
+  top: -34px;
+  right: -14px;
   width: 54px;
   height: 58px;
   overflow: visible;
@@ -854,6 +854,7 @@
   stroke: #f21435;
   stroke-linecap: round;
   stroke-width: 5px;
+  filter: drop-shadow(0 2px 1px rgba(120, 0, 18, 0.35));
   animation: simulator-cta-sparkle 3.2s ease-in-out infinite;
 }
 
