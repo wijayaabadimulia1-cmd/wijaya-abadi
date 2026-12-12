@@ -442,6 +442,8 @@ Environment=OWNER_ANALYTICS_SOLUSI_DB_FILE=$OWNER_ANALYTICS_SOLUSI_DB_FILE
 Environment=OWNER_ANALYTICS_ID_DB_FILE=$OWNER_ANALYTICS_ID_DB_FILE
 ExecStart=
 ExecStart=/usr/bin/node $RELEASE_DIR/dist/server.cjs
+Restart=on-failure
+RestartSec=3
 EOF
 
 CUTOVER_STARTED=1
@@ -518,6 +520,8 @@ Environment=CATALOG_API_URL=$CATALOG_API_URL
 Environment=CATALOG_OWNER_DATA_FILE=$DATA_DIR/db.json
 ExecStart=
 ExecStart=/usr/bin/env PORT=$port /usr/bin/node $RELEASE_DIR/dist/server.cjs
+Restart=on-failure
+RestartSec=3
 EOF
 done
 sudo systemctl daemon-reload
@@ -706,6 +710,8 @@ Environment=CATALOG_API_URL=$CATALOG_API_URL
 Environment=CATALOG_OWNER_DATA_FILE=$DATA_DIR/db.json
 ExecStart=
 ExecStart=/usr/bin/node $RELEASE_DIR/dist/server.cjs
+Restart=on-failure
+RestartSec=3
 EOF
 sudo systemctl daemon-reload
 sudo systemctl reset-failed "$ID_SERVICE" || true

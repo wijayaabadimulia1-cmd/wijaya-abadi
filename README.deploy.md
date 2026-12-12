@@ -118,6 +118,8 @@ pm2 save
 pm2 status
 ```
 
+For production releases through GitHub Actions, the managed website processes run under `systemd`; the deploy workflow stops legacy PM2 instances and configures automatic restart after failures.
+
 Proses `honda-wijaya-abadi` (3000) memiliki API katalog; `wijaya-kreditmotor` (3001), `solusi-kreditmotor` (3002), dan `kreditmotorhonda-id` (3003) mem-proxy operasi katalog melalui `http://127.0.0.1:3000` agar komunikasi tetap di loopback VPS. Rendering halaman, halaman produk, dan sitemap situs konsumen juga mengambil motor serta price list FIF dari API tersebut; jika API tidak tersedia atau `CATALOG_API_URL` tidak dikonfigurasi, request gagal dengan 503 dan tidak memakai katalog lokal yang mungkin usang. Database tiap situs tetap menyimpan pengaturan, konten, leads, dan administrasinya sendiri. Semua proses memakai satu `UPLOADS_DIR` dan root analytics bersama.
 
 ## 8. Konfigurasi Nginx
