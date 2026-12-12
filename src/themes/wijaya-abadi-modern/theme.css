@@ -845,9 +845,9 @@
 
 .website-shell #simulasi .simulator-cta-rays {
   position: absolute;
-  top: -25px;
-  right: -39px;
-  width: 58px;
+  top: -49px;
+  right: -32px;
+  width: 54px;
   height: 58px;
   overflow: visible;
   fill: none;
@@ -943,8 +943,8 @@
 .website-shell #simulasi .simulator-annotation-rays {
   position: absolute;
   z-index: 3;
-  top: 2px;
-  left: -77px;
+  top: -3px;
+  left: -52px;
   width: 32px;
   height: 28px;
   overflow: visible;
