@@ -845,7 +845,7 @@
 
 .website-shell #simulasi .simulator-cta-rays {
   position: absolute;
-  top: -34px;
+  top: -48px;
   right: -36px;
   width: 64px;
   height: 64px;
@@ -855,17 +855,16 @@
   stroke-linecap: round;
   stroke-width: 5px;
   filter: drop-shadow(0 2px 1px rgba(120, 0, 18, 0.35));
-  animation: simulator-cta-sparkle 3.2s ease-in-out infinite;
 }
 
 .website-shell #simulasi .simulator-cta-rays .simulator-ray-outline {
   stroke: #ffffff;
-  stroke-width: 13px;
+  stroke-width: 11px;
 }
 
 .website-shell #simulasi .simulator-cta-rays .simulator-ray-inner {
   stroke: #f21435;
-  stroke-width: 7px;
+  stroke-width: 6px;
 }
 
 .website-shell #simulasi .simulator-cta-action .simulator-apply-button {
@@ -1021,14 +1020,7 @@
   72% { opacity: 0.65; transform: scale(0.86); }
 }
 
-@keyframes simulator-cta-sparkle {
-  0%, 52%, 100% { opacity: 0.65; transform: scale(0.92); }
-  58%, 66% { opacity: 1; transform: scale(1.12); }
-  72% { opacity: 0.65; transform: scale(0.92); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .website-shell #simulasi .simulator-cta-rays,
   .website-shell #simulasi .simulator-cta-action .simulator-apply-button,
   .website-shell #simulasi .simulator-click-indicator span,
   .website-shell #simulasi .simulator-click-indicator .simulator-click-hand {
@@ -1115,7 +1107,6 @@ html.credit-simulator-visible .website-shell aside[aria-label="Floating Actions"
     display: none;
   }
 
-  .website-shell #simulasi .simulator-cta-rays,
   .website-shell #simulasi .simulator-cta-action .simulator-apply-button {
     animation: none;
   }
