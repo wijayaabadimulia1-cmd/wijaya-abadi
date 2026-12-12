@@ -363,8 +363,8 @@ export const CreditSimulator: React.FC<CreditSimulatorProps> = ({
               {/* Action Button */}
               <div className="simulator-cta-action">
                 <svg className="simulator-cta-rays" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                  <path className="simulator-ray-outline" d="M8 49 20 23 M29 49 40 17 M50 51 61 25" />
-                  <path className="simulator-ray-inner" d="M8 49 20 23 M29 49 40 17 M50 51 61 25" />
+                  <path className="simulator-ray-outline" d="M10 49 19 24 M25 47 34 14 M41 49 54 25" />
+                  <path className="simulator-ray-inner" d="M10 49 19 24 M25 47 34 14 M41 49 54 25" />
                 </svg>
                 <div className="simulator-cta-annotation" aria-hidden="true">
                   <svg className="simulator-annotation-rays" viewBox="0 0 32 28" focusable="false">
