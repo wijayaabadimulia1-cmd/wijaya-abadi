@@ -4665,6 +4665,24 @@ async function startServer() {
       menu,
     });
     if (db.whatsappLogs.length > 20_000) db.whatsappLogs.splice(0, db.whatsappLogs.length - 20_000);
+    if (req.body?.registerSalesCounterLead === true) {
+      db.interests = Array.isArray(db.interests) ? db.interests : [];
+      db.interests.unshift({
+        id: `lead-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
+        host,
+        motor_id: '',
+        motor_name: 'WhatsApp',
+        customer_name: 'Prospek WhatsApp (anonim)',
+        phone: '',
+        note: `Klik tombol "${menu}" pada halaman ${pagePath}`,
+        source: 'whatsapp-click',
+        menu,
+        path: pagePath,
+        status: 'Baru',
+        created_at: new Date().toISOString(),
+      });
+      if (db.interests.length > 20_000) db.interests.splice(20_000);
+    }
     if (!writeDb(db)) return res.status(500).json({ error: 'Gagal menyimpan klik WhatsApp.' });
     return res.status(201).json({ recorded: true });
   });
@@ -4820,6 +4838,9 @@ async function startServer() {
         host: normalizeAnalyticsHost(lead.host || legacyHost),
         customerName: String(lead.customer_name || 'Calon Pembeli'),
         motorName: String(lead.motor_name || 'Umum'),
+        source: lead.source === 'whatsapp-click' ? 'whatsapp-click' : 'form',
+        menu: lead.source === 'whatsapp-click' ? String(lead.menu || 'WhatsApp') : '',
+        path: lead.source === 'whatsapp-click' ? String(lead.path || '') : '',
         status: String(lead.status || 'Baru'),
         createdAt: String(lead.created_at || ''),
       })).filter((lead: any) => lead.id && validHosts.has(lead.host));

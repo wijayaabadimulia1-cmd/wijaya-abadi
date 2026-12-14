@@ -44,7 +44,13 @@
       body: JSON.stringify(payload),
       keepalive: true,
       mode: 'cors',
-    }).catch(function () {});
+    }).then(function (response) {
+      if (!response.ok) {
+        console.error('Owner analytics event failed:', type, response.status);
+      }
+    }).catch(function (error) {
+      console.error('Owner analytics event request failed:', type, error);
+    });
   }
 
   sendEvent('visit', {
@@ -75,6 +81,7 @@
       eventId: createId(),
       path: window.location.pathname,
       menu: menu || 'WhatsApp',
+      registerSalesCounterLead: true,
     };
 
     sendEvent('whatsapp', payload);

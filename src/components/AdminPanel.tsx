@@ -2911,7 +2911,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
                   <div>
                     <h2 className="text-lg font-bold text-white">Daftar Peminat & Prospek Masuk</h2>
                     <p className="text-xs text-zinc-400">
-                      Tersimpan secara dinamis setiap kali pengunjung mengklik "Saya Tertarik" atau "Ajukan Kredit"
+                      Termasuk formulir minat dan klik WhatsApp anonim; klik belum memastikan pesan terkirim
                     </p>
                   </div>
                 </div>
@@ -2957,16 +2957,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
                                 </td>
 
                                 <td className="py-3.5 px-4">
-                                  <span className="font-medium text-zinc-300">{lead.phone}</span>
+                                  <span className="font-medium text-zinc-300">{lead.source === 'whatsapp-click' ? 'Tidak tersedia (anonim)' : lead.phone || '-'}</span>
                                 </td>
 
                                 <td className="py-3.5 px-4 font-semibold text-red-400">
-                                  {lead.motor_name}
+                                  {lead.source === 'whatsapp-click' ? 'Klik WhatsApp' : lead.motor_name}
                                 </td>
 
                                 <td className="py-3.5 px-4 text-zinc-300">
-                                  <div className="font-medium">{lead.payment_method}</div>
-                                  <div className="text-[11px] text-zinc-400">{lead.dp_estimate || '-'}</div>
+                                  <div className="font-medium">{lead.source === 'whatsapp-click' ? '-' : lead.payment_method || '-'}</div>
+                                  <div className="text-[11px] text-zinc-400">{lead.source === 'whatsapp-click' ? '-' : lead.dp_estimate || '-'}</div>
                                 </td>
 
                                 <td className="py-3.5 px-4 text-zinc-400 max-w-xs truncate">
@@ -2990,16 +2990,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
 
                                 <td className="py-3.5 px-4 text-right">
                                   <div className="flex items-center justify-end gap-2">
-                                    <a
-                                      href={waUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-2.5 py-1.5 font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                                      title={`Balas langsung via WhatsApp ke ${lead.customer_name}`}
-                                    >
-                                      <MessageCircle className="w-4 h-4" />
-                                      <span>Balas langsung</span>
-                                    </a>
+                                    {lead.source !== 'whatsapp-click' && (
+                                      <a
+                                        href={waUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-2.5 py-1.5 font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                        title={`Balas langsung via WhatsApp ke ${lead.customer_name}`}
+                                      >
+                                        <MessageCircle className="w-4 h-4" />
+                                        <span>Balas langsung</span>
+                                      </a>
+                                    )}
                                     <button
                                       onClick={() => handleDeleteLead(lead.id)}
                                       className="p-1.5 text-zinc-400 hover:text-red-400 hover:bg-zinc-800 rounded-lg transition-colors"

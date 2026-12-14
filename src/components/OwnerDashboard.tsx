@@ -37,7 +37,7 @@ interface OwnerAnalytics {
   seoSubdomains: Array<{ host: string; title: string; sslStatus: string; seoRobots: string; postCount: number; updatedAt: string }>;
   seoPosts: Array<{ host: string; title: string; url: string; author: string; updatedAt: string }>;
   articleReaders?: Array<{ host: string; siteType: 'domain' | 'sales-counter'; title: string; slug: string; url: string; readers: number }>;
-  siteLeads: Array<{ id: string; host: string; customerName: string; motorName: string; status: string; createdAt: string }>;
+  siteLeads: Array<{ id: string; host: string; customerName: string; motorName: string; source?: 'form' | 'whatsapp-click'; menu?: string; path?: string; status: string; createdAt: string }>;
   siteLeadsTotal: number;
   dailyVisitors: Array<{ date: string; label: string; visits: number }>;
   topPages: Array<{ page: string; visits: number }>;
@@ -787,7 +787,7 @@ export default function OwnerDashboard() {
                 <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 dark:border-slate-800 sm:flex-row sm:items-center sm:px-6">
                   <div>
                     <h3 className="text-lg font-bold text-slate-900 dark:text-white">Daftar Peminat &amp; Prospek Masuk</h3>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Tersimpan secara dinamis setiap kali pengunjung mengklik &quot;Saya Tertarik&quot; atau &quot;Ajukan Kredit&quot;.</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Termasuk formulir minat dan klik WhatsApp anonim; klik belum memastikan pesan terkirim.</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="shrink-0 text-[11px] text-slate-400">{analytics?.siteLeadsTotal || 0} prospek</span>
@@ -800,7 +800,7 @@ export default function OwnerDashboard() {
                         <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:border-slate-800 dark:bg-slate-800/50">
                           <th className="px-5 py-3.5 sm:px-6">Website / Tanggal</th>
                           <th className="px-5 py-3.5 sm:px-6">Nama Peminat</th>
-                          <th className="px-5 py-3.5 sm:px-6">Unit Diminati</th>
+                          <th className="px-5 py-3.5 sm:px-6">Minat / Sumber</th>
                           <th className="px-5 py-3.5 sm:px-6">Status</th>
                         </tr>
                       </thead>
@@ -821,7 +821,10 @@ export default function OwnerDashboard() {
                                 <span className="mt-1 block text-[10px] text-slate-400">{createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt.toLocaleString('id-ID') : '-'}</span>
                               </td>
                               <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-slate-200 sm:px-6">{lead.customerName}</td>
-                              <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300 sm:px-6">{lead.motorName}</td>
+                              <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300 sm:px-6">
+                                {lead.source === 'whatsapp-click' ? `Klik WhatsApp · ${lead.menu || 'Tombol WhatsApp'}` : lead.motorName}
+                                {lead.path && <span className="mt-1 block text-[10px] text-slate-400">Halaman: {lead.path}</span>}
+                              </td>
                               <td className="px-5 py-3.5 sm:px-6"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>{lead.status}</span></td>
                             </tr>
                           );
