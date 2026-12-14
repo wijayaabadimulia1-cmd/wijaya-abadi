@@ -1099,6 +1099,11 @@ function normalizeSearchKeyword(value: unknown) {
 }
 
 const DEFAULT_OWNER_DASHBOARD_KEY = 'KXP6bWUoo2xXqLhrtCTTcBrNqpzUTYqZkEZ2RRULwo0';
+const WORDPRESS_OWNER_SITE_HOST = 'wijayaabadimulia.com';
+const WORDPRESS_OWNER_SITE_ORIGINS = new Set([
+  'https://wijayaabadimulia.com',
+  'https://www.wijayaabadimulia.com',
+]);
 
 function ensureAnalyticsStore(db: any) {
   if (!db || typeof db !== 'object') return db;
@@ -1118,6 +1123,7 @@ function ensureAnalyticsStore(db: any) {
       'kreditmotorhonda.id',
       'solusikreditmotor.cloud',
       'wijaya.kreditmotorhonda.tech',
+      WORDPRESS_OWNER_SITE_HOST,
     ],
     selectedHosts: Array.isArray(dashboardConfig.selectedHosts) && dashboardConfig.selectedHosts.length
       ? dashboardConfig.selectedHosts
@@ -1126,6 +1132,7 @@ function ensureAnalyticsStore(db: any) {
         'kreditmotorhonda.id',
         'solusikreditmotor.cloud',
         'wijaya.kreditmotorhonda.tech',
+        WORDPRESS_OWNER_SITE_HOST,
       ],
     lastUpdated: dashboardConfig.lastUpdated || new Date().toISOString(),
   };
@@ -1148,6 +1155,7 @@ function getOwnerDashboardHosts(db: any = readDb()) {
     'kreditmotorhonda.id',
     'solusikreditmotor.cloud',
     'wijaya.kreditmotorhonda.tech',
+    WORDPRESS_OWNER_SITE_HOST,
   ];
   const discoveredHosts = [
     ...Object.keys(OWNER_ANALYTICS_SITE_DB_FILES),
@@ -2939,6 +2947,7 @@ async function startServer() {
     'https://solusikreditmotor.cloud',
     'https://kreditmotorhonda.id',
     'https://www.kreditmotorhonda.id',
+    ...WORDPRESS_OWNER_SITE_ORIGINS,
   ]);
 
   app.use((req, res, next) => {
@@ -4624,7 +4633,11 @@ async function startServer() {
     const eventId = String(req.body?.eventId || '');
     const pagePath = String(req.body?.path || '/');
     const menu = String(req.body?.menu || '').trim().replace(/[\u0000-\u001f]/g, ' ');
-    const host = normalizeAnalyticsHost(req.hostname);
+    const host = normalizeAnalyticsHost(
+      WORDPRESS_OWNER_SITE_ORIGINS.has(String(req.headers.origin || '').toLowerCase())
+        ? WORDPRESS_OWNER_SITE_HOST
+        : req.hostname,
+    );
     if (!/^[a-zA-Z0-9_-]{8,100}$/.test(sessionId)
       || (eventId && !/^[a-zA-Z0-9_-]{8,100}$/.test(eventId))
       || !pagePath.startsWith('/') || pagePath.length > 200
@@ -4667,6 +4680,7 @@ async function startServer() {
       'kreditmotorhonda.id',
       'solusikreditmotor.cloud',
       'wijaya.kreditmotorhonda.tech',
+      WORDPRESS_OWNER_SITE_HOST,
       ...Object.keys(OWNER_ANALYTICS_SITE_DB_FILES),
       ...seoPages.map((page: any) => `${String(page.subdomain || '').trim().toLowerCase()}.${getSeoPageDomainSuffix(page)}`),
     ])];
@@ -4688,6 +4702,7 @@ async function startServer() {
     const seoPages = Array.isArray(db.settings?.seoPages) ? db.settings.seoPages : [];
     const allowedHosts = new Set([
       'kreditmotorhonda.tech',
+      WORDPRESS_OWNER_SITE_HOST,
       ...Object.keys(OWNER_ANALYTICS_SITE_DB_FILES),
       ...seoPages.map((page: any) => `${String(page.subdomain || '').toLocaleLowerCase('en-US')}.${getSeoPageDomainSuffix(page)}`),
     ]);
