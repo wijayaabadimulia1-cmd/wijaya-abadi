@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Wijaya Owner Dashboard WhatsApp Tracking
  * Description: Records WhatsApp button clicks from Wijaya Abadi Mulia WordPress pages in the owner dashboard.
- * Version: 1.0.0
+ * Version: 1.1.0
  */
 
 if (!defined('ABSPATH')) {
@@ -18,7 +18,7 @@ add_action('wp_enqueue_scripts', static function () {
         'wijaya-owner-dashboard-whatsapp-tracking',
         plugin_dir_url(__FILE__) . 'tracking.js',
         [],
-        '1.0.0',
+        '1.1.0',
         true
     );
 });

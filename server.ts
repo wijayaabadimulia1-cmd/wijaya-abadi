@@ -1105,6 +1105,13 @@ const WORDPRESS_OWNER_SITE_ORIGINS = new Set([
   'https://www.wijayaabadimulia.com',
 ]);
 
+function getAnalyticsRequestHost(req: any) {
+  const origin = String(req.headers.origin || '').toLowerCase();
+  return WORDPRESS_OWNER_SITE_ORIGINS.has(origin)
+    ? WORDPRESS_OWNER_SITE_HOST
+    : normalizeAnalyticsHost(req.hostname);
+}
+
 function ensureAnalyticsStore(db: any) {
   if (!db || typeof db !== 'object') return db;
   if (!db.analytics || typeof db.analytics !== 'object') db.analytics = {};
@@ -4536,7 +4543,7 @@ async function startServer() {
   app.post('/api/analytics/visit', (req, res) => {
     const sessionId = String(req.body?.sessionId || '');
     const pagePath = String(req.body?.path || '/');
-    const host = normalizeAnalyticsHost(req.hostname);
+    const host = getAnalyticsRequestHost(req);
     const normalizedPath = pagePath.split(/[?#]/, 1)[0].toLocaleLowerCase('en-US');
     const allowedSources = new Set(['Organik Search', 'Social Media', 'Direct', 'Referral', 'Lainnya']);
     const source = allowedSources.has(String(req.body?.source || '')) ? String(req.body.source) : 'Lainnya';
@@ -4633,11 +4640,7 @@ async function startServer() {
     const eventId = String(req.body?.eventId || '');
     const pagePath = String(req.body?.path || '/');
     const menu = String(req.body?.menu || '').trim().replace(/[\u0000-\u001f]/g, ' ');
-    const host = normalizeAnalyticsHost(
-      WORDPRESS_OWNER_SITE_ORIGINS.has(String(req.headers.origin || '').toLowerCase())
-        ? WORDPRESS_OWNER_SITE_HOST
-        : req.hostname,
-    );
+    const host = getAnalyticsRequestHost(req);
     if (!/^[a-zA-Z0-9_-]{8,100}$/.test(sessionId)
       || (eventId && !/^[a-zA-Z0-9_-]{8,100}$/.test(eventId))
       || !pagePath.startsWith('/') || pagePath.length > 200

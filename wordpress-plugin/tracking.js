@@ -1,5 +1,5 @@
 (function () {
-  const endpoint = 'https://kreditmotorhonda.tech/api/analytics/whatsapp';
+  const endpoint = 'https://kreditmotorhonda.tech/api/analytics';
   const sessionKey = 'hwa-visitor-session';
 
   function createId() {
@@ -21,6 +21,37 @@
       return createId();
     }
   }
+
+  function getTrafficSource() {
+    if (!document.referrer) return 'Direct';
+
+    try {
+      const referrerHost = new URL(document.referrer).hostname.toLowerCase();
+      if (/google\.|bing\.|yahoo\.|duckduckgo\./.test(referrerHost)) return 'Organik Search';
+      if (/facebook\.|instagram\.|tiktok\.|youtube\.|x\.com$|twitter\.|linkedin\./.test(referrerHost)) return 'Social Media';
+      if (referrerHost !== window.location.hostname.toLowerCase()) return 'Referral';
+    } catch {
+      return 'Lainnya';
+    }
+
+    return 'Direct';
+  }
+
+  function sendEvent(type, payload) {
+    void fetch(`${endpoint}/${type}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+      mode: 'cors',
+    }).catch(function () {});
+  }
+
+  sendEvent('visit', {
+    sessionId: getSessionId(),
+    path: window.location.pathname,
+    source: getTrafficSource(),
+  });
 
   document.addEventListener('click', function (event) {
     const target = event.target instanceof Element ? event.target.closest('a[href]') : null;
@@ -46,12 +77,6 @@
       menu: menu || 'WhatsApp',
     };
 
-    void fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      keepalive: true,
-      mode: 'cors',
-    }).catch(function () {});
+    sendEvent('whatsapp', payload);
   }, true);
 })();
