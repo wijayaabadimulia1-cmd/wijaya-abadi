@@ -685,7 +685,7 @@ function getGoogleTrackingScript(hostname = '') {
   const host = normalizeAnalyticsHost(hostname);
   const consentInitialization = `<script>window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}gtag('consent','default',{'ad_user_data':'denied','ad_personalization':'denied','ad_storage':'denied','analytics_storage':'denied','wait_for_update':500});gtag('js',new Date());</script>`;
   if (host === 'kreditmotorhonda.id' || host.endsWith('.kreditmotorhonda.id')) {
-    return `${consentInitialization}<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W6NNC8TC"></script>`;
+    return `${consentInitialization}<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5MNMM5CB"></script>`;
   }
   if (host === 'solusikreditmotor.cloud' || host.endsWith('.solusikreditmotor.cloud')) {
     return `${consentInitialization}<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18632346131"></script><script>gtag('config','AW-18632346131');</script><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W7PC28PJ"></script>`;
