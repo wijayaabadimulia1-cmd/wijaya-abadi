@@ -688,7 +688,7 @@ function getGoogleTrackingScript(hostname = '') {
     return `${consentInitialization}<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5MNMM5CB"></script>`;
   }
   if (host === 'solusikreditmotor.cloud' || host.endsWith('.solusikreditmotor.cloud')) {
-    return `${consentInitialization}<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18632346131"></script><script>gtag('config','AW-18632346131');</script><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W7PC28PJ"></script>`;
+    return `${consentInitialization}<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18632346131"></script><script>gtag('config','AW-18632346131');</script><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P7J47TG3"></script>`;
   }
   if (host === 'kreditmotorhonda.tech' || host.endsWith('.kreditmotorhonda.tech')) {
     return `${consentInitialization}<script>gtag('config','G-9PJGPJZD6B');</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-9PJGPJZD6B"></script>`;
