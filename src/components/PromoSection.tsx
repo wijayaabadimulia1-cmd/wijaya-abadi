@@ -5,6 +5,7 @@ import { DEFAULT_CATALOG_ANIMATION } from '../catalogAnimation';
 import { MAX_PROMO_IMAGES } from '../constants';
 import { createWhatsAppUrl } from '../utils/whatsapp';
 import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from '../utils/images';
+import { getPromoSlug } from '../utils/promoSeo';
 
 interface PromoImageCarouselProps {
   images: string[];
@@ -121,7 +122,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
               {promos.slice(0, 3).map((promo, index) => {
                 const image = promo.images?.[0];
                 return (
-                  <a className="showcase-promo-preview__card" href="/promo" key={promo.id || index}>
+                  <a className="showcase-promo-preview__card" href={`/promo/${getPromoSlug(promo, promos)}/`} key={promo.id || index}>
                     <span className="showcase-promo-preview__copy">
                       <span className="showcase-promo-preview__badge">{promo.badge || 'PROMO'}</span>
                       <strong>{promo.title}</strong>
@@ -218,6 +219,12 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
                       Promo Honda Bandung • Kredit Motor Honda
                     </div>
                     <a
+                      className="mt-4 inline-flex text-sm font-bold text-red-300 underline-offset-4 hover:underline"
+                      href={`/promo/${getPromoSlug(promo, promos)}/`}
+                    >
+                      Lihat detail promo
+                    </a>
+                    <a
                       href={waUrl}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -260,3 +267,57 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
     </>
   );
 };
+
+export function PromoDetailPage({ promo, settings }: { promo: Promo; settings: DealerSettings }) {
+  const image = promo.images?.find(Boolean);
+  const whatsappUrl = createWhatsAppUrl(
+    settings.phone,
+    `Halo Honda Wijaya Abadi, saya ingin klaim penawaran "${promo.title} - ${promo.description}". Mohon informasi syarat dan ketentuannya.`,
+  );
+
+  return (
+    <article className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <a href="/promo/" className="inline-flex items-center gap-2 text-sm font-semibold text-red-300 hover:text-red-200">
+        <ArrowRight aria-hidden="true" className="rotate-180" /> Semua promo
+      </a>
+      <div className="mt-6 grid gap-8 overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/70 p-5 shadow-2xl sm:p-8 lg:grid-cols-2 lg:items-center">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-red-500/30 bg-red-600/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-red-200">
+              {promo.badge || 'Promo Honda'}
+            </span>
+            {promo.discountValue && (
+              <span className="rounded-md border border-yellow-400/20 bg-yellow-400/10 px-2.5 py-1 text-xs font-extrabold text-yellow-300">
+                {promo.discountValue}
+              </span>
+            )}
+          </div>
+          <h1 className="mt-4 text-3xl font-black leading-tight text-white sm:text-4xl">{promo.title}</h1>
+          {promo.description && <p className="mt-4 whitespace-pre-line text-base leading-7 text-zinc-300">{promo.description}</p>}
+          <section className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-5">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-100">Syarat dan ketentuan</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-6 text-zinc-400">{promo.terms || 'Syarat dan ketentuan dapat dikonsultasikan dengan tim sales.'}</p>
+          </section>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-red-700"
+          >
+            <MessageSquare aria-hidden="true" className="h-4 w-4" /> Tanyakan promo ini
+          </a>
+        </div>
+        {image && (
+          <img
+            src={responsiveUploadImageUrl(image, 960)}
+            srcSet={responsiveUploadImageSrcSet(image, [320, 640, 960])}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            alt={`Detail ${promo.title}`}
+            className="max-h-[34rem] w-full rounded-2xl object-contain"
+            loading="eager"
+          />
+        )}
+      </div>
+    </article>
+  );
+}

@@ -28,6 +28,7 @@ import {
   normalizeCatalogAnimationSpeed,
 } from '../catalogAnimation';
 import { getYouTubeEmbedUrl, getYouTubeVideoId, isHttpUrl } from '../utils/articleVideo';
+import { generateArticleSeoMetadata } from '../utils/promoSeo';
 
 const ARTICLE_TEMPLATES: Array<{ value: ArticleTemplate; label: string; category: string }> = [
   { value: 'blog', label: 'Blog', category: 'Artikel' },
@@ -83,9 +84,10 @@ function getVideoPreview(article: Partial<Article>) {
 
 interface ArticleManagerProps {
   onRefreshData: () => void | Promise<void>;
+  siteKeywords?: string;
 }
 
-export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
+export function ArticleManager({ onRefreshData, siteKeywords = '' }: ArticleManagerProps) {
   const [articles, setArticles] = useState<Article[]>([]);
   const [analytics, setAnalytics] = useState<ArticleAnalytics>(emptyAnalytics);
   const [publishSites, setPublishSites] = useState<ArticlePublishSiteOption[]>([]);
@@ -111,6 +113,22 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
   const imagesInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const publishTargetsRequestIdRef = useRef(0);
+  const generatedSeo = editingArticle ? generateArticleSeoMetadata(editingArticle, siteKeywords) : null;
+
+  const updateArticleContent = (patch: Partial<Article>) => {
+    setEditingArticle((current) => {
+      if (!current) return current;
+      const previousSeo = generateArticleSeoMetadata(current, siteKeywords);
+      const next = { ...current, ...patch };
+      const nextSeo = generateArticleSeoMetadata(next, siteKeywords);
+      return {
+        ...next,
+        metaTitle: !current.metaTitle || current.metaTitle === previousSeo.metaTitle ? nextSeo.metaTitle : current.metaTitle,
+        metaDescription: !current.metaDescription || current.metaDescription === previousSeo.metaDescription ? nextSeo.metaDescription : current.metaDescription,
+        metaKeywords: !current.metaKeywords || current.metaKeywords === previousSeo.metaKeywords ? nextSeo.metaKeywords : current.metaKeywords,
+      };
+    });
+  };
 
   const loadArticles = async () => {
     setIsLoading(true);
@@ -314,6 +332,9 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
       slug: slugifyArticle(editingArticle.slug || editingArticle.title || ''),
       excerpt: editingArticle.excerpt?.trim(),
       content: editingArticle.content?.trim(),
+      metaTitle: editingArticle.metaTitle ?? generatedSeo?.metaTitle,
+      metaDescription: editingArticle.metaDescription ?? generatedSeo?.metaDescription,
+      metaKeywords: editingArticle.metaKeywords ?? generatedSeo?.metaKeywords,
       images: getArticleImages(editingArticle),
       videoMedia: editingArticle.videoMedia ?? null,
       animation: editingArticle.animation || DEFAULT_CATALOG_ANIMATION,
@@ -649,7 +670,7 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
                   </div>
                   <div className="grid gap-5 lg:grid-cols-2">
                     <label className={labelClass}>Judul artikel *
-                      <input required value={editingArticle.title || ''} onChange={(event) => setEditingArticle({ ...editingArticle, title: event.target.value, ...(!isSlugManuallyEdited ? { slug: slugifyArticle(event.target.value) } : {}) })} className={inputClass} placeholder="Contoh: Review Honda Vario 160 Terbaru" />
+                      <input required value={editingArticle.title || ''} onChange={(event) => updateArticleContent({ title: event.target.value, ...(!isSlugManuallyEdited ? { slug: slugifyArticle(event.target.value) } : {}) })} className={inputClass} placeholder="Contoh: Review Honda Vario 160 Terbaru" />
                     </label>
                     <label className={labelClass}>Template artikel
                       <select value={editingArticle.template || 'blog'} onChange={(event) => {
@@ -663,15 +684,15 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
                       <input required value={editingArticle.slug || ''} onChange={(event) => { setIsSlugManuallyEdited(true); setEditingArticle({ ...editingArticle, slug: slugifyArticle(event.target.value) }); }} className={inputClass} />
                     </label>
                     <label className={labelClass}>Kategori
-                      <input value={editingArticle.category || ''} onChange={(event) => setEditingArticle({ ...editingArticle, category: event.target.value })} className={inputClass} placeholder="Panduan Honda" />
+                      <input value={editingArticle.category || ''} onChange={(event) => updateArticleContent({ category: event.target.value })} className={inputClass} placeholder="Panduan Honda" />
                     </label>
                   </div>
 
                   <label className={labelClass}>Ringkasan artikel *
-                    <textarea required rows={3} maxLength={500} value={editingArticle.excerpt || ''} onChange={(event) => setEditingArticle({ ...editingArticle, excerpt: event.target.value })} className={`${inputClass} resize-y`} placeholder="Ringkasan yang menjelaskan isi artikel kepada pembaca." />
+                    <textarea required rows={3} maxLength={500} value={editingArticle.excerpt || ''} onChange={(event) => updateArticleContent({ excerpt: event.target.value })} className={`${inputClass} resize-y`} placeholder="Ringkasan yang menjelaskan isi artikel kepada pembaca." />
                   </label>
                   <label className={labelClass}>Isi artikel *
-                    <textarea required rows={9} value={editingArticle.content || ''} onChange={(event) => setEditingArticle({ ...editingArticle, content: event.target.value })} className={`${inputClass} resize-y leading-7`} placeholder={'Tulis isi artikel di sini.\n\nPisahkan paragraf dengan satu baris kosong.'} />
+                    <textarea required rows={9} value={editingArticle.content || ''} onChange={(event) => updateArticleContent({ content: event.target.value })} className={`${inputClass} resize-y leading-7`} placeholder={'Tulis isi artikel di sini.\n\nPisahkan paragraf dengan satu baris kosong.'} />
                   </label>
 
                   {(editingArticle.template === 'review' || editingArticle.template === 'video') && (
@@ -847,16 +868,16 @@ export function ArticleManager({ onRefreshData }: ArticleManagerProps) {
                   </section>
 
                   <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
-                    <div><h4 className="font-bold text-stone-950">Form SEO Artikel</h4><p className="mt-1 text-xs text-stone-500">Metadata digunakan pada halaman artikel dan hasil pencarian Google.</p></div>
+                    <div><h4 className="font-bold text-stone-950">Form SEO Artikel</h4><p className="mt-1 text-xs text-stone-500">Metadata otomatis dibuat dari judul, kategori, ringkasan, isi, dan keyword situs. Anda tetap dapat mengubahnya secara manual.</p></div>
                     <label className={labelClass}>Meta Title
-                      <input maxLength={200} value={editingArticle.metaTitle || ''} onChange={(event) => setEditingArticle({ ...editingArticle, metaTitle: event.target.value })} className={inputClass} placeholder="Judul SEO artikel Honda..." />
+                      <input maxLength={200} value={editingArticle.metaTitle || generatedSeo?.metaTitle || ''} onChange={(event) => setEditingArticle({ ...editingArticle, metaTitle: event.target.value })} className={inputClass} placeholder="Judul SEO artikel Honda..." />
                     </label>
                     <label className={labelClass}>Meta Description
-                      <textarea maxLength={160} rows={3} value={editingArticle.metaDescription || ''} onChange={(event) => setEditingArticle({ ...editingArticle, metaDescription: event.target.value })} className={`${inputClass} resize-y`} placeholder="Deskripsi artikel untuk hasil pencarian Google..." />
-                      <span className="text-xs font-normal text-stone-400">{(editingArticle.metaDescription || '').length}/160 karakter</span>
+                      <textarea maxLength={160} rows={3} value={editingArticle.metaDescription || generatedSeo?.metaDescription || ''} onChange={(event) => setEditingArticle({ ...editingArticle, metaDescription: event.target.value })} className={`${inputClass} resize-y`} placeholder="Deskripsi artikel untuk hasil pencarian Google..." />
+                      <span className="text-xs font-normal text-stone-400">{(editingArticle.metaDescription || generatedSeo?.metaDescription || '').length}/160 karakter</span>
                     </label>
                     <label className={labelClass}>Keywords
-                      <input maxLength={500} value={editingArticle.metaKeywords || ''} onChange={(event) => setEditingArticle({ ...editingArticle, metaKeywords: event.target.value })} className={inputClass} placeholder="kredit motor honda, promo motor honda" />
+                      <input maxLength={500} value={editingArticle.metaKeywords || generatedSeo?.metaKeywords || ''} onChange={(event) => setEditingArticle({ ...editingArticle, metaKeywords: event.target.value })} className={inputClass} placeholder="kredit motor honda, promo motor honda" />
                     </label>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className={labelClass}>Link sumber artikel (opsional)

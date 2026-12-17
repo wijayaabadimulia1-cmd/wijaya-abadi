@@ -43,6 +43,7 @@ export type PromoTemplate = 'classic' | 'showcase' | 'compact';
 
 export interface Promo {
   id: string;
+  slug?: string;
   title: string;
   description: string;
   terms: string;
@@ -52,6 +53,7 @@ export interface Promo {
   promoAnimation?: CatalogAnimation;
   promoTemplate?: PromoTemplate;
   created_at?: string;
+  updated_at?: string;
   isGlobal?: boolean;
   isLocal?: boolean;
   disabledHosts?: string[];

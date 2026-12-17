@@ -2244,7 +2244,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
           </div>
         ) : (
           <>
-            {activeTab === 'articles' && <ArticleManager onRefreshData={onRefreshData} />}
+            {activeTab === 'articles' && <ArticleManager onRefreshData={onRefreshData} siteKeywords={settings?.seoKeywords || ''} />}
             {activeTab === 'catalog-order' && settings && (
               <CatalogOrderPanel
                 motors={motors}

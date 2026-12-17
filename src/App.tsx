@@ -9,7 +9,7 @@ import { AstraHondaHero, AstraHondaTopBar } from './components/AstraHondaHero';
 import { CatalogSection } from './components/CatalogSection';
 import { CreditSimulator } from './components/CreditSimulator';
 import { CompareModal } from './components/CompareModal';
-import { PromoSection } from './components/PromoSection';
+import { PromoDetailPage, PromoSection } from './components/PromoSection';
 import { ManifestoSection } from './components/ManifestoSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { ArticleSection } from './components/ArticleSection';
@@ -21,6 +21,7 @@ import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, DEFAULT_SEO_CANONICAL_URL, DE
 import { createWhatsAppUrl, trackWhatsAppClick } from './utils/whatsapp';
 import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from './utils/images';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './utils/seoPosts';
+import { generatePromoSeoMetadata, getPromoSlug } from './utils/promoSeo';
 
 const AdminPanel = lazy(() => import('./components/AdminPanel').then(({ AdminPanel: panel }) => ({ default: panel })));
 
@@ -146,6 +147,8 @@ export default function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
   const directArticleSlug = currentPath.match(/^\/artikel\/([^/]+)$/)?.[1];
   const directArticle = articles.find((article) => article.slug === directArticleSlug && article.published);
+  const directPromoSlug = currentPath.match(/^\/promo\/([^/]+)$/)?.[1];
+  const directPromo = promos.find((promo) => getPromoSlug(promo, promos) === directPromoSlug);
   const hostname = window.location.hostname.toLocaleLowerCase('en-US').replace(/^www\./, '');
   const seoRootDomains = ['kreditmotorhonda.tech', 'kreditmotorhonda.id', 'solusikreditmotor.cloud'];
   const seoRootDomain = seoRootDomains.find((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
@@ -169,6 +172,7 @@ export default function App() {
   const hostSeoPost = hostSeoPage ? findSeoLandingPost(hostSeoPage, currentPath) : undefined;
   const isNotFoundPage = !isAdminRoute
     && !directArticle
+    && !directPromo
     && !hostSeoPage
     && ![
       '/',
@@ -565,6 +569,9 @@ export default function App() {
     const activeLandingSeo = landingSeo[currentPath as keyof typeof landingSeo];
     const articleSlug = currentPath.match(/^\/artikel\/([^/]+)$/)?.[1];
     const activeArticle = articles.find((article) => article.slug === articleSlug && article.published);
+    const activePromoSlug = currentPath.match(/^\/promo\/([^/]+)$/)?.[1];
+    const activePromo = promos.find((promo) => getPromoSlug(promo, promos) === activePromoSlug);
+    const activePromoSeo = activePromo ? generatePromoSeoMetadata(activePromo, settings.name) : undefined;
     const configuredSeoTitle = settings.seoTitle?.trim();
     const configuredSeoDescription = settings.seoDescription?.trim();
     const configuredSeoKeywords = settings.seoKeywords?.trim();
@@ -587,7 +594,9 @@ export default function App() {
     const promoSeo = currentPath === '/promo' && hostname === 'kreditmotorhonda.id'
       ? rootSeoProfile
       : undefined;
-    const title = hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
+    const title = activePromoSeo
+      ? activePromoSeo.title
+      : hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
       ? hostSeoPost.title
       : activeArticle
         ? `${activeArticle.title} | ${settings.name || 'Honda Wijaya Abadi'}`
@@ -595,20 +604,23 @@ export default function App() {
           || (currentPath === '/' ? rootSeoProfile?.title : undefined) || DEFAULT_SEO_TITLE;
     const description = isNotFoundPage
       ? 'Halaman yang Anda cari tidak tersedia. Kembali ke beranda Honda Wijaya Abadi Mulia Motor.'
-      : promoSeo?.promoDescription
+      : activePromoSeo?.description
+        || promoSeo?.promoDescription
         || (hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
           ? hostSeoPost.content.trim().slice(0, 160)
           : activeArticle
             ? activeArticle.excerpt || activeArticle.content.trim().slice(0, 160)
             : hostSeoPage?.seoDescription?.trim() || activeLandingSeo?.description || homepageSeoDescription
               || (currentPath === '/' ? rootSeoProfile?.description : undefined) || DEFAULT_SEO_DESCRIPTION);
-    const keywords = activeArticle
+    const keywords = activePromoSeo?.keywords || (activeArticle
       ? [activeArticle.title, activeArticle.category, settings.seoKeywords].filter(Boolean).join(', ')
       : promoSeo?.promoKeywords || hostSeoPage?.seoKeywords?.trim() || activeLandingSeo?.keywords || homepageSeoKeywords
-        || (currentPath === '/' ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS;
+        || (currentPath === '/' ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS);
     const canonicalPath = currentPath === '/' ? '/' : `${currentPath}/`;
-    const canonicalUrl = hostSeoPage
-      ? `${currentSeoOrigin}${hostSeoPost ? getSeoLandingPostPath(hostSeoPage, hostSeoPost) : '/'}`
+    const canonicalUrl = activePromo
+        ? `${currentSeoOrigin}/promo/${encodeURIComponent(getPromoSlug(activePromo, promos))}/`
+      : hostSeoPage
+        ? `${currentSeoOrigin}${hostSeoPost ? getSeoLandingPostPath(hostSeoPage, hostSeoPost) : '/'}`
       : seoRootDomain
         ? `${currentSeoOrigin}${canonicalPath}`
         : settings.seoCanonicalUrl?.trim() || DEFAULT_SEO_CANONICAL_URL;
@@ -637,11 +649,13 @@ export default function App() {
     setMeta('property', 'og:url', canonicalUrl);
     setMeta('name', 'twitter:title', pageTitle);
     setMeta('name', 'twitter:description', description);
-    const articleImage = activeArticle && (activeArticle.images?.[0] || activeArticle.image);
-    const socialImageUrl = articleImage
-      ? /^https?:\/\//i.test(articleImage)
-        ? articleImage
-        : new URL(articleImage, `${currentSeoOrigin}/`).href
+    const pageImage = activeArticle
+      ? activeArticle.images?.[0] || activeArticle.image
+      : activePromo?.images?.[0];
+    const socialImageUrl = pageImage
+      ? /^https?:\/\//i.test(pageImage)
+        ? pageImage
+        : new URL(pageImage, `${currentSeoOrigin}/`).href
       : new URL('/uploads/og-image.jpg', `${currentSeoOrigin}/`).href;
     setMeta('property', 'og:image', socialImageUrl);
     setMeta('name', 'twitter:image', socialImageUrl);
@@ -653,7 +667,7 @@ export default function App() {
       document.head.appendChild(canonical);
     }
     canonical.href = canonicalUrl;
-  }, [isAdminOpen, articles, settings.name, settings.seoCanonicalUrl, settings.seoDescription, settings.seoKeywords, settings.seoRobots, settings.seoTitle, currentPath, currentSeoOrigin, seoRootDomain, hostSeoPage, hostSeoPost, isNotFoundPage]);
+  }, [isAdminOpen, articles, promos, settings.name, settings.seoCanonicalUrl, settings.seoDescription, settings.seoKeywords, settings.seoRobots, settings.seoTitle, currentPath, currentSeoOrigin, seoRootDomain, hostSeoPage, hostSeoPost, isNotFoundPage]);
 
   // Comparison toggle handler
   const handleToggleCompare = (motor: Motor) => {
@@ -1028,6 +1042,26 @@ export default function App() {
         <main className="min-h-screen">
           <ArticleSection articles={[directArticle]} whatsappNumber={settings.phone} />
         </main>
+      </div>
+    );
+  }
+
+  if (directPromo) {
+    return (
+      <div style={customizationStyle} className={`website-shell ${templateClass} ${customizationClass} ${gradientMotionClass} min-h-screen bg-black text-zinc-100 flex flex-col font-sans selection:bg-red-600 selection:text-white`}>
+        {usesAstraHondaHero && <AstraHondaTopBar settings={settings} />}
+        <Navbar
+          settings={settings}
+          compareList={compareList}
+          onOpenCompare={() => setIsCompareOpen(true)}
+          onOpenInterest={handleOpenInterest}
+          colorMode={colorMode}
+          onToggleColorMode={() => setColorMode((current) => current === 'dark' ? 'light' : 'dark')}
+        />
+        <main className="flex-1">
+          <PromoDetailPage promo={directPromo} settings={settings} />
+        </main>
+        <FooterSection settings={settings} />
       </div>
     );
   }

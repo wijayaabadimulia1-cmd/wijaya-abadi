@@ -19,6 +19,7 @@ import { getYouTubeVideoId, isHttpUrl } from './src/utils/articleVideo';
 import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
 import { fitSeoDescription, fitSeoTitle } from './src/utils/seoMetadata';
 import { shouldIncludeProductSchema } from './src/utils/productSchemaVisibility';
+import { createUniquePromoSlug, generateArticleSeoMetadata, generatePromoSeoMetadata, getPromoSlug } from './src/utils/promoSeo';
 import { getSitePromos, setSitePromos } from './src/utils/sitePromos';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './src/utils/seoPosts';
 import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from './src/utils/images';
@@ -303,7 +304,7 @@ function removeUnreferencedArticleVideoFiles(db: any, candidates: unknown[], hos
   }
 }
 
-function normalizeArticleOptionalFields(input: any, current: any, hostname: string) {
+function normalizeArticleOptionalFields(input: any, current: any, hostname: string, siteKeywords = '') {
   const template = String(input.template ?? current?.template ?? 'blog');
   if (!ARTICLE_TEMPLATES.has(template)) return { error: 'Jenis artikel tidak valid.' };
 
@@ -325,15 +326,32 @@ function normalizeArticleOptionalFields(input: any, current: any, hostname: stri
     return { error: 'Waktu baca harus antara 1 dan 60 menit.' };
   }
 
+  const articleSeoInput = {
+    title: String(input.title ?? current?.title ?? '').trim(),
+    category: String(input.category ?? current?.category ?? '').trim(),
+    excerpt: String(input.excerpt ?? current?.excerpt ?? '').trim(),
+    content: String(input.content ?? current?.content ?? '').trim(),
+  };
+  const currentAutomaticSeo = generateArticleSeoMetadata(current || {}, siteKeywords);
+  const nextAutomaticSeo = generateArticleSeoMetadata(articleSeoInput, siteKeywords);
+  const metaTitleInput = String(input.metaTitle ?? current?.metaTitle ?? '').trim();
+  const metaDescriptionInput = String(input.metaDescription ?? current?.metaDescription ?? '').trim();
+  const metaKeywordsInput = String(input.metaKeywords ?? current?.metaKeywords ?? '').trim();
   const values = {
     template,
     motorModel: String(input.motorModel ?? current?.motorModel ?? '').trim().slice(0, 120),
     productFacts: String(input.productFacts ?? current?.productFacts ?? '').trim().slice(0, 4000),
     promoPeriod: String(input.promoPeriod ?? current?.promoPeriod ?? '').trim().slice(0, 120),
     faqItems: String(input.faqItems ?? current?.faqItems ?? '').trim().slice(0, 12000),
-    metaTitle: String(input.metaTitle ?? current?.metaTitle ?? '').trim().slice(0, 200),
-    metaDescription: String(input.metaDescription ?? current?.metaDescription ?? '').trim().slice(0, 160),
-    metaKeywords: String(input.metaKeywords ?? current?.metaKeywords ?? '').trim().slice(0, 500),
+    metaTitle: !metaTitleInput || metaTitleInput === currentAutomaticSeo.metaTitle || metaTitleInput === nextAutomaticSeo.metaTitle
+      ? nextAutomaticSeo.metaTitle
+      : metaTitleInput.slice(0, 200),
+    metaDescription: !metaDescriptionInput || metaDescriptionInput === currentAutomaticSeo.metaDescription || metaDescriptionInput === nextAutomaticSeo.metaDescription
+      ? nextAutomaticSeo.metaDescription
+      : metaDescriptionInput.slice(0, 160),
+    metaKeywords: !metaKeywordsInput || metaKeywordsInput === currentAutomaticSeo.metaKeywords || metaKeywordsInput === nextAutomaticSeo.metaKeywords
+      ? nextAutomaticSeo.metaKeywords
+      : metaKeywordsInput.slice(0, 500),
     whatsappCta: String(input.whatsappCta ?? current?.whatsappCta ?? '').trim().slice(0, 240),
     sourceUrl,
     readTime,
@@ -761,10 +779,17 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const article = articleSlug
     ? (Array.isArray((initialData as any)?.articles) ? (initialData as any).articles : []).find((item: any) => item.slug === articleSlug && item.published === true)
     : undefined;
+  const promoPath = pathname.match(/^\/promo\/([^/]+)\/?$/);
+  const promoSlug = promoPath?.[1] || '';
+  const promos = Array.isArray((initialData as any)?.promos) ? (initialData as any).promos : [];
+  const promo = promoSlug
+    ? promos.find((item: any) => getPromoSlug(item, promos) === promoSlug)
+    : undefined;
   const articleContentDescription = typeof article?.content === 'string' ? article.content.trim() : '';
   const hostPostDescription = typeof hostPost?.content === 'string' ? hostPost.content.trim() : '';
   const page = landingSeo[pathname.replace(/\/+$/, '') || '/'];
   const pageSettings = getSettingsForSeoPage(settings, hostPage);
+  const promoSeo = promo ? generatePromoSeoMetadata(promo, String(pageSettings.name || 'Honda Wijaya Abadi Mulia Motor')) : undefined;
   const isHostPost = Boolean(hostPost && hostPage && hostPost.id !== hostPage.id);
   const normalizedHostname = normalizeAnalyticsHost(hostname);
   const rootSeoProfile = getSeoDomainHomeProfile(normalizedHostname);
@@ -795,15 +820,21 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     : isKreditMotorIdHomepage
       ? rootSeoProfile?.keywords || configuredSeoKeywords || DEFAULT_SEO_KEYWORDS
     : configuredSeoKeywords || (isHomepage ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS;
-  const rawTitle = String(article
+  const rawTitle = String(promoSeo
+    ? promoSeo.title
+    : article
     ? `${article.metaTitle || article.title} | ${pageSettings.name || 'Honda Wijaya Abadi Mulia'}`
     : isHostPost ? hostPost?.title : promoTitle || hostPage?.seoTitle || hostPage?.title || page?.title || homepageTitle).trim();
   const title = fitSeoTitle(rawTitle);
-  const rawDescription = String(article
+  const rawDescription = String(promoSeo
+    ? promoSeo.description
+    : article
     ? article.metaDescription || article.excerpt || articleContentDescription
     : isHostPost ? hostPostDescription : promoDescription || hostPage?.seoDescription || page?.description || homepageDescription).trim();
-  const description = article || isHostPost ? fitSeoDescription(rawDescription) : rawDescription;
-  const keywords = String(article
+  const description = article || isHostPost || promoSeo ? fitSeoDescription(rawDescription) : rawDescription;
+  const keywords = String(promoSeo
+    ? promoSeo.keywords
+    : article
     ? article.metaKeywords || [article.title, article.category, pageSettings.seoKeywords].filter(Boolean).join(', ')
     : promoKeywords || hostPage?.seoKeywords || page?.keywords || homepageKeywords).trim();
   const isRootSiteHost = SALES_COUNTER_ROOT_DOMAINS.has(normalizedHostname)
@@ -819,7 +850,9 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     ? logoValue
     : `${siteOrigin}${logoValue.startsWith('/') ? '' : '/'}${logoValue}`;
   const socialImageUrl = `${siteOrigin}/uploads/og-image.jpg`;
-  const canonical = article
+  const canonical = promoSeo
+    ? `${articleOrigin}/promo/${encodeURIComponent(promoSlug)}/`
+    : article
     ? `${articleOrigin}/artikel/${encodeURIComponent(article.slug)}/`
     : isKreditMotorPromoPage
     ? `${siteOrigin}/promo/`
@@ -862,6 +895,12 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const heroImagePreload = pageSettings.websiteTemplate === 'wijaya-cool'
     ? '<link rel="preload" as="image" href="/images/wijaya-cool-bandung-landscape-mobile.webp" media="(max-width: 640px)" fetchpriority="high"><link rel="preload" as="image" href="/images/wijaya-cool-bandung-landscape.webp" media="(min-width: 641px)" fetchpriority="high">'
     : responsiveHeroImagePreload;
+  const promoImage = promo?.images?.find((image: unknown) => typeof image === 'string' && image.trim());
+  const promoImageUrl = promoImage
+    ? /^https?:\/\//i.test(promoImage)
+      ? promoImage
+      : `${articleOrigin}${promoImage.startsWith('/') ? '' : '/'}${promoImage}`
+    : '';
   const articleImages = article
     ? (Array.isArray(article.images) && article.images.length ? article.images : article.image ? [article.image] : [])
         .map((image: string) => /^https?:\/\//i.test(image) ? image : `${articleOrigin}${image.startsWith('/') ? '' : '/'}${image}`)
@@ -933,6 +972,16 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
         ],
       }).replace(/</g, '\\u003c')}</script>`
     : '';
+  const promoStructuredData = promoSeo
+    ? `<script type="application/ld+json">${JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: canonical,
+        primaryImageOfPage: promoImageUrl ? { '@type': 'ImageObject', url: promoImageUrl } : undefined,
+      }).replace(/</g, '\\u003c')}</script>`
+    : '';
   const articleVideoPlayer = articleVideoId
     ? `<div style="width:100%;aspect-ratio:16/9"><iframe src="https://www.youtube-nocookie.com/embed/${articleVideoId}" title="Video: ${escape(article.title)}" style="width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`
     : uploadedArticleVideoUrl
@@ -970,7 +1019,7 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const htmlWithHeadScripts = insertAfterFirstTag(
     htmlWithHreflang,
     'head',
-    `${heroImagePreload}${googleTrackingScript}<script>window.__HWA_INITIAL_SETTINGS__=${initialSettings};window.__HWA_INITIAL_DATA__=${initialPublicData};</script>${articleStructuredData}`
+    `${heroImagePreload}${googleTrackingScript}<script>window.__HWA_INITIAL_SETTINGS__=${initialSettings};window.__HWA_INITIAL_DATA__=${initialPublicData};</script>${articleStructuredData}${promoStructuredData}`
   );
   const metadata = [
     ['name', 'description', `<meta name="description" content="${escape(description)}" />`],
@@ -985,10 +1034,10 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     ['name', 'twitter:card', '<meta name="twitter:card" content="summary_large_image" />'],
     ['name', 'twitter:title', `<meta name="twitter:title" content="${escape(title)}" />`],
     ['name', 'twitter:description', `<meta name="twitter:description" content="${escape(description)}" />`],
-    ['property', 'og:image', `<meta property="og:image" content="${escape(articleImages[0] || socialImageUrl)}" />`],
+    ['property', 'og:image', `<meta property="og:image" content="${escape(articleImages[0] || promoImageUrl || socialImageUrl)}" />`],
     ['property', 'og:image:width', '<meta property="og:image:width" content="1200" />'],
     ['property', 'og:image:height', '<meta property="og:image:height" content="630" />'],
-    ['name', 'twitter:image', `<meta name="twitter:image" content="${escape(articleImages[0] || socialImageUrl)}" />`],
+    ['name', 'twitter:image', `<meta name="twitter:image" content="${escape(articleImages[0] || promoImageUrl || socialImageUrl)}" />`],
   ] as const;
   let renderedHtml = replaceFirstTitle(htmlWithHeadScripts, `<title>${escape(title)}</title>`);
   for (const [attribute, value, replacement] of metadata) {
@@ -2270,12 +2319,26 @@ function renderDynamicSitemap(db: any, hostname = '') {
       lastmod: article.updated_at || article.created_at,
       absolute: true,
     }));
+  const promoList = Array.isArray(db.promos) ? db.promos : [];
+  const promoPages = promoList
+    .map((promo: any) => ({
+      promo,
+      slug: getPromoSlug(promo, promoList),
+    }))
+    .filter(({ slug }: { slug: string }) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(slug))
+    .map(({ promo, slug }: { promo: any; slug: string }) => ({
+      path: `${articleOrigin}/promo/${encodeURIComponent(slug)}/`,
+      changefreq: 'weekly',
+      priority: '0.8',
+      lastmod: promo.updated_at || promo.created_at,
+      absolute: true,
+    }));
   const today = new Date().toISOString().slice(0, 10);
   const sitemapPages = post
-    ? [{ path: '/', changefreq: 'weekly', priority: '1.0' }, ...hostPostPages, ...motorPages, ...articlePages]
+    ? [{ path: '/', changefreq: 'weekly', priority: '1.0' }, ...hostPostPages, ...motorPages, ...articlePages, ...promoPages]
     : isPrimaryHost
-      ? [...staticPages, ...motorPages, ...articlePages]
-      : articlePages;
+      ? [...staticPages, ...motorPages, ...articlePages, ...promoPages]
+      : [...articlePages, ...promoPages];
   const urls = sitemapPages.map((page: any) => {
     const parsedDate = page.lastmod ? new Date(page.lastmod) : null;
     const lastmod = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString().slice(0, 10) : '';
@@ -3836,9 +3899,11 @@ async function startServer() {
     if (images.length > MAX_PROMO_IMAGES) {
       return res.status(400).json({ error: `Maksimal ${MAX_PROMO_IMAGES} foto per promo` });
     }
+    const title = String(req.body.title || 'Promo Menarik').trim();
     const newPromo = {
       id: req.body.id || `promo-${Date.now()}`,
-      title: req.body.title || 'Promo Menarik',
+      slug: createUniquePromoSlug(title, currentPromos),
+      title,
       description: req.body.description || '',
       terms: req.body.terms || 'S&K Berlaku',
       badge: req.body.badge || 'Promo',
@@ -3846,7 +3911,8 @@ async function startServer() {
       images,
       promoAnimation: req.body.promoAnimation || 'fade',
       promoTemplate: req.body.promoTemplate || 'classic',
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     };
     if (hostPage) hostPage.promos = [newPromo, ...currentPromos];
     else setSitePromos(db, req.hostname, canonicalHost, [newPromo, ...currentPromos]);
@@ -3874,7 +3940,15 @@ async function startServer() {
     if (images.length > MAX_PROMO_IMAGES) {
       return res.status(400).json({ error: `Maksimal ${MAX_PROMO_IMAGES} foto per promo` });
     }
-    promos[index] = { ...promos[index], ...req.body, images };
+    const currentPromo = promos[index];
+    promos[index] = {
+      ...currentPromo,
+      ...req.body,
+      title: String(req.body.title ?? currentPromo.title ?? 'Promo Menarik').trim(),
+      slug: currentPromo.slug || getPromoSlug(currentPromo, promos),
+      images,
+      updated_at: new Date().toISOString(),
+    };
     if (hostPage) hostPage.promos = promos;
     else setSitePromos(db, req.hostname, canonicalHost, promos);
     if (!writeDb(db)) return res.status(500).json({ error: 'Gagal memperbarui promo.' });
@@ -4107,7 +4181,8 @@ async function startServer() {
     if (!title || !slug || !excerpt || !content) return res.status(400).json({ error: 'Judul, slug, ringkasan, dan isi artikel wajib diisi.' });
     if (articles.some((article: any) => article.slug === slug)) return res.status(409).json({ error: 'Slug artikel sudah digunakan.' });
     if (images.length > MAX_MOTOR_IMAGES) return res.status(400).json({ error: `Maksimal ${MAX_MOTOR_IMAGES} gambar per artikel.` });
-    const optionalFields = normalizeArticleOptionalFields(req.body, null, req.hostname);
+    const articleSettings = getSettingsForSeoPage(db.settings || {}, getSeoPageForHost(db.settings || {}, req.hostname));
+    const optionalFields = normalizeArticleOptionalFields(req.body, null, req.hostname, String(articleSettings.seoKeywords || ''));
     if ('error' in optionalFields) return res.status(400).json({ error: optionalFields.error });
 
     const now = new Date().toISOString();
@@ -4167,7 +4242,8 @@ async function startServer() {
     if (!title || !slug || !excerpt || !content) return res.status(400).json({ error: 'Judul, slug, ringkasan, dan isi artikel wajib diisi.' });
     if (articles.some((article: any) => article.slug === slug && article.id !== current.id)) return res.status(409).json({ error: 'Slug artikel sudah digunakan.' });
     if (images.length > MAX_MOTOR_IMAGES) return res.status(400).json({ error: `Maksimal ${MAX_MOTOR_IMAGES} gambar per artikel.` });
-    const optionalFields = normalizeArticleOptionalFields(req.body, current, req.hostname);
+    const articleSettings = getSettingsForSeoPage(db.settings || {}, getSeoPageForHost(db.settings || {}, req.hostname));
+    const optionalFields = normalizeArticleOptionalFields(req.body, current, req.hostname, String(articleSettings.seoKeywords || ''));
     if ('error' in optionalFields) return res.status(400).json({ error: optionalFields.error });
     const isPublished = req.body.published === undefined ? current.published === true : req.body.published === true;
 
@@ -5833,7 +5909,7 @@ async function startServer() {
     try {
       const db = readDb();
       const initialData = await createSsrInitialData(db, req.hostname);
-      const sitemapDb = { ...db, motors: initialData.motors, articles: initialData.articles };
+      const sitemapDb = { ...db, motors: initialData.motors, articles: initialData.articles, promos: initialData.promos };
       return res.type('application/xml').send(renderDynamicSitemap(sitemapDb, req.hostname));
     } catch (error) {
       return next(error);
@@ -5965,6 +6041,22 @@ async function startServer() {
         next(error);
       }
     });
+    app.get('/promo/:slug', async (req, res, next) => {
+      try {
+        const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf-8');
+        const transformedHtml = await vite.transformIndexHtml(req.originalUrl, indexHtml);
+        const db = readDb();
+        const initialData = await createSsrInitialData(db, req.hostname);
+        const promos = (initialData as any).promos || [];
+        if (!promos.some((promo: any) => getPromoSlug(promo, promos) === req.params.slug)) {
+          return res.status(404).type('html').send(notFoundHtml);
+        }
+        res.set('Cache-Control', 'no-cache');
+        res.type('html').send(renderSeoMetadata(transformedHtml, db.settings || {}, req.path, initialData, req.hostname));
+      } catch (error) {
+        next(error);
+      }
+    });
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
@@ -6030,7 +6122,11 @@ async function startServer() {
         const db = readDb();
         const siteInitialData = createPublicInitialData(db, req.hostname);
         const articlePath = req.path.match(/^\/artikel\/([^/]+)\/?$/);
+        const promoPath = req.path.match(/^\/promo\/([^/]+)\/?$/);
         if (articlePath && !siteInitialData.articles.some((item: any) => item.slug === articlePath[1] && item.published === true)) {
+          return res.status(404).type('html').send(notFoundHtml);
+        }
+        if (promoPath && !siteInitialData.promos.some((promo: any) => getPromoSlug(promo, siteInitialData.promos) === promoPath[1])) {
           return res.status(404).type('html').send(notFoundHtml);
         }
 
@@ -6059,7 +6155,9 @@ async function startServer() {
           ]);
           const isPublishedArticle = articlePath
             && siteInitialData.articles.some((item: any) => item.slug === articlePath[1] && item.published === true);
-          if (!knownLandingPaths.has(normalizedPath) && !isPublishedArticle) {
+          const isKnownPromo = promoPath
+            && siteInitialData.promos.some((promo: any) => getPromoSlug(promo, siteInitialData.promos) === promoPath[1]);
+          if (!knownLandingPaths.has(normalizedPath) && !isPublishedArticle && !isKnownPromo) {
             return res.status(404).type('html').send(notFoundHtml);
           }
         }
