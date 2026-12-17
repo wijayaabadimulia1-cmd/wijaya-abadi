@@ -249,4 +249,6 @@ Judul SEO yang dirender dibatasi 70 karakter; deskripsi artikel dibatasi 160 kar
 
 Metadata artikel otomatis dibuat dari judul, kategori, ringkasan/isi, dan keyword situs. Nilainya diperbarui saat konten berubah selama belum diganti manual; override SEO yang ditulis admin tetap dipertahankan. Setiap promo memiliki halaman detail `/promo/<slug>/` dengan title, description, keywords, canonical, Open Graph, dan data WebPage yang dibuat dari detail promo. Tautan halaman promo dimasukkan ke sitemap; promo lama tanpa slug mendapat URL dari judul, sementara promo baru mendapat slug unik yang disimpan saat dibuat.
 
+Halaman `/kebijakan-privasi/` menjelaskan data formulir minat dan ulasan, penyimpanannya, serta alur WhatsApp dan tag Google. Halaman ini memiliki canonical per domain dan dimasukkan ke sitemap. Perbarui keterangannya jika praktik akses, pembagian, atau retensi data berubah.
+
 Status `PASS` berarti Google saat ini melaporkan URL sebagai terindeks. Status seperti halaman alternatif dengan kanonis yang tepat adalah pengecualian indeks yang disengaja jika URL kanonisnya memang versi pilihan; workflow inspeksi hanya membaca status dan tidak meminta pengindeksan.

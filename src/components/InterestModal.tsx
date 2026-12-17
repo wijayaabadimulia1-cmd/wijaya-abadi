@@ -259,7 +259,8 @@ Mohon informasi ketersediaan unit dan proses pengajuannya. Terima kasih!`;
                 )}
               </button>
               <p className="text-[11px] text-zinc-500 text-center mt-2">
-                🔒 Data Anda aman dan hanya digunakan oleh tim Honda Wijaya Abadi.
+                Data disimpan untuk menindaklanjuti permintaan. Situs membuka WhatsApp dengan pesan terisi; pesan hanya dikirim jika Anda menekan Kirim.{' '}
+                <a href="/kebijakan-privasi/" className="text-zinc-300 underline hover:text-white">Kebijakan Privasi</a>
               </p>
             </div>
           </form>

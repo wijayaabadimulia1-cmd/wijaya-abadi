@@ -15,6 +15,7 @@ import { TestimonialsSection } from './components/TestimonialsSection';
 import { ArticleSection } from './components/ArticleSection';
 import { FooterSection } from './components/FooterSection';
 import { InterestModal } from './components/InterestModal';
+import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
 import { WijayaSportCreditGuide } from './components/WijayaSportCreditGuide';
 import { DEFAULT_CATALOG_ANIMATION, DEFAULT_CATALOG_ANIMATION_SPEED } from './catalogAnimation';
 import { DEFAULT_FEATURED_MOTOR_ROTATION_INTERVAL, DEFAULT_SEO_CANONICAL_URL, DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_KEYWORDS, DEFAULT_SEO_ROBOTS, DEFAULT_SEO_TITLE, getSeoDomainHomeProfile, HONDA_WIJAYA_COLOR_PALETTES, WIJAYA_ENERJIK_COLOR_PALETTES, WIJAYA_SPORT_COLOR_PALETTES } from './constants';
@@ -22,6 +23,7 @@ import { createWhatsAppUrl, trackWhatsAppClick } from './utils/whatsapp';
 import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from './utils/images';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './utils/seoPosts';
 import { generatePromoSeoMetadata, getPromoSlug } from './utils/promoSeo';
+import { fitSeoDescription, fitSeoTitle } from './utils/seoMetadata';
 
 const AdminPanel = lazy(() => import('./components/AdminPanel').then(({ AdminPanel: panel }) => ({ default: panel })));
 
@@ -187,6 +189,7 @@ export default function App() {
       '/honda-adv-bandung',
       '/honda-stylo-bandung',
       '/promo',
+      '/kebijakan-privasi',
       '/dashboard',
     ].includes(currentPath);
   useEffect(() => {
@@ -499,6 +502,16 @@ export default function App() {
     if (isAdminOpen) return;
 
     const landingSeo = {
+      '/promo': {
+        title: 'Promo Motor Honda Bandung | Kredit & Penawaran',
+        description: 'Jelajahi promo motor Honda di Bandung, baca rincian penawaran dan syaratnya, lalu konsultasikan pilihan kredit dengan tim dealer.',
+        keywords: 'promo motor Honda Bandung, promo kredit motor Honda Bandung, penawaran motor Honda',
+      },
+      '/kebijakan-privasi': {
+        title: 'Kebijakan Privasi | PT Wijaya Abadi Mulia',
+        description: 'Informasi tentang data yang dikumpulkan, penggunaan, penyimpanan, dan permintaan penghapusan data pelanggan.',
+        keywords: 'kebijakan privasi, privasi pelanggan, PT Wijaya Abadi Mulia',
+      },
       '/dealer-honda-bandung': {
         title: 'Dealer Honda Bandung | Promo & Kredit Terbaik',
         description:
@@ -594,16 +607,21 @@ export default function App() {
     const promoSeo = currentPath === '/promo' && hostname === 'kreditmotorhonda.id'
       ? rootSeoProfile
       : undefined;
-    const title = activePromoSeo
+    const rawTitle = activePromoSeo
       ? activePromoSeo.title
+      : currentPath === '/kebijakan-privasi'
+        ? activeLandingSeo?.title || 'Kebijakan Privasi | PT Wijaya Abadi Mulia'
       : hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
       ? hostSeoPost.title
       : activeArticle
         ? `${activeArticle.title} | ${settings.name || 'Honda Wijaya Abadi'}`
         : promoSeo?.promoTitle || hostSeoPage?.seoTitle?.trim() || activeLandingSeo?.title || homepageSeoTitle
           || (currentPath === '/' ? rootSeoProfile?.title : undefined) || DEFAULT_SEO_TITLE;
-    const description = isNotFoundPage
+    const title = fitSeoTitle(rawTitle);
+    const rawDescription = isNotFoundPage
       ? 'Halaman yang Anda cari tidak tersedia. Kembali ke beranda Honda Wijaya Abadi Mulia Motor.'
+      : currentPath === '/kebijakan-privasi'
+        ? activeLandingSeo?.description || 'Informasi privasi pelanggan PT Wijaya Abadi Mulia.'
       : activePromoSeo?.description
         || promoSeo?.promoDescription
         || (hostSeoPost && hostSeoPost.id !== hostSeoPage?.id
@@ -612,13 +630,20 @@ export default function App() {
             ? activeArticle.excerpt || activeArticle.content.trim().slice(0, 160)
             : hostSeoPage?.seoDescription?.trim() || activeLandingSeo?.description || homepageSeoDescription
               || (currentPath === '/' ? rootSeoProfile?.description : undefined) || DEFAULT_SEO_DESCRIPTION);
+    const description = fitSeoDescription(rawDescription);
     const keywords = activePromoSeo?.keywords || (activeArticle
       ? [activeArticle.title, activeArticle.category, settings.seoKeywords].filter(Boolean).join(', ')
+      : currentPath === '/kebijakan-privasi'
+        ? activeLandingSeo?.keywords || DEFAULT_SEO_KEYWORDS
       : promoSeo?.promoKeywords || hostSeoPage?.seoKeywords?.trim() || activeLandingSeo?.keywords || homepageSeoKeywords
         || (currentPath === '/' ? rootSeoProfile?.keywords : undefined) || DEFAULT_SEO_KEYWORDS);
     const canonicalPath = currentPath === '/' ? '/' : `${currentPath}/`;
     const canonicalUrl = activePromo
         ? `${currentSeoOrigin}/promo/${encodeURIComponent(getPromoSlug(activePromo, promos))}/`
+      : currentPath === '/promo'
+        ? `${currentSeoOrigin}/promo/`
+      : currentPath === '/kebijakan-privasi'
+        ? `${currentSeoOrigin}/kebijakan-privasi/`
       : hostSeoPage
         ? `${currentSeoOrigin}${hostSeoPost ? getSeoLandingPostPath(hostSeoPage, hostSeoPost) : '/'}`
       : seoRootDomain
@@ -1060,6 +1085,26 @@ export default function App() {
         />
         <main className="flex-1">
           <PromoDetailPage promo={directPromo} settings={settings} />
+        </main>
+        <FooterSection settings={settings} />
+      </div>
+    );
+  }
+
+  if (currentPath === '/kebijakan-privasi') {
+    return (
+      <div style={customizationStyle} className={`website-shell ${templateClass} ${customizationClass} min-h-screen bg-black text-zinc-100 flex flex-col font-sans`}>
+        {usesAstraHondaHero && <AstraHondaTopBar settings={settings} />}
+        <Navbar
+          settings={settings}
+          compareList={compareList}
+          onOpenCompare={() => setIsCompareOpen(true)}
+          onOpenInterest={handleOpenInterest}
+          colorMode={colorMode}
+          onToggleColorMode={() => setColorMode((current) => current === 'dark' ? 'light' : 'dark')}
+        />
+        <main className="flex-1">
+          <PrivacyPolicyPage settings={settings} />
         </main>
         <FooterSection settings={settings} />
       </div>

@@ -23,6 +23,7 @@ import { createUniquePromoSlug, generateArticleSeoMetadata, generatePromoSeoMeta
 import { getSitePromos, setSitePromos } from './src/utils/sitePromos';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './src/utils/seoPosts';
 import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from './src/utils/images';
+import { privacyPolicySections } from './src/utils/privacyPolicy';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -716,6 +717,16 @@ function getGoogleTrackingScript(hostname = '') {
 
 function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', initialData?: unknown, hostname = '') {
   const landingSeo: Record<string, { title: string; description: string; keywords: string }> = {
+    '/promo': {
+      title: 'Promo Motor Honda Bandung | Kredit & Penawaran',
+      description: 'Jelajahi promo motor Honda di Bandung, baca rincian penawaran dan syaratnya, lalu konsultasikan pilihan kredit dengan tim dealer.',
+      keywords: 'promo motor Honda Bandung, promo kredit motor Honda Bandung, penawaran motor Honda',
+    },
+    '/kebijakan-privasi': {
+      title: 'Kebijakan Privasi | PT Wijaya Abadi Mulia',
+      description: 'Informasi tentang data yang dikumpulkan, penggunaan, penyimpanan, dan permintaan penghapusan data pelanggan.',
+      keywords: 'kebijakan privasi, privasi pelanggan, PT Wijaya Abadi Mulia',
+    },
     '/dealer-honda-bandung': {
       title: 'Dealer Honda Bandung | Promo & Kredit Terbaik',
       description: 'Temukan dealer Honda Bandung dengan katalog terbaru, simulasi kredit, dan promo untuk kebutuhan harian maupun keluarga.',
@@ -794,8 +805,9 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const normalizedHostname = normalizeAnalyticsHost(hostname);
   const rootSeoProfile = getSeoDomainHomeProfile(normalizedHostname);
   const isHomepage = (pathname.replace(/\/+$/, '') || '/') === '/';
-  const isKreditMotorPromoPage = (pathname.replace(/\/+$/, '') || '/') === '/promo'
-    && normalizedHostname === 'kreditmotorhonda.id';
+  const isPromoListingPage = (pathname.replace(/\/+$/, '') || '/') === '/promo';
+  const isPrivacyPage = (pathname.replace(/\/+$/, '') || '/') === '/kebijakan-privasi';
+  const isKreditMotorPromoPage = isPromoListingPage && normalizedHostname === 'kreditmotorhonda.id';
   const promoTitle = isKreditMotorPromoPage ? rootSeoProfile?.promoTitle : undefined;
   const promoDescription = isKreditMotorPromoPage ? rootSeoProfile?.promoDescription : undefined;
   const promoKeywords = isKreditMotorPromoPage ? rootSeoProfile?.promoKeywords : undefined;
@@ -824,18 +836,24 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     ? promoSeo.title
     : article
     ? `${article.metaTitle || article.title} | ${pageSettings.name || 'Honda Wijaya Abadi Mulia'}`
+    : isPrivacyPage
+    ? page?.title
     : isHostPost ? hostPost?.title : promoTitle || hostPage?.seoTitle || hostPage?.title || page?.title || homepageTitle).trim();
   const title = fitSeoTitle(rawTitle);
   const rawDescription = String(promoSeo
     ? promoSeo.description
     : article
     ? article.metaDescription || article.excerpt || articleContentDescription
+    : isPrivacyPage
+    ? page?.description
     : isHostPost ? hostPostDescription : promoDescription || hostPage?.seoDescription || page?.description || homepageDescription).trim();
-  const description = article || isHostPost || promoSeo ? fitSeoDescription(rawDescription) : rawDescription;
+  const description = fitSeoDescription(rawDescription);
   const keywords = String(promoSeo
     ? promoSeo.keywords
     : article
     ? article.metaKeywords || [article.title, article.category, pageSettings.seoKeywords].filter(Boolean).join(', ')
+    : isPrivacyPage
+    ? page?.keywords
     : promoKeywords || hostPage?.seoKeywords || page?.keywords || homepageKeywords).trim();
   const isRootSiteHost = SALES_COUNTER_ROOT_DOMAINS.has(normalizedHostname)
     || normalizedHostname === 'wijaya.kreditmotorhonda.tech';
@@ -854,8 +872,10 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     ? `${articleOrigin}/promo/${encodeURIComponent(promoSlug)}/`
     : article
     ? `${articleOrigin}/artikel/${encodeURIComponent(article.slug)}/`
-    : isKreditMotorPromoPage
+    : isPromoListingPage
     ? `${siteOrigin}/promo/`
+    : isPrivacyPage
+    ? `${articleOrigin}/kebijakan-privasi/`
     : hostPage
     ? `${siteOrigin}${hostPost ? getSeoLandingPostPath(hostPage, hostPost) : '/'}`
     : page
@@ -992,7 +1012,9 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
     : '';
 
   const normalizedSeoPath = pathname.replace(/\/+$/, '') || '/';
-  const fallbackHeading = article?.title || hostPost?.title || hostPage?.seoTitle || hostPage?.title || (page
+  const fallbackHeading = article?.title || promo?.title
+    || (normalizedSeoPath === '/promo' ? promoTitle || page?.title.split(/[|–—]/)[0].trim() : undefined)
+    || hostPost?.title || hostPage?.seoTitle || hostPage?.title || (page
     ? page.title.split(/[|–—]/)[0].trim()
     : (isHomepage ? rootSeoProfile?.heading : undefined) || [
         String(pageSettings.heroMainTitle || '').trim(),
@@ -1001,14 +1023,28 @@ function renderSeoMetadata(html: string, settings: any = {}, pathname = '/', ini
   const homepageSeoFallback = isHomepage && rootSeoProfile
     ? `<p>${escape(rootSeoProfile.heroSubtitle)}</p><section><h2>${escape(rootSeoProfile.focusTitle)}</h2><p>${escape(rootSeoProfile.focusDescription)}</p><a href="${escape(rootSeoProfile.focusLinkHref)}">${escape(rootSeoProfile.focusLinkLabel)}</a></section>`
     : '';
-  const shouldAddH1Fallback = normalizedSeoPath === '/' || Boolean(page) || Boolean(hostPage) || Boolean(article);
+  const shouldAddH1Fallback = normalizedSeoPath === '/'
+    || normalizedSeoPath === '/promo'
+    || Boolean(page)
+    || Boolean(hostPage)
+    || Boolean(article)
+    || Boolean(promo);
+  const privacyPageFallback = isPrivacyPage
+    ? `<main><h1>${escape(fallbackHeading || 'Kebijakan Privasi')}</h1><p>Pengelola: PT WIJAYA ABADI MULIA</p>${privacyPolicySections.map((section) => (
+        `<section><h2>${escape(section.heading)}</h2>${section.paragraphs.map((paragraph) => (
+          `<p>${paragraph.map((segment) => segment.href
+            ? `<a href="${escape(segment.href)}" target="_blank" rel="noopener noreferrer">${escape(segment.text)}</a>`
+            : escape(segment.text)).join('')}</p>`
+        )).join('')}</section>`
+      )).join('')}<section><h2>Hubungi kami</h2><p>Hubungi tim dealer melalui nomor WhatsApp yang tercantum di bagian kontak situs untuk bertanya atau mengajukan permintaan terkait data pribadi Anda.</p></section></main>`
+    : '';
   const htmlWithH1Fallback =
     shouldAddH1Fallback &&
     fallbackHeading &&
     !/<h1\b/i.test(html)
       ? html.replace(
           '<div id="root"></div>',
-          '<div id="root"><main><h1>' + escape(fallbackHeading) + '</h1>' + homepageSeoFallback + articleVideoFallback + '</main></div>'
+          `<div id="root">${isPrivacyPage ? privacyPageFallback : `<main><h1>${escape(fallbackHeading)}</h1>${homepageSeoFallback}${articleVideoFallback}</main>`}</div>`
         )
       : html;
 
@@ -2271,6 +2307,7 @@ function renderDynamicSitemap(db: any, hostname = '') {
   const isPrimaryHost = isRootSiteHost || articleOrigin === origin;
   const staticPages: Array<{ path: string; changefreq: string; priority: string; lastmod?: string }> = [
     { path: '/', changefreq: 'daily', priority: '1.0' },
+    { path: '/kebijakan-privasi/', changefreq: 'yearly', priority: '0.3' },
     { path: '/promo/', changefreq: 'weekly', priority: '0.9' },
     { path: '/dealer-honda-bandung/', changefreq: 'weekly', priority: '0.9' },
     { path: '/kredit-motor-honda-bandung/', changefreq: 'weekly', priority: '0.9' },
@@ -6014,6 +6051,8 @@ async function startServer() {
       '/honda-pcx-bandung',
       '/honda-adv-bandung',
       '/honda-stylo-bandung',
+      '/promo',
+      '/kebijakan-privasi',
     ], async (req, res, next) => {
       try {
         const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf-8');
@@ -6074,6 +6113,7 @@ async function startServer() {
       '/honda-pcx-bandung',
       '/honda-adv-bandung',
       '/honda-stylo-bandung',
+      '/kebijakan-privasi',
     ];
     const staticSeoRouteSet = new Set(seoLandingRoutes);
     const staticFiles = express.static(distPath, {
@@ -6147,6 +6187,7 @@ async function startServer() {
             '/honda-adv-bandung',
             '/honda-stylo-bandung',
             '/promo',
+            '/kebijakan-privasi',
             '/owner-dashboard',
             '/admin',
             '/login',

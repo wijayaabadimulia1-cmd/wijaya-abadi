@@ -314,6 +314,10 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                 {isSubmitting ? 'Mengirim...' : 'Kirim Rating'}
               </button>
             </div>
+            <p className="text-xs leading-5 text-zinc-500">
+              Ulasan menunggu persetujuan admin. Jika disetujui, nama, motor, rating, komentar, dan lampiran dapat ditampilkan; email dan nomor telepon tidak ditampilkan.{' '}
+              <a href="/kebijakan-privasi/" className="text-zinc-300 underline hover:text-white">Kebijakan Privasi</a>
+            </p>
           </form>
         </div>
 

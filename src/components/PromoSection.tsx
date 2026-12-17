@@ -80,6 +80,7 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
   const isPromoPage = normalizedPromoPath === '/promo';
   const isShowcaseHomepage = settings.websiteTemplate === 'showcase-wijaya-2' && normalizedPromoPath === '/';
   const isModernPromoLayout = isPromoPage || isShowcaseHomepage;
+  const PromoHeading = isPromoPage ? 'h1' : 'h2';
   const isShowcaseHome = settings.websiteTemplate === 'showcase-wijaya-2' && !isPromoPage;
   const usesShowcasePromoLayout = settings.websiteTemplate === 'showcase-wijaya-2';
   const visiblePromos = isShowcaseHome ? promos.slice(0, 3) : promos;
@@ -155,9 +156,9 @@ export const PromoSection: React.FC<PromoSectionProps> = ({ promos, settings, sh
               <Gift className="w-3.5 h-3.5" />
               <span>Penawaran Terbatas</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+            <PromoHeading className="text-3xl sm:text-4xl font-extrabold tracking-tight">
               Promo Honda Bandung & Kredit Motor Honda Terbaik
-            </h2>
+            </PromoHeading>
             <p className="text-zinc-400 text-sm sm:text-base">
               Nikmati promo Honda Bandung, cicilan motor Honda Bandung, dan simulasi kredit fleksibel dari dealer Honda Bandung resmi di Gegerkalong. Dapatkan harga motor Honda terbaik, DP ringan, serta tenor sesuai kebutuhan keluarga Anda.
             </p>
