@@ -2718,16 +2718,19 @@ function ensureAdminUsers(db: any) {
     }
   }
 
-  if (activeUsers.length === 0) {
-    const username = String(process.env.INITIAL_ADMIN_USERNAME || '').trim();
-    const password = process.env.INITIAL_ADMIN_PASSWORD || '';
-    if (username || password) {
-      if (!username || !password) {
-        throw new Error('INITIAL_ADMIN_USERNAME dan INITIAL_ADMIN_PASSWORD harus dikonfigurasi bersama.');
-      }
-      if (username.length < 3 || username.length > 64 || password.length < 12) {
-        throw new Error('Username admin awal harus 3-64 karakter dan password minimal 12 karakter.');
-      }
+  const username = String(process.env.INITIAL_ADMIN_USERNAME || '').trim();
+  const password = process.env.INITIAL_ADMIN_PASSWORD || '';
+  if (username || password) {
+    if (!username || !password) {
+      throw new Error('INITIAL_ADMIN_USERNAME dan INITIAL_ADMIN_PASSWORD harus dikonfigurasi bersama.');
+    }
+    if (username.length < 3 || username.length > 64 || password.length < 12) {
+      throw new Error('Username admin awal harus 3-64 karakter dan password minimal 12 karakter.');
+    }
+    const bootstrapUserExists = activeUsers.some((user: any) => (
+      String(user.username || '').trim().toLocaleLowerCase('en-US') === bootstrapUsername
+    ));
+    if (!bootstrapUserExists) {
       activeUsers.push({
         id: `admin-${crypto.randomUUID()}`,
         username,
@@ -3131,9 +3134,7 @@ function requireSalesCounterAdmin(req: express.Request, res: express.Response, n
 
 async function startServer() {
   const siteDb = readJsonDbFile(PERSISTENT_DB_FILE);
-  if (siteDb && migrateSuperAdminEmail(siteDb) && !writeDb(siteDb)) {
-    throw new Error('Gagal memperbarui email superadmin pada database website.');
-  }
+  if (siteDb) ensureAdminUsers(siteDb);
 
   const app = express();
   // CORS_ALLOWLIST_MIDDLEWARE
