@@ -54,6 +54,27 @@ export const api = {
     return data;
   },
 
+  async requestAdminPasswordReset(): Promise<{ message: string }> {
+    const res = await fetch('/api/admin/password-reset/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || 'Gagal meminta tautan reset password');
+    return result;
+  },
+
+  async completeAdminPasswordReset(token: string, username: string, newPassword: string): Promise<void> {
+    const res = await fetch('/api/admin/password-reset/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, username, newPassword }),
+    });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || 'Tautan reset tidak valid atau kedaluwarsa');
+  },
+
   async getAdminMe(): Promise<AdminSession> {
     const token = localStorage.getItem(ADMIN_TOKEN_KEY);
     if (!token) throw new Error('Sesi admin tidak valid');
@@ -117,7 +138,7 @@ export const api = {
     return result;
   },
 
-  async createAdminUser(data: { username: string; password: string; role?: string; assignedSeoPageId?: string }): Promise<AdminUser> {
+  async createAdminUser(data: { username: string; email: string; password: string; role?: string; assignedSeoPageId?: string }): Promise<AdminUser> {
     const res = await fetch('/api/admin/users', { method: 'POST', headers: adminHeaders(), body: JSON.stringify(data) });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Gagal membuat admin');

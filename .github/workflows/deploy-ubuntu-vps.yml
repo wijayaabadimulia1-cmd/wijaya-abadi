@@ -120,6 +120,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INITIAL_ADMIN_USERNAME: ${{ secrets.INITIAL_ADMIN_USERNAME }}
           INITIAL_ADMIN_PASSWORD: ${{ secrets.INITIAL_ADMIN_PASSWORD }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GSC_SITE_URLS: ${{ vars.GSC_SITE_URLS || 'sc-domain:kreditmotorhonda.tech,https://kreditmotorhonda.id/,sc-domain:solusikreditmotor.cloud' }}
           ALLOW_EMPTY_CATALOG: ${{ inputs.allow_empty_catalog }}
         run: |
@@ -134,6 +135,12 @@ jobs:
           fi
           if [[ ! "$INITIAL_ADMIN_PASSWORD" =~ ^[A-Fa-f0-9]{64}$ ]]; then
             echo "INITIAL_ADMIN_PASSWORD must be a 64-character hexadecimal secret." >&2
+            exit 1
+          fi
+          test -n "$GMAIL_APP_PASSWORD" || { echo "ERROR: Set the GMAIL_APP_PASSWORD repository secret before deploying."; exit 1; }
+          GMAIL_APP_PASSWORD_COMPACT="${GMAIL_APP_PASSWORD//[[:space:]]/}"
+          if [[ ! "$GMAIL_APP_PASSWORD_COMPACT" =~ ^[A-Za-z0-9]{16}$ ]]; then
+            echo "GMAIL_APP_PASSWORD must be a valid 16-character Google App Password." >&2
             exit 1
           fi
           if [[ ! "$GSC_SITE_URLS" =~ ^[A-Za-z0-9:.,/_-]+$ ]]; then
@@ -190,6 +197,7 @@ jobs:
             printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/gemini.env; chmod 600 /etc/wijaya-abadi/gemini.env"'
           fi
           printf 'INITIAL_ADMIN_USERNAME=%s\nINITIAL_ADMIN_PASSWORD=%s\n' "$INITIAL_ADMIN_USERNAME" "$INITIAL_ADMIN_PASSWORD" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/admin-bootstrap.env; chmod 600 /etc/wijaya-abadi/admin-bootstrap.env"'
+          printf 'SMTP_HOST=smtp.gmail.com\nSMTP_PORT=465\nSMTP_SECURE=true\nSMTP_USER=office.wijayaabadi@gmail.com\nSMTP_PASSWORD=%s\nSMTP_FROM=office.wijayaabadi@gmail.com\nPASSWORD_RESET_EMAIL=wijayaabadimulia1@gmail.com\n' "$GMAIL_APP_PASSWORD_COMPACT" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/mail.env; chmod 600 /etc/wijaya-abadi/mail.env"'
           ARCHIVE_PATH="$(mktemp)"
           trap 'rm -f "$ARCHIVE_PATH"' EXIT
           git archive --format=tar HEAD > "$ARCHIVE_PATH"
