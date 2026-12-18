@@ -5415,7 +5415,7 @@ async function startServer() {
     }
 
     const db = readDb();
-    const users = Array.isArray(db.adminUsers) ? db.adminUsers : [];
+    const users = ensureAdminUsers(db);
     const normalizedIdentifier = identifier.toLocaleLowerCase('en-US');
     const matchingUsersByEmail = users.filter((user: any) => (
       String(user.email || '').trim().toLocaleLowerCase('en-US') === normalizedIdentifier
@@ -5514,7 +5514,7 @@ async function startServer() {
     });
     if (!resetToken) return res.status(400).json({ error: 'Tautan reset tidak valid atau kedaluwarsa.' });
 
-    const user = (Array.isArray(db.adminUsers) ? db.adminUsers : []).find((item: any) => item.id === resetToken.userId);
+    const user = ensureAdminUsers(db).find((item: any) => item.id === resetToken.userId);
     if (!user) return res.status(400).json({ error: 'Tautan reset tidak valid atau kedaluwarsa.' });
 
     user.passwordHash = hashPassword(newPassword);
