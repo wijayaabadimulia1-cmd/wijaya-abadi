@@ -118,12 +118,24 @@ jobs:
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INITIAL_ADMIN_USERNAME: ${{ secrets.INITIAL_ADMIN_USERNAME }}
+          INITIAL_ADMIN_PASSWORD: ${{ secrets.INITIAL_ADMIN_PASSWORD }}
           GSC_SITE_URLS: ${{ vars.GSC_SITE_URLS || 'sc-domain:kreditmotorhonda.tech,https://kreditmotorhonda.id/,sc-domain:solusikreditmotor.cloud' }}
           ALLOW_EMPTY_CATALOG: ${{ inputs.allow_empty_catalog }}
         run: |
           set -euo pipefail
           test -n "$VPS_HOST" || { echo "ERROR: VPS_HOST is empty."; exit 1; }
           test -n "$VPS_USER" || { echo "ERROR: VPS_USER is empty."; exit 1; }
+          test -n "$INITIAL_ADMIN_USERNAME" || { echo "ERROR: Set the INITIAL_ADMIN_USERNAME repository secret before deploying."; exit 1; }
+          test -n "$INITIAL_ADMIN_PASSWORD" || { echo "ERROR: Set the INITIAL_ADMIN_PASSWORD repository secret before deploying."; exit 1; }
+          if [[ ! "$INITIAL_ADMIN_USERNAME" =~ ^[A-Za-z0-9._@+-]{3,64}$ ]]; then
+            echo "INITIAL_ADMIN_USERNAME must be 3-64 characters using letters, numbers, dot, underscore, @, +, or -." >&2
+            exit 1
+          fi
+          if [[ ! "$INITIAL_ADMIN_PASSWORD" =~ ^[A-Fa-f0-9]{64}$ ]]; then
+            echo "INITIAL_ADMIN_PASSWORD must be a 64-character hexadecimal secret." >&2
+            exit 1
+          fi
           if [[ ! "$GSC_SITE_URLS" =~ ^[A-Za-z0-9:.,/_-]+$ ]]; then
             echo "GSC_SITE_URLS contains unsupported characters." >&2
             exit 1
@@ -177,6 +189,7 @@ jobs:
           if [ -n "$GEMINI_API_KEY" ]; then
             printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/gemini.env; chmod 600 /etc/wijaya-abadi/gemini.env"'
           fi
+          printf 'INITIAL_ADMIN_USERNAME=%s\nINITIAL_ADMIN_PASSWORD=%s\n' "$INITIAL_ADMIN_USERNAME" "$INITIAL_ADMIN_PASSWORD" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/admin-bootstrap.env; chmod 600 /etc/wijaya-abadi/admin-bootstrap.env"'
           ARCHIVE_PATH="$(mktemp)"
           trap 'rm -f "$ARCHIVE_PATH"' EXIT
           git archive --format=tar HEAD > "$ARCHIVE_PATH"

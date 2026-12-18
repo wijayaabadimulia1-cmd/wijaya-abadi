@@ -2641,25 +2641,49 @@ function verifyPassword(password: string, storedHash: string) {
 }
 
 function ensureAdminUsers(db: any) {
-  if (!Array.isArray(db.adminUsers) || db.adminUsers.length === 0) {
-    db.adminUsers = [{
-      id: 'admin-abadi',
-      username: '@Abadi',
-      passwordHash: hashPassword('@MuliaB2026'),
-      role: ADMIN_ROLE_GLOBAL,
-      created_at: new Date().toISOString(),
-    }];
-    writeDb(db);
-  } else {
-    let rolesChanged = false;
-    for (const user of db.adminUsers) {
-      const normalizedRole = normalizeAdminRole(user.role);
-      if (user.role !== normalizedRole) {
-        user.role = normalizedRole;
-        rolesChanged = true;
-      }
+  const users = Array.isArray(db.adminUsers) ? db.adminUsers : [];
+  const activeUsers = users.filter((user: any) => !(user.id === 'admin-abadi' && user.username === '@Abadi'));
+  const legacyAdminRemoved = activeUsers.length !== users.length;
+  let usersChanged = legacyAdminRemoved;
+
+  if (legacyAdminRemoved) {
+    for (const [token, session] of sessions) {
+      if (session.id === 'admin-abadi') sessions.delete(token);
     }
-    if (rolesChanged) writeDb(db);
+  }
+
+  for (const user of activeUsers) {
+    const normalizedRole = normalizeAdminRole(user.role);
+    if (user.role !== normalizedRole) {
+      user.role = normalizedRole;
+      usersChanged = true;
+    }
+  }
+
+  if (activeUsers.length === 0) {
+    const username = String(process.env.INITIAL_ADMIN_USERNAME || '').trim();
+    const password = process.env.INITIAL_ADMIN_PASSWORD || '';
+    if (username || password) {
+      if (!username || !password) {
+        throw new Error('INITIAL_ADMIN_USERNAME dan INITIAL_ADMIN_PASSWORD harus dikonfigurasi bersama.');
+      }
+      if (username.length < 3 || username.length > 64 || password.length < 12) {
+        throw new Error('Username admin awal harus 3-64 karakter dan password minimal 12 karakter.');
+      }
+      activeUsers.push({
+        id: `admin-${crypto.randomUUID()}`,
+        username,
+        passwordHash: hashPassword(password),
+        role: ADMIN_ROLE_GLOBAL,
+        created_at: new Date().toISOString(),
+      });
+      usersChanged = true;
+    }
+  }
+
+  db.adminUsers = activeUsers;
+  if (usersChanged && !writeDb(db)) {
+    throw new Error('Gagal menyimpan konfigurasi akun admin.');
   }
   return db.adminUsers;
 }
@@ -5321,6 +5345,11 @@ async function startServer() {
     const { username, password } = req.body || {};
     const db = readDb();
     const users = ensureAdminUsers(db);
+    if (users.length === 0) {
+      return res.status(503).json({
+        error: 'Akun admin belum dikonfigurasi. Atur INITIAL_ADMIN_USERNAME dan INITIAL_ADMIN_PASSWORD di environment server.',
+      });
+    }
     const user = users.find((item: any) => item.username === String(username || '').trim());
     if (!user || !verifyPassword(String(password || ''), user.passwordHash)) {
       return res.status(401).json({ error: 'Username atau password tidak valid' });

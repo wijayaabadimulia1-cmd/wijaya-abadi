@@ -471,15 +471,7 @@
     ],
     "peakHour": "09.00 - 12.00"
   },
-  "adminUsers": [
-    {
-      "id": "admin-abadi",
-      "username": "@Abadi",
-      "passwordHash": "502695712effc0b46dd53e146d87ba08:35f962248364918eb7f5f1ab8f43bebdf1a8006dedbae3be5c39c295359b8bd851f0ab152aa6c7aaee3ae6695d89efbba6f1a07ec1bbd6fd9a44f39fdb8a8145",
-      "role": "Super Admin",
-      "created_at": "2026-09-22T03:41:18.655Z"
-    }
-  ],
+  "adminUsers": [],
   "auditLogs": [
     {
       "id": "audit-1794299227477-921b71",

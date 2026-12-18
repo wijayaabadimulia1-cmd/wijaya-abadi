@@ -210,12 +210,18 @@ SERVICE_GROUP="${SERVICE_GROUP:-$(id -gn "$SERVICE_USER")}"
 DATA_DIR="$(printf '%s\n' "$SERVICE_ENV" | sed -n 's/.*DATA_DIR=\([^ ]*\).*/\1/p')"
 UPLOADS_DIR="$(printf '%s\n' "$SERVICE_ENV" | sed -n 's/.*UPLOADS_DIR=\([^ ]*\).*/\1/p')"
 ENV_FILE="$(systemctl show "$SERVICE" --property=EnvironmentFiles --value | sed -n 's/^\([^ ]*\).*/\1/p' | head -n 1)"
+ADMIN_BOOTSTRAP_ENV="/etc/wijaya-abadi/admin-bootstrap.env"
 
 if [ -z "$DATA_DIR" ] || [ -z "$UPLOADS_DIR" ]; then
   fail "Could not determine the live DATA_DIR and UPLOADS_DIR from $SERVICE."
 fi
 if [ -n "$ENV_FILE" ] && [ ! -f "$ENV_FILE" ]; then
   fail "The configured environment file is missing; refusing deployment."
+fi
+if [ ! -f "$ADMIN_BOOTSTRAP_ENV" ] \
+  || ! grep -Eq '^INITIAL_ADMIN_USERNAME=[A-Za-z0-9._@+-]{3,64}$' "$ADMIN_BOOTSTRAP_ENV" \
+  || ! grep -Eq '^INITIAL_ADMIN_PASSWORD=[A-Fa-f0-9]{64}$' "$ADMIN_BOOTSTRAP_ENV"; then
+  fail "A valid admin bootstrap environment file is required; configure the deployment secrets before deploying."
 fi
 if [ ! -s "$DATA_DIR/db.json" ] || [ ! -d "$UPLOADS_DIR" ]; then
   fail "Live catalog or uploads are missing; refusing deployment."
@@ -429,6 +435,7 @@ WorkingDirectory=$RELEASE_DIR
 EnvironmentFile=
 $ENV_FILE_DIRECTIVE
 EnvironmentFile=-/etc/wijaya-abadi/gemini.env
+EnvironmentFile=-/etc/wijaya-abadi/admin-bootstrap.env
 Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=3000
@@ -518,6 +525,7 @@ WorkingDirectory=$RELEASE_DIR
 EnvironmentFile=-/etc/wijaya-abadi/gemini.env
 Environment=CATALOG_API_URL=$CATALOG_API_URL
 Environment=CATALOG_OWNER_DATA_FILE=$DATA_DIR/db.json
+EnvironmentFile=-/etc/wijaya-abadi/admin-bootstrap.env
 ExecStart=
 ExecStart=/usr/bin/env PORT=$port /usr/bin/node $RELEASE_DIR/dist/server.cjs
 Restart=on-failure
@@ -685,6 +693,7 @@ WorkingDirectory=$RELEASE_DIR
 EnvironmentFile=
 $ENV_FILE_DIRECTIVE
 EnvironmentFile=-/etc/wijaya-abadi/gemini.env
+EnvironmentFile=-/etc/wijaya-abadi/admin-bootstrap.env
 Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=3003
