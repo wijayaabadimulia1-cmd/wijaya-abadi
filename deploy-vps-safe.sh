@@ -226,8 +226,7 @@ if [ ! -f "$ADMIN_BOOTSTRAP_ENV" ] \
 fi
 if [ ! -f "$MAIL_ENV" ] \
   || ! grep -Eq '^SMTP_USER=office\.wijayaabadi@gmail\.com$' "$MAIL_ENV" \
-  || ! grep -Eq '^SMTP_PASSWORD=[A-Za-z0-9]{16}$' "$MAIL_ENV" \
-  || ! grep -Eq '^PASSWORD_RESET_EMAIL=wijayaabadimulia1@gmail\.com$' "$MAIL_ENV"; then
+  || ! grep -Eq '^SMTP_PASSWORD=[A-Za-z0-9]{16}$' "$MAIL_ENV"; then
   fail "A valid password-reset mail environment file is required; configure the Gmail App Password secret before deploying."
 fi
 if [ ! -s "$DATA_DIR/db.json" ] || [ ! -d "$UPLOADS_DIR" ]; then

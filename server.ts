@@ -48,7 +48,6 @@ const MAX_ARTICLE_VIDEO_BYTES = 250 * 1024 * 1024;
 const ARTICLE_TEMPLATES = new Set(['blog', 'news', 'guide', 'review', 'promotion', 'faq', 'listicle', 'video']);
 const CATALOG_API_URL = String(process.env.CATALOG_API_URL || '').trim().replace(/\/+$/, '');
 const CATALOG_SERVICE_TOKEN = String(process.env.CATALOG_SERVICE_TOKEN || '');
-const PASSWORD_RESET_EMAIL = String(process.env.PASSWORD_RESET_EMAIL || 'wijayaabadimulia1@gmail.com').trim();
 const SMTP_HOST = String(process.env.SMTP_HOST || 'smtp.gmail.com').trim();
 const SMTP_PORT = Number(process.env.SMTP_PORT) || 465;
 const SMTP_USER = String(process.env.SMTP_USER || 'office.wijayaabadi@gmail.com').trim();
@@ -5387,24 +5386,61 @@ async function startServer() {
     }
 
     const clientKey = `request:${req.ip || 'unknown'}`;
-    if (isPasswordResetRateLimited(clientKey, 3) || isPasswordResetRateLimited('request:mailbox', 12)) {
+    if (isPasswordResetRateLimited(clientKey, 3)) {
+      return res.status(429).json({ error: 'Terlalu banyak permintaan reset. Coba lagi dalam 15 menit.' });
+    }
+
+    const identifier = String(req.body?.identifier || '').trim();
+    if (!identifier || identifier.length > 254) {
+      return res.status(400).json({ error: 'Masukkan email atau username admin yang valid.' });
+    }
+
+    const db = readDb();
+    const users = Array.isArray(db.adminUsers) ? db.adminUsers : [];
+    const normalizedIdentifier = identifier.toLocaleLowerCase('en-US');
+    const matchingUsersByEmail = users.filter((user: any) => (
+      String(user.email || '').trim().toLocaleLowerCase('en-US') === normalizedIdentifier
+    ));
+    if (matchingUsersByEmail.length > 1) {
+      return res.status(409).json({ error: 'Email ini terhubung ke beberapa akun admin. Hubungi superadmin.' });
+    }
+    const user = matchingUsersByEmail[0] || users.find((item: any) => (
+      String(item.username || '').trim().toLocaleLowerCase('en-US') === normalizedIdentifier
+    ));
+    if (!user) return res.status(404).json({ error: 'Email atau username tidak cocok dengan akun admin.' });
+
+    const recipient = String(user.email || '').trim();
+    if (recipient.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+      return res.status(400).json({ error: 'Akun ini belum memiliki email aktif yang valid. Hubungi superadmin.' });
+    }
+    if (isPasswordResetRateLimited(`request:user:${user.id}`, 3)
+      || isPasswordResetRateLimited('request:global', 12)) {
       return res.status(429).json({ error: 'Terlalu banyak permintaan reset. Coba lagi dalam 15 menit.' });
     }
 
     const token = crypto.randomBytes(32).toString('hex');
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-    const db = readDb();
-    db.adminPasswordResetTokens = [{
+    const now = Date.now();
+    const existingTokens = Array.isArray(db.adminPasswordResetTokens) ? db.adminPasswordResetTokens : [];
+    const activeTokens = existingTokens.filter((item: any) => (
+      item && typeof item.userId === 'string' && Date.parse(String(item.expiresAt || '')) > now
+    ));
+    const resetToken = {
       tokenHash,
-      expiresAt: new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS).toISOString(),
-    }];
+      userId: String(user.id),
+      expiresAt: new Date(now + PASSWORD_RESET_TOKEN_TTL_MS).toISOString(),
+    };
+    db.adminPasswordResetTokens = [
+      ...activeTokens.filter((item: any) => item.userId !== resetToken.userId),
+      resetToken,
+    ].slice(-12);
     if (!writeDb(db)) return res.status(500).json({ error: 'Gagal menyiapkan permintaan reset password.' });
 
     let resetUrl: URL;
     try {
       resetUrl = new URL('/admin', getSiteOrigin(db.settings || {}, req.hostname));
     } catch (error) {
-      db.adminPasswordResetTokens = [];
+      db.adminPasswordResetTokens = db.adminPasswordResetTokens.filter((item: any) => item.tokenHash !== tokenHash);
       if (!writeDb(db)) console.error('Failed to clear reset token after invalid site URL.');
       console.error('Could not construct admin password reset URL:', error);
       return res.status(500).json({ error: 'URL reset password website tidak valid.' });
@@ -5414,7 +5450,7 @@ async function startServer() {
     try {
       await passwordResetMailer.sendMail({
         from: SMTP_FROM,
-        to: PASSWORD_RESET_EMAIL,
+        to: recipient,
         subject: 'Reset password Admin Honda Wijaya Abadi',
         text: [
           'Kami menerima permintaan reset password admin.',
@@ -5426,14 +5462,14 @@ async function startServer() {
         ].join('\n'),
       });
     } catch (error) {
-      db.adminPasswordResetTokens = [];
+      db.adminPasswordResetTokens = db.adminPasswordResetTokens.filter((item: any) => item.tokenHash !== tokenHash);
       if (!writeDb(db)) console.error('Failed to clear reset token after email delivery failure.');
       console.error('Admin password reset email delivery failed:', error);
       return res.status(502).json({ error: 'Email reset gagal dikirim. Coba lagi nanti.' });
     }
 
     return res.json({
-      message: `Jika permintaan berhasil diproses, tautan reset akan dikirim ke ${PASSWORD_RESET_EMAIL}.`,
+      message: 'Tautan reset dikirim ke email yang terdaftar pada akun admin.',
     });
   });
 
@@ -5443,9 +5479,8 @@ async function startServer() {
     }
 
     const token = String(req.body?.token || '').trim();
-    const username = String(req.body?.username || '').trim();
     const newPassword = String(req.body?.newPassword || '');
-    if (!/^[a-f0-9]{64}$/i.test(token) || username.length < 3 || username.length > 64 || newPassword.length < 12) {
+    if (!/^[a-f0-9]{64}$/i.test(token) || newPassword.length < 12) {
       return res.status(400).json({ error: 'Tautan reset atau data password tidak valid.' });
     }
 
@@ -5460,12 +5495,12 @@ async function startServer() {
     });
     if (!resetToken) return res.status(400).json({ error: 'Tautan reset tidak valid atau kedaluwarsa.' });
 
-    const user = ensureAdminUsers(db).find((item: any) => item.username === username);
+    const user = (Array.isArray(db.adminUsers) ? db.adminUsers : []).find((item: any) => item.id === resetToken.userId);
     if (!user) return res.status(400).json({ error: 'Tautan reset tidak valid atau kedaluwarsa.' });
 
     user.passwordHash = hashPassword(newPassword);
     user.updated_at = new Date().toISOString();
-    db.adminPasswordResetTokens = [];
+    db.adminPasswordResetTokens = resetTokens.filter((item: any) => item.tokenHash !== resetToken.tokenHash);
     appendAudit(db, {
       actor: user.username,
       action: 'RESET_PASSWORD_EMAIL',
@@ -5843,6 +5878,9 @@ async function startServer() {
     if (users.some((item: any) => item.username.toLowerCase() === username.toLowerCase())) {
       return res.status(409).json({ error: 'Username sudah digunakan' });
     }
+    if (users.some((item: any) => String(item.email || '').trim().toLowerCase() === email)) {
+      return res.status(409).json({ error: 'Email sudah digunakan admin lain.' });
+    }
     const newUser = {
       id: `admin-${Date.now()}`,
       username,
@@ -5877,11 +5915,26 @@ async function startServer() {
     if (!isGlobalSuperAdmin(session) && session.id !== req.params.id) return res.status(403).json({ error: 'Tidak memiliki izin mengubah admin lain' });
     const current = users[index];
     const username = String(req.body?.username ?? current.username).trim();
+    const hasEmailUpdate = Object.prototype.hasOwnProperty.call(req.body || {}, 'email');
+    const email = hasEmailUpdate ? String(req.body?.email || '').trim().toLowerCase() : undefined;
     const password = req.body?.password ? String(req.body.password) : '';
     const hasAssignmentUpdate = Object.prototype.hasOwnProperty.call(req.body || {}, 'assignedSeoPageId');
     const assignedSeoPageId = hasAssignmentUpdate ? String(req.body.assignedSeoPageId || '').trim() : undefined;
     if (!username || (password && password.length < 8)) return res.status(400).json({ error: 'Username wajib diisi dan password minimal 8 karakter' });
-    users[index] = { ...current, username, ...(password ? { passwordHash: hashPassword(password) } : {}), ...(isGlobalSuperAdmin(session) && req.body?.role ? { role: normalizeAdminRole(req.body.role) } : {}), updated_at: new Date().toISOString() };
+    if (hasEmailUpdate && (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      return res.status(400).json({ error: 'Email aktif wajib diisi dengan format yang valid.' });
+    }
+    if (email && users.some((item: any) => item.id !== current.id && String(item.email || '').trim().toLowerCase() === email)) {
+      return res.status(409).json({ error: 'Email sudah digunakan admin lain.' });
+    }
+    users[index] = {
+      ...current,
+      username,
+      ...(email ? { email } : {}),
+      ...(password ? { passwordHash: hashPassword(password) } : {}),
+      ...(isGlobalSuperAdmin(session) && req.body?.role ? { role: normalizeAdminRole(req.body.role) } : {}),
+      updated_at: new Date().toISOString(),
+    };
     if (hasAssignmentUpdate) syncAdminPostAssignment(db, users[index].id, assignedSeoPageId || null);
     appendAudit(db, { actor: session.username, action: 'UPDATE_ADMIN', resource: current.id, details: `Mengubah akun ${current.username}` });
     writeDb(db);

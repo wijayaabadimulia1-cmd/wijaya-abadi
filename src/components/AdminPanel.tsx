@@ -212,7 +212,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
   const [passwordResetToken, setPasswordResetToken] = useState(
     () => new URLSearchParams(window.location.hash.slice(1)).get('reset') || '',
   );
-  const [passwordResetForm, setPasswordResetForm] = useState({ username: '', newPassword: '', confirmPassword: '' });
+  const [passwordResetIdentifier, setPasswordResetIdentifier] = useState('');
+  const [passwordResetForm, setPasswordResetForm] = useState({ newPassword: '', confirmPassword: '' });
   const [passwordResetMessage, setPasswordResetMessage] = useState<string | null>(null);
   const [isRequestingPasswordReset, setIsRequestingPasswordReset] = useState(false);
   const [isCompletingPasswordReset, setIsCompletingPasswordReset] = useState(false);
@@ -220,6 +221,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [securityForm, setSecurityForm] = useState({ username: '', email: '', password: '', role: 'admin', assignedSeoPageId: '' });
   const [accountUsername, setAccountUsername] = useState('');
+  const [accountEmail, setAccountEmail] = useState('');
   const [passwordChangeForm, setPasswordChangeForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [ownerDashboardHosts, setOwnerDashboardHosts] = useState<string[]>([]);
@@ -487,11 +489,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
   };
 
   const handleRequestAdminPasswordReset = async () => {
+    if (!passwordResetIdentifier.trim()) {
+      setLoginError('Masukkan email atau username admin.');
+      return;
+    }
+
     setIsRequestingPasswordReset(true);
     setLoginError(null);
     setPasswordResetMessage(null);
     try {
-      const result = await api.requestAdminPasswordReset();
+      const result = await api.requestAdminPasswordReset(passwordResetIdentifier.trim());
       setPasswordResetMessage(result.message);
     } catch (error: any) {
       setLoginError(error.message || 'Gagal meminta tautan reset password');
@@ -517,13 +524,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
     try {
       await api.completeAdminPasswordReset(
         passwordResetToken,
-        passwordResetForm.username,
         passwordResetForm.newPassword,
       );
       window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
       setPasswordResetToken('');
-      setLoginForm({ username: passwordResetForm.username, password: '' });
-      setPasswordResetForm({ username: '', newPassword: '', confirmPassword: '' });
+      setPasswordResetForm({ newPassword: '', confirmPassword: '' });
       setPasswordResetMessage('Password berhasil direset. Silakan masuk dengan password baru.');
     } catch (error: any) {
       setLoginError(error.message || 'Gagal mereset password');
@@ -535,7 +540,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
   const handleReturnToAdminLogin = () => {
     window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
     setPasswordResetToken('');
-    setPasswordResetForm({ username: '', newPassword: '', confirmPassword: '' });
+    setPasswordResetForm({ newPassword: '', confirmPassword: '' });
     setLoginError(null);
     setPasswordResetMessage(null);
   };
@@ -551,17 +556,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
     setAuditLogs(logs);
   };
 
-  const handleUpdateOwnUsername = async (event: React.FormEvent) => {
+  const handleUpdateOwnProfile = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!adminSession || !accountUsername.trim()) return;
+    if (!adminSession) return;
+    const updates: { username?: string; email?: string } = {};
+    if (accountUsername.trim()) updates.username = accountUsername.trim();
+    if (accountEmail.trim()) updates.email = accountEmail.trim();
+    if (!Object.keys(updates).length) return;
+
     try {
-      const updated = await api.updateAdminUser(adminSession.id, { username: accountUsername.trim() });
+      const updated = await api.updateAdminUser(adminSession.id, updates);
       setAdminSession({ ...adminSession, username: updated.username });
       setAccountUsername('');
-      showToast('Username berhasil diperbarui');
+      setAccountEmail('');
+      showToast('Data akun berhasil diperbarui');
       await refreshSecurityData();
     } catch (error: any) {
-      alert(error.message || 'Gagal memperbarui username');
+      alert(error.message || 'Gagal memperbarui data akun');
     }
   };
 
@@ -880,13 +891,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
             <h1 className="mt-2 text-2xl font-black text-white">{passwordResetToken ? 'Reset Password Admin Panel' : 'Login Admin Panel'}</h1>
             <p className="mt-2 text-sm text-zinc-400">
               {passwordResetToken
-                ? 'Masukkan username admin dan password baru untuk website ini.'
+                ? 'Buat password baru untuk akun admin Anda.'
                 : 'Masuk untuk mengelola website dan melihat histori perubahan.'}
             </p>
           </div>
           {passwordResetToken ? (
             <form onSubmit={handleCompleteAdminPasswordReset} className="space-y-4">
-              <input required minLength={3} maxLength={64} autoComplete="username" value={passwordResetForm.username} onChange={(event) => setPasswordResetForm({ ...passwordResetForm, username: event.target.value })} placeholder="Username admin" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
               <input required minLength={12} autoComplete="new-password" type="password" value={passwordResetForm.newPassword} onChange={(event) => setPasswordResetForm({ ...passwordResetForm, newPassword: event.target.value })} placeholder="Password baru (minimal 12 karakter)" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
               <input required minLength={12} autoComplete="new-password" type="password" value={passwordResetForm.confirmPassword} onChange={(event) => setPasswordResetForm({ ...passwordResetForm, confirmPassword: event.target.value })} placeholder="Konfirmasi password baru" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
               {loginError && <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-300">{loginError}</p>}
@@ -900,7 +910,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
               {loginError && <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-300">{loginError}</p>}
               {passwordResetMessage && <p className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">{passwordResetMessage}</p>}
               <button disabled={isLoggingIn} className="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-500 disabled:opacity-60">{isLoggingIn ? 'Memverifikasi...' : 'Masuk ke Panel Admin'}</button>
-              <button type="button" disabled={isRequestingPasswordReset} onClick={() => void handleRequestAdminPasswordReset()} className="w-full rounded-xl border border-blue-500/30 px-4 py-3 text-sm font-semibold text-blue-300 hover:bg-blue-500/10 disabled:opacity-60">{isRequestingPasswordReset ? 'Mengirim permintaan...' : 'Lupa password? Kirim link reset ke wijayaabadimulia1@gmail.com'}</button>
+              <input type="text" autoComplete="username" value={passwordResetIdentifier} onChange={(event) => setPasswordResetIdentifier(event.target.value)} placeholder="Email atau username untuk reset password" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none" />
+              <button type="button" disabled={isRequestingPasswordReset} onClick={() => void handleRequestAdminPasswordReset()} className="w-full rounded-xl border border-blue-500/30 px-4 py-3 text-sm font-semibold text-blue-300 hover:bg-blue-500/10 disabled:opacity-60">{isRequestingPasswordReset ? 'Mengirim permintaan...' : 'Lupa password? Kirim link reset'}</button>
               <button type="button" onClick={onBackToWebsite} className="w-full rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-zinc-300 hover:bg-white/5">Kembali ke Website</button>
             </form>
           )}
@@ -4233,10 +4244,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <form onSubmit={handleUpdateOwnUsername} className="rounded-3xl border border-white/10 bg-zinc-900/50 p-6 space-y-4">
-                      <h3 className="font-bold text-white">Username Saya</h3>
+                    <form onSubmit={handleUpdateOwnProfile} className="rounded-3xl border border-white/10 bg-zinc-900/50 p-6 space-y-4">
+                      <h3 className="font-bold text-white">Data Akun Saya</h3>
                       <input value={accountUsername} onChange={(event) => setAccountUsername(event.target.value)} placeholder={`Username saat ini: ${adminSession.username}`} className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
-                      <button className="rounded-xl bg-zinc-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-600">Perbarui Username</button>
+                      <input type="email" autoComplete="email" maxLength={254} value={accountEmail} onChange={(event) => setAccountEmail(event.target.value)} placeholder={`Email saat ini: ${adminUsers.find((user) => user.id === adminSession.id)?.email || 'belum diatur'}`} className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
+                      <p className="text-[11px] text-zinc-500">Email aktif ini digunakan untuk menerima tautan reset password.</p>
+                      <button className="rounded-xl bg-zinc-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-600">Perbarui Data Akun</button>
                     </form>
 
                     <form onSubmit={handleChangeOwnPassword} className="rounded-3xl border border-white/10 bg-zinc-900/50 p-6 space-y-4">

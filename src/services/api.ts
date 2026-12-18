@@ -54,22 +54,22 @@ export const api = {
     return data;
   },
 
-  async requestAdminPasswordReset(): Promise<{ message: string }> {
+  async requestAdminPasswordReset(identifier: string): Promise<{ message: string }> {
     const res = await fetch('/api/admin/password-reset/request', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
+      body: JSON.stringify({ identifier }),
     });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(result.error || 'Gagal meminta tautan reset password');
     return result;
   },
 
-  async completeAdminPasswordReset(token: string, username: string, newPassword: string): Promise<void> {
+  async completeAdminPasswordReset(token: string, newPassword: string): Promise<void> {
     const res = await fetch('/api/admin/password-reset/complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, username, newPassword }),
+      body: JSON.stringify({ token, newPassword }),
     });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(result.error || 'Tautan reset tidak valid atau kedaluwarsa');
@@ -145,7 +145,7 @@ export const api = {
     return result;
   },
 
-  async updateAdminUser(id: string, data: { username?: string; password?: string; role?: string; assignedSeoPageId?: string }): Promise<AdminUser> {
+  async updateAdminUser(id: string, data: { username?: string; email?: string; password?: string; role?: string; assignedSeoPageId?: string }): Promise<AdminUser> {
     const res = await fetch(`/api/admin/users/${id}`, { method: 'PUT', headers: adminHeaders(), body: JSON.stringify(data) });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Gagal mengubah admin');

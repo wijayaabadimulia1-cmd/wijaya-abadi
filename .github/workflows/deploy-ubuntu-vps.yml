@@ -197,7 +197,7 @@ jobs:
             printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/gemini.env; chmod 600 /etc/wijaya-abadi/gemini.env"'
           fi
           printf 'INITIAL_ADMIN_USERNAME=%s\nINITIAL_ADMIN_PASSWORD=%s\n' "$INITIAL_ADMIN_USERNAME" "$INITIAL_ADMIN_PASSWORD" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/admin-bootstrap.env; chmod 600 /etc/wijaya-abadi/admin-bootstrap.env"'
-          printf 'SMTP_HOST=smtp.gmail.com\nSMTP_PORT=465\nSMTP_SECURE=true\nSMTP_USER=office.wijayaabadi@gmail.com\nSMTP_PASSWORD=%s\nSMTP_FROM=office.wijayaabadi@gmail.com\nPASSWORD_RESET_EMAIL=wijayaabadimulia1@gmail.com\n' "$GMAIL_APP_PASSWORD_COMPACT" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/mail.env; chmod 600 /etc/wijaya-abadi/mail.env"'
+          printf 'SMTP_HOST=smtp.gmail.com\nSMTP_PORT=465\nSMTP_SECURE=true\nSMTP_USER=office.wijayaabadi@gmail.com\nSMTP_PASSWORD=%s\nSMTP_FROM=office.wijayaabadi@gmail.com\n' "$GMAIL_APP_PASSWORD_COMPACT" | ssh "${VPS_USER}@${VPS_HOST}" 'sudo install -d -m 700 /etc/wijaya-abadi && sudo sh -c "umask 077; cat > /etc/wijaya-abadi/mail.env; chmod 600 /etc/wijaya-abadi/mail.env"'
           ARCHIVE_PATH="$(mktemp)"
           trap 'rm -f "$ARCHIVE_PATH"' EXIT
           git archive --format=tar HEAD > "$ARCHIVE_PATH"
