@@ -213,6 +213,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
   const [passwordResetToken, setPasswordResetToken] = useState(
     () => new URLSearchParams(window.location.hash.slice(1)).get('reset') || '',
   );
+  const [isPasswordResetRequestOpen, setIsPasswordResetRequestOpen] = useState(false);
   const [passwordResetIdentifier, setPasswordResetIdentifier] = useState('');
   const [passwordResetForm, setPasswordResetForm] = useState({ newPassword: '', confirmPassword: '' });
   const [passwordResetMessage, setPasswordResetMessage] = useState<string | null>(null);
@@ -541,6 +542,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
   const handleReturnToAdminLogin = () => {
     window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
     setPasswordResetToken('');
+    setIsPasswordResetRequestOpen(false);
     setPasswordResetForm({ newPassword: '', confirmPassword: '' });
     setLoginError(null);
     setPasswordResetMessage(null);
@@ -907,6 +909,31 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
               <button disabled={isCompletingPasswordReset} className="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-500 disabled:opacity-60">{isCompletingPasswordReset ? 'Menyimpan password...' : 'Simpan Password Baru'}</button>
               <button type="button" onClick={handleReturnToAdminLogin} className="w-full rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-zinc-300 hover:bg-white/5">Kembali ke Login</button>
             </form>
+          ) : isPasswordResetRequestOpen ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleRequestAdminPasswordReset();
+              }}
+              className="space-y-4"
+            >
+              <p className="text-sm text-zinc-300">Masukkan email atau username admin untuk mengirim tautan reset.</p>
+              <input
+                required
+                type="text"
+                maxLength={254}
+                autoComplete="username"
+                autoFocus
+                value={passwordResetIdentifier}
+                onChange={(event) => setPasswordResetIdentifier(event.target.value)}
+                placeholder="Email atau username"
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none"
+              />
+              {loginError && <p role="alert" aria-live="assertive" className="rounded-xl border-2 border-red-500 bg-red-700 px-3 py-2.5 text-sm font-bold text-white shadow-lg shadow-red-950/30">{loginError}</p>}
+              {passwordResetMessage && <p role="status" aria-live="polite" className="rounded-xl border border-emerald-500/40 bg-emerald-950 px-3 py-2.5 text-sm font-semibold text-emerald-200">{passwordResetMessage}</p>}
+              <button type="submit" disabled={isRequestingPasswordReset} className="w-full rounded-xl border border-blue-500/50 bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-600 disabled:opacity-60">{isRequestingPasswordReset ? 'Mengirim...' : 'Kirim link reset'}</button>
+              <button type="button" onClick={handleReturnToAdminLogin} className="w-full rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-zinc-300 hover:bg-white/5">Kembali ke Login</button>
+            </form>
           ) : (
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <input required autoComplete="username" value={loginForm.username} onChange={(event) => setLoginForm({ ...loginForm, username: event.target.value })} placeholder="Username" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
@@ -914,8 +941,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
               {loginError && <p role="alert" aria-live="assertive" className="rounded-xl border-2 border-red-500 bg-red-700 px-3 py-2.5 text-sm font-bold text-white shadow-lg shadow-red-950/30">{loginError}</p>}
               {passwordResetMessage && <p className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">{passwordResetMessage}</p>}
               <button disabled={isLoggingIn} className="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-500 disabled:opacity-60">{isLoggingIn ? 'Memverifikasi...' : 'Masuk ke Panel Admin'}</button>
-              <input type="text" autoComplete="username" value={passwordResetIdentifier} onChange={(event) => setPasswordResetIdentifier(event.target.value)} placeholder="Email atau username untuk reset password" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none" />
-              <button type="button" disabled={isRequestingPasswordReset} onClick={() => void handleRequestAdminPasswordReset()} className="w-full rounded-xl border border-blue-500/30 px-4 py-3 text-sm font-semibold text-blue-300 hover:bg-blue-500/10 disabled:opacity-60">{isRequestingPasswordReset ? 'Mengirim permintaan...' : 'Lupa password? Kirim link reset'}</button>
+              <button type="button" onClick={() => {
+                setIsPasswordResetRequestOpen(true);
+                setLoginError(null);
+                setPasswordResetMessage(null);
+              }} className="w-full rounded-xl border border-blue-500/30 px-4 py-3 text-sm font-semibold text-blue-300 hover:bg-blue-500/10">Lupa password?</button>
               <button type="button" onClick={onBackToWebsite} className="w-full rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-zinc-300 hover:bg-white/5">Kembali ke Website</button>
             </form>
           )}
