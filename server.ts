@@ -77,6 +77,7 @@ const FIF_DP_PERCENTAGES = [10, 13, 15, 20, 25];
 const ADMIN_ROLE_GLOBAL = 'superadmin';
 const ADMIN_ROLE_POS = 'superadmin pos';
 const ADMIN_ROLE_LIMITED = 'admin';
+const SUPERADMIN_EMAIL = 'wijayaabadimulia1@gmail.com';
 const sessions = new Map<string, { id: string; username: string; role: string; createdAt: string; assignedSeoPageId?: string; assignedHost?: string }>();
 const passwordResetRateLimits = new Map<string, { count: number; resetAt: number }>();
 const PASSWORD_RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
@@ -2678,11 +2679,23 @@ function verifyPassword(password: string, storedHash: string) {
   return crypto.timingSafeEqual(Buffer.from(actualHash, 'hex'), Buffer.from(expectedHash, 'hex'));
 }
 
+function migrateSuperAdminEmail(db: any) {
+  const users = Array.isArray(db.adminUsers) ? db.adminUsers : [];
+  let changed = false;
+  for (const user of users) {
+    if (normalizeAdminRole(user.role) === ADMIN_ROLE_GLOBAL && user.email !== SUPERADMIN_EMAIL) {
+      user.email = SUPERADMIN_EMAIL;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function ensureAdminUsers(db: any) {
   const users = Array.isArray(db.adminUsers) ? db.adminUsers : [];
   const activeUsers = users.filter((user: any) => !(user.id === 'admin-abadi' && user.username === '@Abadi'));
   const legacyAdminRemoved = activeUsers.length !== users.length;
-  let usersChanged = legacyAdminRemoved;
+  let usersChanged = migrateSuperAdminEmail({ adminUsers: activeUsers }) || legacyAdminRemoved;
 
   if (legacyAdminRemoved) {
     for (const [token, session] of sessions) {
@@ -2711,6 +2724,7 @@ function ensureAdminUsers(db: any) {
       activeUsers.push({
         id: `admin-${crypto.randomUUID()}`,
         username,
+        email: SUPERADMIN_EMAIL,
         passwordHash: hashPassword(password),
         role: ADMIN_ROLE_GLOBAL,
         created_at: new Date().toISOString(),
@@ -3109,6 +3123,11 @@ function requireSalesCounterAdmin(req: express.Request, res: express.Response, n
 }
 
 async function startServer() {
+  const siteDb = readJsonDbFile(PERSISTENT_DB_FILE);
+  if (siteDb && migrateSuperAdminEmail(siteDb) && !writeDb(siteDb)) {
+    throw new Error('Gagal memperbarui email superadmin pada database website.');
+  }
+
   const app = express();
   // CORS_ALLOWLIST_MIDDLEWARE
   const allowedOrigins = new Set([
@@ -5853,12 +5872,14 @@ async function startServer() {
     const db = readDb();
     const users = ensureAdminUsers(db);
     const username = String(req.body?.username || '').trim();
-    const email = String(req.body?.email || '').trim().toLowerCase();
     const password = String(req.body?.password || '');
     const assignedSeoPageId = req.body && Object.prototype.hasOwnProperty.call(req.body, 'assignedSeoPageId')
       ? String(req.body.assignedSeoPageId || '').trim()
       : '';
     const role = normalizeAdminRole(req.body?.role);
+    const email = role === ADMIN_ROLE_GLOBAL
+      ? SUPERADMIN_EMAIL
+      : String(req.body?.email || '').trim().toLowerCase();
     const assignedPage = assignedSeoPageId
       ? (db.settings?.seoPages || []).find((page: any) => page.id === assignedSeoPageId)
       : undefined;
@@ -5920,9 +5941,15 @@ async function startServer() {
     const password = req.body?.password ? String(req.body.password) : '';
     const hasAssignmentUpdate = Object.prototype.hasOwnProperty.call(req.body || {}, 'assignedSeoPageId');
     const assignedSeoPageId = hasAssignmentUpdate ? String(req.body.assignedSeoPageId || '').trim() : undefined;
+    const role = isGlobalSuperAdmin(session) && req.body?.role
+      ? normalizeAdminRole(req.body.role)
+      : current.role;
     if (!username || (password && password.length < 8)) return res.status(400).json({ error: 'Username wajib diisi dan password minimal 8 karakter' });
     if (hasEmailUpdate && (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
       return res.status(400).json({ error: 'Email aktif wajib diisi dengan format yang valid.' });
+    }
+    if (hasEmailUpdate && normalizeAdminRole(current.role) === ADMIN_ROLE_GLOBAL && email !== SUPERADMIN_EMAIL) {
+      return res.status(400).json({ error: 'Email akun superadmin sudah ditetapkan untuk semua website.' });
     }
     if (email && users.some((item: any) => item.id !== current.id && String(item.email || '').trim().toLowerCase() === email)) {
       return res.status(409).json({ error: 'Email sudah digunakan admin lain.' });
@@ -5930,9 +5957,9 @@ async function startServer() {
     users[index] = {
       ...current,
       username,
-      ...(email ? { email } : {}),
+      ...(normalizeAdminRole(role) === ADMIN_ROLE_GLOBAL ? { email: SUPERADMIN_EMAIL } : email ? { email } : {}),
       ...(password ? { passwordHash: hashPassword(password) } : {}),
-      ...(isGlobalSuperAdmin(session) && req.body?.role ? { role: normalizeAdminRole(req.body.role) } : {}),
+      role,
       updated_at: new Date().toISOString(),
     };
     if (hasAssignmentUpdate) syncAdminPostAssignment(db, users[index].id, assignedSeoPageId || null);

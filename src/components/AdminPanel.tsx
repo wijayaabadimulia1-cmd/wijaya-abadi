@@ -65,6 +65,7 @@ import { CatalogOrderPanel } from './CatalogOrderPanel';
 import { ArticleManager } from './ArticleManager';
 
 const scrollbarHideTimers = new WeakMap<HTMLElement, number>();
+const SUPERADMIN_EMAIL = 'wijayaabadimulia1@gmail.com';
 
 function revealScrollbarTemporarily(event: React.UIEvent<HTMLElement>) {
   const element = event.currentTarget;
@@ -667,7 +668,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
   const handleCreateAdmin = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
-      await api.createAdminUser(securityForm);
+      await api.createAdminUser({
+        ...securityForm,
+        email: securityForm.role === 'superadmin' ? SUPERADMIN_EMAIL : securityForm.email,
+      });
       setSecurityForm({ username: '', email: '', password: '', role: 'admin', assignedSeoPageId: '' });
       await refreshSecurityData();
       showToast('Admin baru berhasil dibuat');
@@ -4247,8 +4251,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
                     <form onSubmit={handleUpdateOwnProfile} className="rounded-3xl border border-white/10 bg-zinc-900/50 p-6 space-y-4">
                       <h3 className="font-bold text-white">Data Akun Saya</h3>
                       <input value={accountUsername} onChange={(event) => setAccountUsername(event.target.value)} placeholder={`Username saat ini: ${adminSession.username}`} className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
-                      <input type="email" autoComplete="email" maxLength={254} value={accountEmail} onChange={(event) => setAccountEmail(event.target.value)} placeholder={`Email saat ini: ${adminUsers.find((user) => user.id === adminSession.id)?.email || 'belum diatur'}`} className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
-                      <p className="text-[11px] text-zinc-500">Email aktif ini digunakan untuk menerima tautan reset password.</p>
+                      <input type="email" autoComplete="email" maxLength={254} disabled={isSuperAdmin} value={isSuperAdmin ? SUPERADMIN_EMAIL : accountEmail} onChange={(event) => setAccountEmail(event.target.value)} placeholder={`Email saat ini: ${adminUsers.find((user) => user.id === adminSession.id)?.email || 'belum diatur'}`} className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70" />
+                      <p className="text-[11px] text-zinc-500">{isSuperAdmin ? 'Email reset superadmin ditetapkan sama untuk semua website.' : 'Email aktif ini digunakan untuk menerima tautan reset password.'}</p>
                       <button className="rounded-xl bg-zinc-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-600">Perbarui Data Akun</button>
                     </form>
 
@@ -4265,7 +4269,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToWebsite, onRefre
                     <form onSubmit={handleCreateAdmin} className="rounded-3xl border border-white/10 bg-zinc-900/50 p-6 space-y-4">
                       <h3 className="font-bold text-white">Buat Admin Baru</h3>
                       <input required value={securityForm.username} onChange={(event) => setSecurityForm({ ...securityForm, username: event.target.value })} placeholder="Username admin baru" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
-                      <input required type="email" autoComplete="email" maxLength={254} value={securityForm.email} onChange={(event) => setSecurityForm({ ...securityForm, email: event.target.value })} placeholder="Email aktif admin" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
+                      {securityForm.role === 'superadmin'
+                        ? <p className="rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-400">Email superadmin: {SUPERADMIN_EMAIL}</p>
+                        : <input required type="email" autoComplete="email" maxLength={254} value={securityForm.email} onChange={(event) => setSecurityForm({ ...securityForm, email: event.target.value })} placeholder="Email aktif admin" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />}
                       <input required type="password" minLength={8} value={securityForm.password} onChange={(event) => setSecurityForm({ ...securityForm, password: event.target.value })} placeholder="Password admin baru" className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none" />
                       <select value={securityForm.role} onChange={(event) => setSecurityForm({ ...securityForm, role: event.target.value })} className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-white focus:border-red-500 focus:outline-none">
                         <option value="admin">Admin</option>
