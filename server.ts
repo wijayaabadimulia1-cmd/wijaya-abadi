@@ -2696,6 +2696,7 @@ function ensureAdminUsers(db: any) {
   const activeUsers = users.filter((user: any) => !(user.id === 'admin-abadi' && user.username === '@Abadi'));
   const legacyAdminRemoved = activeUsers.length !== users.length;
   let usersChanged = migrateSuperAdminEmail({ adminUsers: activeUsers }) || legacyAdminRemoved;
+  const bootstrapUsername = String(process.env.INITIAL_ADMIN_USERNAME || '').trim().toLocaleLowerCase('en-US');
 
   if (legacyAdminRemoved) {
     for (const [token, session] of sessions) {
@@ -2704,9 +2705,15 @@ function ensureAdminUsers(db: any) {
   }
 
   for (const user of activeUsers) {
-    const normalizedRole = normalizeAdminRole(user.role);
+    const isConfiguredBootstrapAdmin = bootstrapUsername
+      && String(user.username || '').trim().toLocaleLowerCase('en-US') === bootstrapUsername;
+    const normalizedRole = isConfiguredBootstrapAdmin ? ADMIN_ROLE_GLOBAL : normalizeAdminRole(user.role);
     if (user.role !== normalizedRole) {
       user.role = normalizedRole;
+      usersChanged = true;
+    }
+    if (normalizedRole === ADMIN_ROLE_GLOBAL && user.email !== SUPERADMIN_EMAIL) {
+      user.email = SUPERADMIN_EMAIL;
       usersChanged = true;
     }
   }
