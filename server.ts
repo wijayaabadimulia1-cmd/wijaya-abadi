@@ -20,7 +20,6 @@ import { getYouTubeVideoId, isHttpUrl } from './src/utils/articleVideo';
 import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
 import { fitSeoDescription, fitSeoTitle } from './src/utils/seoMetadata';
 import { getMotorSeoContent } from './src/utils/motorSeoContent';
-import { shouldIncludeProductSchema } from './src/utils/productSchemaVisibility';
 import { createUniquePromoSlug, generateArticleSeoMetadata, generatePromoSeoMetadata, getPromoSlug } from './src/utils/promoSeo';
 import { getSitePromos, setSitePromos } from './src/utils/sitePromos';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './src/utils/seoPosts';
@@ -2279,7 +2278,7 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
   );
   const whatsappUrl = `https://wa.me/${phone}?text=${whatsappText}`;
   const seoTitle = seoContent.title;
-  const productSchema = shouldIncludeProductSchema(hostname) && productImage && price > 0 ? {
+  const productSchema = productImage && price > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name,
