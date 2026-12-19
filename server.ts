@@ -23,6 +23,7 @@ import { shouldIncludeProductSchema } from './src/utils/productSchemaVisibility'
 import { createUniquePromoSlug, generateArticleSeoMetadata, generatePromoSeoMetadata, getPromoSlug } from './src/utils/promoSeo';
 import { getSitePromos, setSitePromos } from './src/utils/sitePromos';
 import { findSeoLandingPost, getSeoLandingPosts, getSeoLandingPostPath } from './src/utils/seoPosts';
+import { getLegacyMotorSeoSlug } from './src/utils/legacyMotorSeoSlugs';
 import { responsiveUploadImageSrcSet, responsiveUploadImageUrl } from './src/utils/images';
 import { privacyPolicySections } from './src/utils/privacyPolicy';
 
@@ -6264,9 +6265,19 @@ async function startServer() {
     try {
       const db = readDb();
       const initialData = await createSsrInitialData(db, req.hostname);
-      const productPage = getSeoMotorPages({ ...db, motors: initialData.motors })
-        .find((page) => page.slug === req.params.slug);
+      const motorPages = getSeoMotorPages({ ...db, motors: initialData.motors });
+      const productPage = motorPages.find((page) => page.slug === req.params.slug);
       if (!productPage) {
+        const legacySlug = getLegacyMotorSeoSlug(req.params.slug);
+        const replacementPage = legacySlug
+          ? motorPages.find((page) => page.slug === legacySlug)
+          : undefined;
+        if (replacementPage) {
+          const queryStart = req.originalUrl.indexOf('?');
+          const query = queryStart >= 0 ? req.originalUrl.slice(queryStart) : '';
+          return res.redirect(301, `${replacementPage.path}${query}`);
+        }
+
         const notFoundPath = path.join(process.cwd(), process.env.NODE_ENV === 'production' ? 'dist' : 'public', '404.html');
         return res.status(404).type('html').send(fs.readFileSync(notFoundPath, 'utf-8'));
       }
