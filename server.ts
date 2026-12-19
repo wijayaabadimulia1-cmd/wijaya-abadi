@@ -19,6 +19,7 @@ import { DEFAULT_CATALOG_ANIMATION, isCatalogAnimation, normalizeCatalogAnimatio
 import { getYouTubeVideoId, isHttpUrl } from './src/utils/articleVideo';
 import { createMp4ValidationStream } from './src/utils/mp4ValidationStream';
 import { fitSeoDescription, fitSeoTitle } from './src/utils/seoMetadata';
+import { getMotorSeoContent } from './src/utils/motorSeoContent';
 import { shouldIncludeProductSchema } from './src/utils/productSchemaVisibility';
 import { createUniquePromoSlug, generateArticleSeoMetadata, generatePromoSeoMetadata, getPromoSlug } from './src/utils/promoSeo';
 import { getSitePromos, setSitePromos } from './src/utils/sitePromos';
@@ -2246,11 +2247,17 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
   const canonical = `${origin}/motor/${slug}/`;
   const name = String(motor.name || 'Motor Honda').trim();
   const category = String(motor.category || 'Sepeda Motor Honda').trim();
-  const description = String(motor.description || `Lihat harga ${name} di Bandung, spesifikasi, dan pilihan kredit di ${settings.name || 'Honda Wijaya Abadi Mulia Motor'}. Tanyakan ketersediaan unit melalui WhatsApp.`).trim();
+  const dealerName = String(settings.name || '').trim() || 'Honda Wijaya Abadi Mulia Motor';
+  const motorDescription = String(motor.description || '').replace(/\s+/g, ' ').trim();
+  const seoContent = getMotorSeoContent(hostname, name, dealerName);
+  const description = motorDescription || seoContent.description;
   const safeName = escapeHtmlAttribute(name);
   const safeCategory = escapeHtmlAttribute(category);
-  const safeDescription = escapeHtmlAttribute(description);
-  const dealerName = escapeHtmlAttribute(String(settings.name || 'Honda Wijaya Abadi Mulia Motor'));
+  const safeDescription = escapeHtmlAttribute(seoContent.description);
+  const safeLeadDescription = escapeHtmlAttribute(description);
+  const safeDealerName = escapeHtmlAttribute(dealerName);
+  const safeGuidanceTitle = escapeHtmlAttribute(seoContent.guidanceTitle);
+  const safeGuidanceText = escapeHtmlAttribute(seoContent.guidanceText);
   const price = Number(motor.numericPrice) || Number(String(motor.price || '').replace(/[^0-9]/g, '')) || 0;
   const priceLabel = String(motor.price || (price ? `Rp ${new Intl.NumberFormat('id-ID').format(price)}` : 'Hubungi dealer untuk harga')).trim();
   const priceText = escapeHtmlAttribute(priceLabel);
@@ -2268,15 +2275,15 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
   const productImage = images[0] || '';
   const phone = String(settings.phone || '6282129358899').replace(/[^0-9]/g, '');
   const whatsappText = encodeURIComponent(
-    `Halo, saya ingin bertanya tentang ${name} di ${settings.name || 'Honda Wijaya Abadi Mulia Motor'}.\n\nLink website: ${canonical}`
+    `Halo, saya ingin bertanya tentang ${name} di ${dealerName}.\n\nLink website: ${canonical}`
   );
   const whatsappUrl = `https://wa.me/${phone}?text=${whatsappText}`;
-  const seoTitle = fitSeoTitle(`${name} Bandung | Harga & Kredit Honda`);
+  const seoTitle = seoContent.title;
   const productSchema = shouldIncludeProductSchema(hostname) && productImage && price > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name,
-    description,
+    description: seoContent.description,
     url: canonical,
     brand: { '@type': 'Brand', name: 'Honda' },
     category,
@@ -2324,10 +2331,10 @@ function renderMotorSeoPage(motor: any, slug: string, settings: any = {}, hostna
   <main class="wrap">
     <div class="crumb"><a href="/">Beranda</a> / <a href="/#katalog">Motor Honda</a> / ${safeName}</div>
     <section class="layout">
-      <div><div class="label">${safeCategory} · Dealer Honda Bandung</div><h1>${safeName} Bandung</h1><p class="lead">${safeDescription}</p><p class="price">${priceText}</p><div class="actions"><a class="button primary" href="${escapeHtmlAttribute(whatsappUrl)}">Tanyakan harga & stok</a><a class="button secondary" href="/#simulasi">Lihat katalog dan simulasi</a></div></div>
+      <div><div class="label">${safeCategory} · Dealer Honda Bandung</div><h1>${safeName} Bandung</h1><p class="lead">${safeLeadDescription}</p><p class="price">${priceText}</p><div class="actions"><a class="button primary" href="${escapeHtmlAttribute(whatsappUrl)}">Tanyakan harga & stok</a><a class="button secondary" href="/#simulasi">Lihat katalog dan simulasi</a></div></div>
       <div class="visual">${productImage ? `<img src="${escapeHtmlAttribute(productImage)}" alt="${safeName} di Honda Wijaya Abadi Bandung" loading="eager">` : '<span>Foto unit tersedia melalui katalog dealer.</span>'}</div>
     </section>
-    <section class="details"><h2>Spesifikasi ${safeName}</h2>${specificationList}<p class="dealer">Harga dan ketersediaan dapat berubah. Konfirmasi unit, pilihan warna, serta simulasi kredit langsung dengan ${dealerName} di Bandung.</p></section>
+    <section class="details"><h2>Spesifikasi ${safeName}</h2>${specificationList}<h2>${safeGuidanceTitle}</h2><p class="dealer">${safeGuidanceText}</p><p class="dealer">Harga dan ketersediaan dapat berubah. Konfirmasi unit, pilihan warna, serta simulasi kredit langsung dengan ${safeDealerName} di Bandung.</p></section>
   </main>
 </body>
 </html>`;
